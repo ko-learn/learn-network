@@ -38,12 +38,20 @@ import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 	</Card>
 </CardGrid>
 
+<div class="home-split">
+
+<section>
+
 ## Setelah belajar di sini
 
 - Menjelaskan perjalanan data dari aplikasi sampai kabel lewat model OSI dan TCP/IP.
 - Menghitung subnet dan membaca notasi CIDR tanpa kalkulator.
 - Memahami cara kerja routing, NAT, TCP, UDP, DNS, dan DHCP.
 - Mendiagnosis koneksi yang bermasalah dengan urutan langkah yang jelas.
+
+</section>
+
+<section>
 
 ## Jalur belajar
 
@@ -59,17 +67,33 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 </Steps>
 
+</section>
+
+</div>
+
 ## Semua bab
+
+<div class="home-chapters">
+
+<section>
 
 ### Mulai
 
 - [Pengenalan Jaringan](getting-started/introduction/): Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.
 - [Persiapan](getting-started/setup/): Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.
 
+</section>
+
+<section>
+
 ### Model Jaringan
 
 - [Model OSI](model/osi-layer/): Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.
 - [Model TCP/IP dan Enkapsulasi](model/tcp-ip/): Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.
+
+</section>
+
+<section>
 
 ### Link dan IP
 
@@ -80,11 +104,19 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 - [Alamat Privat dan NAT](ip/nat/): Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.
 - [IPv6](ip/ipv6/): Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.
 
+</section>
+
+<section>
+
 ### Transport
 
 - [Port dan Socket](transport/port-socket/): Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.
 - [TCP](transport/tcp/): Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.
 - [UDP](transport/udp/): UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.
+
+</section>
+
+<section>
 
 ### Layanan
 
@@ -92,14 +124,30 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 - [DHCP](services/dhcp/): Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.
 - [HTTP dan TLS](services/http-tls/): HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.
 
+</section>
+
+<section>
+
 ### Praktis
 
 - [Troubleshooting Jaringan](practical/troubleshooting/): Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.
 - [Firewall dan VPN](practical/firewall-vpn/): Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.
 
+</section>
+
+</div>
+
+<div class="home-split">
+
+<section>
+
 ## Cara pakai situs ini
 
 Sebagian contoh berupa program Node.js kecil yang menjalankan server dan client sekaligus di komputermu, jadi hasilnya bisa kamu cocokkan persis. Perintah seperti `ping`, `traceroute`, atau `dig` juga ditampilkan, tapi outputnya pasti beda di jaringanmu, jadi anggap contoh output itu sebagai gambaran bentuknya.
+
+</section>
+
+<section>
 
 ## Pertanyaan umum
 
@@ -123,5 +171,9 @@ Yang lebih penting itu paham tiap layer mengerjakan apa. Bab Model OSI memakai c
 Materi ini pondasi konsepnya. Untuk sertifikasi tertentu kamu masih perlu mempelajari silabus resminya.
 
 </details>
+
+</section>
+
+</div>
 
 <LinkCard title="Bab 1: Pengenalan Jaringan" href="getting-started/introduction/" description="Apa yang terjadi saat dua komputer bertukar data, dan istilah yang bakal sering muncul di materi ini." />
