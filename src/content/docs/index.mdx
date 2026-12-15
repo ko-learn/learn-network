@@ -36,10 +36,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="getting-started/introduction/" title="Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.">Pengenalan Jaringan</a><small>3 mnt</small></li>
 <li><a href="getting-started/setup/" title="Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.">Persiapan</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -51,10 +56,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="model/osi-layer/" title="Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.">Model OSI</a><small>3 mnt</small></li>
 <li><a href="model/tcp-ip/" title="Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.">Model TCP/IP dan Enkapsulasi</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -66,6 +76,9 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.</p>
 <p class="chap__meta">6 bab · sekitar 15 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 6 bab</summary>
+
 <ol class="chap__list">
 <li><a href="ip/ethernet-arp/" title="Alamat MAC, cara switch mempelajari letak tiap perangkat, dan ARP yang menghubungkan alamat IP dengan alamat MAC.">Ethernet, MAC, dan ARP</a><small>3 mnt</small></li>
 <li><a href="ip/ipv4/" title="Bentuk alamat IPv4, cara membacanya dalam biner, bagian network dan host, serta alamat-alamat khusus yang perlu kamu kenali.">Alamat IPv4</a><small>3 mnt</small></li>
@@ -74,6 +87,8 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <li><a href="ip/nat/" title="Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.">Alamat Privat dan NAT</a><small>2 mnt</small></li>
 <li><a href="ip/ipv6/" title="Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.">IPv6</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -85,11 +100,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="transport/port-socket/" title="Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.">Port dan Socket</a><small>3 mnt</small></li>
 <li><a href="transport/tcp/" title="Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.">TCP</a><small>3 mnt</small></li>
 <li><a href="transport/udp/" title="UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.">UDP</a><small>2 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -101,11 +121,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="services/dns/" title="Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.">DNS</a><small>3 mnt</small></li>
 <li><a href="services/dhcp/" title="Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.">DHCP</a><small>3 mnt</small></li>
 <li><a href="services/http-tls/" title="HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.">HTTP dan TLS</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -117,10 +142,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="practical/troubleshooting/" title="Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.">Troubleshooting Jaringan</a><small>3 mnt</small></li>
 <li><a href="practical/firewall-vpn/" title="Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.">Firewall dan VPN</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -139,10 +169,7 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>example.mjs</span></div><pre>import net from 'node:net';
-&nbsp;
-const c = net.connect(7004, '127.0.0.1');
-c.on('error', (err) =&gt; console.log('error:', err.code));</pre><pre>error: ECONNREFUSED</pre><a class="hero-term__link" href="transport/tcp/">Dari bab TCP</a></div>
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>example.mjs</span></div><pre>{"import net from 'node:net';\n\nconst c = net.connect(7004, '127.0.0.1');\nc.on('error', (err) => console.log('error:', err.code));"}</pre><pre>{"error: ECONNREFUSED"}</pre><a class="hero-term__link" href="transport/tcp/">Dari bab TCP</a></div>
 
 </div>
 
