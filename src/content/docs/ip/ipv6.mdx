@@ -27,14 +27,14 @@ Supaya lebih pendek, ada dua aturan penyingkatan:
 Hasilnya `2001:db8::ff00:42:8329`. Kelas `URL` di Node.js memakai aturan baku ini saat menormalkan alamat, jadi kamu bisa memakainya untuk mengecek bentuk singkat yang benar:
 
 ```js
-const alamat = [
+const addresses = [
   '2001:0db8:0000:0000:0000:ff00:0042:8329',
   '2001:db8:0:0:1:0:0:1',
   'fe80:0000:0000:0000:0a1b:2cff:fe3d:4e5f',
   '0000:0000:0000:0000:0000:0000:0000:0001',
 ];
 
-for (const a of alamat) {
+for (const a of addresses) {
   console.log(new URL(`http://[${a}]/`).hostname);
 }
 ```

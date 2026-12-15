@@ -31,39 +31,39 @@ Router di internet punya tabel jauh lebih besar. Router inti penyedia internet m
 Sebuah alamat tujuan bisa cocok dengan beberapa baris sekaligus. Alamat `10.8.3.7` cocok dengan `10.0.0.0/8`, juga dengan `10.8.0.0/16`, juga dengan `default` (`0.0.0.0/0`). Aturannya: pilih baris dengan prefix terpanjang, karena baris itu paling spesifik.
 
 ```js
-const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
 
-const tabel = [
+const table = [
   ['0.0.0.0/0', 'via 192.168.1.1 (default gateway)'],
-  ['10.0.0.0/8', 'via 10.255.0.1 (VPN kantor)'],
-  ['10.8.0.0/16', 'via 10.255.0.9 (VPN tim data)'],
-  ['192.168.1.0/24', 'langsung lewat wlp2s0'],
+  ['10.0.0.0/8', 'via 10.255.0.1 (office VPN)'],
+  ['10.8.0.0/16', 'via 10.255.0.9 (data team VPN)'],
+  ['192.168.1.0/24', 'direct via wlp2s0'],
 ];
 
-function cocok(ip, cidr) {
-  const [network, panjang] = cidr.split('/');
-  const prefix = Number(panjang);
+function matches(ip, cidr) {
+  const [network, length] = cidr.split('/');
+  const prefix = Number(length);
   const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-  return ((keAngka(ip) & mask) >>> 0) === ((keAngka(network) & mask) >>> 0);
+  return ((ipToNumber(ip) & mask) >>> 0) === ((ipToNumber(network) & mask) >>> 0);
 }
 
-function pilihRute(ip) {
-  const kandidat = tabel.filter(([cidr]) => cocok(ip, cidr));
-  kandidat.sort((a, b) => Number(b[0].split('/')[1]) - Number(a[0].split('/')[1]));
-  return kandidat[0];
+function pickRoute(ip) {
+  const candidates = table.filter(([cidr]) => matches(ip, cidr));
+  candidates.sort((a, b) => Number(b[0].split('/')[1]) - Number(a[0].split('/')[1]));
+  return candidates[0];
 }
 
-for (const tujuan of ['192.168.1.30', '10.8.3.7', '10.1.2.3', '142.250.4.100']) {
-  const [cidr, lewat] = pilihRute(tujuan);
-  console.log(`${tujuan.padEnd(14)} cocok ${cidr.padEnd(15)} ${lewat}`);
+for (const destination of ['192.168.1.30', '10.8.3.7', '10.1.2.3', '142.250.4.100']) {
+  const [cidr, via] = pickRoute(destination);
+  console.log(`${destination.padEnd(14)} match ${cidr.padEnd(15)} ${via}`);
 }
 ```
 
 ```text
-192.168.1.30   cocok 192.168.1.0/24  langsung lewat wlp2s0
-10.8.3.7       cocok 10.8.0.0/16     via 10.255.0.9 (VPN tim data)
-10.1.2.3       cocok 10.0.0.0/8      via 10.255.0.1 (VPN kantor)
-142.250.4.100  cocok 0.0.0.0/0       via 192.168.1.1 (default gateway)
+192.168.1.30   match 192.168.1.0/24  direct via wlp2s0
+10.8.3.7       match 10.8.0.0/16     via 10.255.0.9 (data team VPN)
+10.1.2.3       match 10.0.0.0/8      via 10.255.0.1 (office VPN)
+142.250.4.100  match 0.0.0.0/0       via 192.168.1.1 (default gateway)
 ```
 
 Aturan ini yang membuat VPN bisa mengambil alih sebagian lalu lintas saja. VPN menambahkan rute yang lebih spesifik untuk jaringan kantor, dan sisanya tetap lewat default gateway.

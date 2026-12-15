@@ -14,16 +14,16 @@ Kalau alamat MAC berlaku di jaringan lokal, alamat IP berlaku di seluruh perjala
 Alamat IPv4 sebenarnya angka 32 bit. Supaya mudah dibaca manusia, angka itu dipecah jadi empat byte, tiap byte ditulis sebagai angka desimal 0 sampai 255, lalu dipisahkan titik. Bentuk ini disebut dotted decimal.
 
 ```js
-function keAngka(ip) {
+function ipToNumber(ip) {
   return ip.split('.').reduce((total, byte) => total * 256 + Number(byte), 0);
 }
 
-function keBiner(ip) {
+function ipToBinary(ip) {
   return ip.split('.').map((b) => Number(b).toString(2).padStart(8, '0')).join('.');
 }
 
 for (const ip of ['192.168.1.20', '10.0.0.1', '255.255.255.255']) {
-  console.log(ip.padEnd(16), keBiner(ip), keAngka(ip));
+  console.log(ip.padEnd(16), ipToBinary(ip), ipToNumber(ip));
 }
 ```
 

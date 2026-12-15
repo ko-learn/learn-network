@@ -22,27 +22,27 @@ Tiga rentang alamat disisihkan khusus untuk jaringan internal:
 Alamat di rentang ini nggak pernah dirutekan di internet. Rumahmu dan rumah tetanggamu boleh sama-sama memakai `192.168.1.20` tanpa bentrok, karena kedua alamat itu nggak pernah terlihat dari luar.
 
 ```js
-const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
-const privat = [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16]];
+const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+const privateRanges = [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16]];
 
-function isPrivat(ip) {
-  return privat.some(([network, prefix]) => {
+function isPrivateee(ip) {
+  return privateRanges.some(([network, prefix]) => {
     const mask = (0xffffffff << (32 - prefix)) >>> 0;
-    return ((keAngka(ip) & mask) >>> 0) === keAngka(network);
+    return ((ipToNumber(ip) & mask) >>> 0) === ipToNumber(network);
   });
 }
 
 for (const ip of ['192.168.1.20', '172.20.5.1', '172.32.0.1', '10.99.0.4', '203.0.113.10']) {
-  console.log(ip.padEnd(13), isPrivat(ip) ? 'privat' : 'publik');
+  console.log(ip.padEnd(13), isPrivateee(ip) ? 'private' : 'public');
 }
 ```
 
 ```text
-192.168.1.20  privat
-172.20.5.1    privat
-172.32.0.1    publik
-10.99.0.4     privat
-203.0.113.10  publik
+192.168.1.20  private
+172.20.5.1    private
+172.32.0.1    public
+10.99.0.4     private
+203.0.113.10  public
 ```
 
 Perhatikan `172.32.0.1`: rentang `172.16.0.0/12` berakhir di `172.31.255.255`, jadi alamat itu sudah di luar rentang privat.
@@ -54,32 +54,32 @@ Router rumahmu punya dua sisi: sisi dalam dengan alamat privat (`192.168.1.1`) d
 Program berikut meniru tabel NAT di router rumah:
 
 ```js
-const publik = '203.0.113.10';
-const tabel = new Map();
-let portBerikut = 40000;
+const publicIp = '203.0.113.10';
+const table = new Map();
+let nextPort = 40000;
 
-function keluar(asal, tujuan) {
-  if (!tabel.has(asal)) tabel.set(asal, portBerikut++);
-  const port = tabel.get(asal);
-  console.log(`keluar: ${asal} -> ${tujuan}  jadi  ${publik}:${port} -> ${tujuan}`);
+function outbound(origin, destination) {
+  if (!table.has(origin)) table.set(origin, nextPort++);
+  const port = table.get(origin);
+  console.log(`outbound: ${origin} -> ${destination}  becomes  ${publicIp}:${port} -> ${destination}`);
 }
 
-function masuk(port) {
-  const asal = [...tabel].find(([, p]) => p === port)?.[0];
-  console.log(`masuk ke ${publik}:${port}  diteruskan ke  ${asal ?? '(nggak ada di tabel, dibuang)'}`);
+function inbound(port) {
+  const origin = [...table].find(([, p]) => p === port)?.[0];
+  console.log(`inbound to ${publicIp}:${port}  forwarded to  ${origin ?? '(not in the table, dropped)'}`);
 }
 
-keluar('192.168.1.20:51000', '93.184.215.14:443');
-keluar('192.168.1.31:51000', '93.184.215.14:443');
-masuk(40001);
-masuk(40050);
+outbound('192.168.1.20:51000', '93.184.215.14:443');
+outbound('192.168.1.31:51000', '93.184.215.14:443');
+inbound(40001);
+inbound(40050);
 ```
 
 ```text
-keluar: 192.168.1.20:51000 -> 93.184.215.14:443  jadi  203.0.113.10:40000 -> 93.184.215.14:443
-keluar: 192.168.1.31:51000 -> 93.184.215.14:443  jadi  203.0.113.10:40001 -> 93.184.215.14:443
-masuk ke 203.0.113.10:40001  diteruskan ke  192.168.1.31:51000
-masuk ke 203.0.113.10:40050  diteruskan ke  (nggak ada di tabel, dibuang)
+outbound: 192.168.1.20:51000 -> 93.184.215.14:443  becomes  203.0.113.10:40000 -> 93.184.215.14:443
+outbound: 192.168.1.31:51000 -> 93.184.215.14:443  becomes  203.0.113.10:40001 -> 93.184.215.14:443
+inbound to 203.0.113.10:40001  forwarded to  192.168.1.31:51000
+inbound to 203.0.113.10:40050  forwarded to  (not in the table, dropped)
 ```
 
 Dua perangkat yang kebetulan memakai port asal sama tetap bisa dibedakan, karena router memberi masing-masing port luar yang berbeda. Paket masuk yang nggak cocok dengan entri mana pun dibuang. Efek sampingnya, perangkat di balik NAT nggak bisa dihubungi dari internet kecuali perangkat itu yang memulai koneksi.

@@ -34,44 +34,44 @@ Program berikut membuat protokol sederhana: satu pesan per baris.
 ```js
 import net from 'node:net';
 
-let catatanServer = '';
+let serverNote = '';
 const server = net.createServer((socket) => {
-  let sisa = '';
+  let rest = '';
   socket.on('data', (data) => {
-    sisa += data.toString();
-    const baris = sisa.split('\n');
-    sisa = baris.pop();
-    for (const pesan of baris) socket.write(`diterima: ${pesan.toUpperCase()}\n`);
+    rest += data.toString();
+    const lines = rest.split('\n');
+    rest = lines.pop();
+    for (const message of lines) socket.write(`received: ${message.toUpperCase()}\n`);
   });
   socket.on('end', () => {
-    catatanServer = 'server: client menutup koneksi';
+    serverNote = 'server: client closed the connection';
     socket.end();
   });
 });
 
 server.listen(7003, '127.0.0.1', () => {
-  let balasan = '';
+  let reply = '';
   const client = net.connect(7003, '127.0.0.1', () => {
-    client.write('pesan satu\npesan ');
-    client.write('dua\n');
+    client.write('message one\nmessage ');
+    client.write('two\n');
     client.end();
   });
-  client.on('data', (data) => (balasan += data));
+  client.on('data', (data) => (reply += data));
   client.on('close', () => {
-    process.stdout.write(balasan);
-    console.log(catatanServer);
+    process.stdout.write(reply);
+    console.log(serverNote);
     server.close();
   });
 });
 ```
 
 ```text
-diterima: PESAN SATU
-diterima: PESAN DUA
-server: client menutup koneksi
+received: MESSAGE ONE
+received: MESSAGE TWO
+server: client closed the connection
 ```
 
-Kata "pesan dua" sengaja dipecah ke dua `write`. Server tetap memprosesnya dengan benar karena ia menyimpan potongan yang belum lengkap di `sisa` sampai baris barunya datang.
+Kata "message two" sengaja dipecah ke dua `write`. Server tetap memprosesnya dengan benar karena ia menyimpan potongan yang belum lengkap di `rest` sampai baris barunya datang.
 
 ## Menutup koneksi
 

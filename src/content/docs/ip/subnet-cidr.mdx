@@ -35,22 +35,22 @@ Dari satu alamat dan prefix-nya, kamu bisa menghitung:
 Program berikut menghitungnya dengan operasi bit:
 
 ```js
-const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
-const keIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
+const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+const numberToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
 
 function subnet(cidr) {
-  const [alamat, panjang] = cidr.split('/');
-  const prefix = Number(panjang);
+  const [address, length] = cidr.split('/');
+  const prefix = Number(length);
   const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-  const network = (keAngka(alamat) & mask) >>> 0;
+  const network = (ipToNumber(address) & mask) >>> 0;
   const broadcast = (network | ~mask) >>> 0;
   return {
     cidr,
-    mask: keIp(mask),
-    network: keIp(network),
-    broadcast: keIp(broadcast),
-    host: `${keIp(network + 1)} - ${keIp(broadcast - 1)}`,
-    jumlahHost: 2 ** (32 - prefix) - 2,
+    mask: numberToIp(mask),
+    network: numberToIp(network),
+    broadcast: numberToIp(broadcast),
+    host: `${numberToIp(network + 1)} - ${numberToIp(broadcast - 1)}`,
+    hostCount: 2 ** (32 - prefix) - 2,
   };
 }
 
@@ -65,7 +65,7 @@ console.log(subnet('10.20.37.130/26'));
   network: '192.168.1.0',
   broadcast: '192.168.1.255',
   host: '192.168.1.1 - 192.168.1.254',
-  jumlahHost: 254
+  hostCount: 254
 }
 {
   cidr: '10.20.37.130/26',
@@ -73,7 +73,7 @@ console.log(subnet('10.20.37.130/26'));
   network: '10.20.37.128',
   broadcast: '10.20.37.191',
   host: '10.20.37.129 - 10.20.37.190',
-  jumlahHost: 62
+  hostCount: 62
 }
 ```
 
@@ -84,21 +84,21 @@ Alamat `10.20.37.130/26` ternyata ada di subnet `10.20.37.128/26`. Dua alamat, n
 Misalnya kantor punya `192.168.10.0/24` dan ingin memisahkan empat lantai. Menaikkan prefix dua angka, dari `/24` ke `/26`, menghasilkan empat subnet masing-masing 64 alamat:
 
 ```js
-const keIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
-const awal = (192 << 24 | 168 << 16 | 10 << 8) >>> 0;
-const ukuran = 2 ** (32 - 26);
+const numberToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
+const start = (192 << 24 | 168 << 16 | 10 << 8) >>> 0;
+const size = 2 ** (32 - 26);
 
 for (let i = 0; i < 4; i++) {
-  const network = awal + i * ukuran;
-  console.log(`lantai ${i + 1}: ${keIp(network)}/26  host ${keIp(network + 1)} - ${keIp(network + ukuran - 2)}`);
+  const network = start + i * size;
+  console.log(`floor ${i + 1}: ${numberToIp(network)}/26  hosts ${numberToIp(network + 1)} - ${numberToIp(network + size - 2)}`);
 }
 ```
 
 ```text
-lantai 1: 192.168.10.0/26  host 192.168.10.1 - 192.168.10.62
-lantai 2: 192.168.10.64/26  host 192.168.10.65 - 192.168.10.126
-lantai 3: 192.168.10.128/26  host 192.168.10.129 - 192.168.10.190
-lantai 4: 192.168.10.192/26  host 192.168.10.193 - 192.168.10.254
+floor 1: 192.168.10.0/26  hosts 192.168.10.1 - 192.168.10.62
+floor 2: 192.168.10.64/26  hosts 192.168.10.65 - 192.168.10.126
+floor 3: 192.168.10.128/26  hosts 192.168.10.129 - 192.168.10.190
+floor 4: 192.168.10.192/26  hosts 192.168.10.193 - 192.168.10.254
 ```
 
 Batas tiap subnet selalu kelipatan ukurannya: 0, 64, 128, 192. Pola ini berguna untuk mengecek cepat apakah sebuah CIDR ditulis dengan benar.

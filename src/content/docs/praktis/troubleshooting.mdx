@@ -59,8 +59,8 @@ Kalau ini berhasil tapi membuka situs gagal, kemungkinan besar masalahnya di DNS
 ## 4. DNS
 
 ```bash title="Linux"
-dig +short toko.example
-dig +short toko.example @1.1.1.1
+dig +short shop.example
+dig +short shop.example @1.1.1.1
 ```
 
 Bandingkan jawaban dari resolver bawaan dengan jawaban dari resolver lain. Kalau resolver bawaan nggak menjawab tapi `@1.1.1.1` menjawab, resolver-mu yang bermasalah. Kalau keduanya kosong, record-nya memang nggak ada atau domainnya salah ketik.
@@ -72,34 +72,34 @@ Host bisa dijangkau belum tentu port-nya terbuka. Program berikut mengetes sebua
 ```js
 import net from 'node:net';
 
-function cekPort(host, port, batas = 1000) {
-  return new Promise((selesai) => {
+function checkPort(host, port, limit = 1000) {
+  return new Promise((done) => {
     const socket = net.connect({ host, port });
-    const waktu = setTimeout(() => {
+    const timer = setTimeout(() => {
       socket.destroy();
-      selesai(`${host}:${port} timeout (paket dibuang atau host nggak menjawab)`);
-    }, batas);
+      done(`${host}:${port} timeout (packet dropped or host not answering)`);
+    }, limit);
     socket.on('connect', () => {
-      clearTimeout(waktu);
+      clearTimeout(timer);
       socket.end();
-      selesai(`${host}:${port} terbuka`);
+      done(`${host}:${port} open`);
     });
     socket.on('error', (err) => {
-      clearTimeout(waktu);
-      selesai(`${host}:${port} ${err.code}`);
+      clearTimeout(timer);
+      done(`${host}:${port} ${err.code}`);
     });
   });
 }
 
 const server = net.createServer((s) => s.end()).listen(7009, '127.0.0.1', async () => {
-  console.log(await cekPort('127.0.0.1', 7009));
-  console.log(await cekPort('127.0.0.1', 7004));
+  console.log(await checkPort('127.0.0.1', 7009));
+  console.log(await checkPort('127.0.0.1', 7004));
   server.close();
 });
 ```
 
 ```text
-127.0.0.1:7009 terbuka
+127.0.0.1:7009 open
 127.0.0.1:7004 ECONNREFUSED
 ```
 
@@ -110,7 +110,7 @@ const server = net.createServer((s) => s.end()).listen(7009, '127.0.0.1', async 
 Kalau port terbuka, jaringannya beres dan masalahnya ada di layer aplikasi. Coba request langsung dan baca response-nya:
 
 ```bash title="Linux"
-curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://toko.example/
+curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://shop.example/
 ```
 
 ```text
@@ -124,7 +124,7 @@ Banyak server sengaja nggak membalas `ping`. Kalau `ping` ke sebuah server gagal
 </Aside>
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menyimpulkan penyebab masalah jaringan, minta ia menyebut langkah mana yang pertama gagal beserta output perintahnya, misalnya hasil `ping -c 3 192.168.1.1` atau `dig +short toko.example`. Kesimpulan tanpa output perintah yang mendukungnya masih berupa tebakan.
+Kalau agent menyimpulkan penyebab masalah jaringan, minta ia menyebut langkah mana yang pertama gagal beserta output perintahnya, misalnya hasil `ping -c 3 192.168.1.1` atau `dig +short shop.example`. Kesimpulan tanpa output perintah yang mendukungnya masih berupa tebakan.
 </Aside>
 
 ## Ringkasan

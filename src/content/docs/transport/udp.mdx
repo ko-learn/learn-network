@@ -19,34 +19,34 @@ Program berikut membuat server UDP yang membalas tiap pesan, lalu client mengiri
 import dgram from 'node:dgram';
 
 const server = dgram.createSocket('udp4');
-server.on('message', (pesan, asal) => {
-  server.send(`pong ${pesan}`, asal.port, asal.address);
+server.on('message', (message, remote) => {
+  server.send(`pong ${message}`, remote.port, remote.address);
 });
 
 server.bind(7005, '127.0.0.1', () => {
   const client = dgram.createSocket('udp4');
-  const daftar = ['satu', 'dua', 'tiga'];
+  const list = ['one', 'two', 'three'];
 
-  client.on('message', (balasan) => {
-    console.log('client menerima:', balasan.toString());
-    if (daftar.length) kirim();
+  client.on('message', (reply) => {
+    console.log('client received:', reply.toString());
+    if (list.length) send();
     else {
       client.close();
       server.close();
     }
   });
 
-  function kirim() {
-    client.send(`ping ${daftar.shift()}`, 7005, '127.0.0.1');
+  function send() {
+    client.send(`ping ${list.shift()}`, 7005, '127.0.0.1');
   }
-  kirim();
+  send();
 });
 ```
 
 ```text
-client menerima: pong ping satu
-client menerima: pong ping dua
-client menerima: pong ping tiga
+client received: pong ping one
+client received: pong ping two
+client received: pong ping three
 ```
 
 Perhatikan bedanya dengan TCP: nggak ada `connect` dan nggak ada event `end`. Server cukup tahu alamat dan port pengirim dari tiap datagram yang masuk, lalu membalas ke sana.
@@ -58,12 +58,12 @@ Berbeda dengan TCP yang berupa aliran byte, UDP mengirim pesan utuh. Satu `send`
 ```js
 import dgram from 'node:dgram';
 
-const diterima = [];
+const received = [];
 const server = dgram.createSocket('udp4');
-server.on('message', (pesan) => {
-  diterima.push(pesan.toString());
-  if (diterima.length === 2) {
-    console.log(diterima);
+server.on('message', (message) => {
+  received.push(message.toString());
+  if (received.length === 2) {
+    console.log(received);
     server.close();
     client.close();
   }
@@ -71,14 +71,14 @@ server.on('message', (pesan) => {
 
 const client = dgram.createSocket('udp4');
 server.bind(7006, '127.0.0.1', () => {
-  client.send('pesan pendek', 7006, '127.0.0.1', () => {
-    client.send('pesan kedua', 7006, '127.0.0.1');
+  client.send('short message', 7006, '127.0.0.1', () => {
+    client.send('second message', 7006, '127.0.0.1');
   });
 });
 ```
 
 ```text
-[ 'pesan pendek', 'pesan kedua' ]
+[ 'short message', 'second message' ]
 ```
 
 Ukuran datagram dibatasi. Datagram yang lebih besar dari MTU jaringan harus dipecah di layer IP, dan kalau satu pecahan hilang, seluruh datagram hilang. Karena itu protokol berbasis UDP biasanya menjaga pesannya di bawah sekitar 1200 byte.

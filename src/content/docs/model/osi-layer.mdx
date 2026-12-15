@@ -43,30 +43,30 @@ const layer = {
   5: 'Session', 6: 'Presentation', 7: 'Application',
 };
 
-const istilah = [
-  ['kabel LAN putus', 1],
-  ['alamat MAC 3c:22:fb:10:4a:01', 2],
+const terms = [
+  ['LAN cable unplugged', 1],
+  ['MAC address 3c:22:fb:10:4a:01', 2],
   ['switch', 2],
-  ['alamat IP 192.168.1.20', 3],
+  ['IP address 192.168.1.20', 3],
   ['router', 3],
   ['port 443', 4],
-  ['sertifikat TLS kedaluwarsa', 6],
+  ['expired TLS certificate', 6],
   ['HTTP 404 Not Found', 7],
 ];
 
-for (const [nama, no] of istilah) {
-  console.log(`L${no} ${layer[no].padEnd(12)} ${nama}`);
+for (const [name, no] of terms) {
+  console.log(`L${no} ${layer[no].padEnd(12)} ${name}`);
 }
 ```
 
 ```text
-L1 Physical     kabel LAN putus
-L2 Data Link    alamat MAC 3c:22:fb:10:4a:01
+L1 Physical     LAN cable unplugged
+L2 Data Link    MAC address 3c:22:fb:10:4a:01
 L2 Data Link    switch
-L3 Network      alamat IP 192.168.1.20
+L3 Network      IP address 192.168.1.20
 L3 Network      router
 L4 Transport    port 443
-L6 Presentation sertifikat TLS kedaluwarsa
+L6 Presentation expired TLS certificate
 L7 Application  HTTP 404 Not Found
 ```
 

@@ -7,18 +7,18 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Manusia mengingat `toko.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
+Manusia mengingat `shop.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
 
 ## Hierarki dan perjalanan sebuah pertanyaan
 
-Nama domain dibaca dari kanan ke kiri. `api.toko.example` berada di bawah `toko.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
+Nama domain dibaca dari kanan ke kiri. `api.shop.example` berada di bawah `shop.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
 
-Saat laptopmu ingin tahu alamat `api.toko.example`:
+Saat laptopmu ingin tahu alamat `api.shop.example`:
 
 1. Laptop bertanya ke resolver, biasanya milik penyedia internet, router rumah, atau layanan publik seperti `1.1.1.1`.
 2. Kalau jawabannya belum tersimpan, resolver bertanya ke server root, yang menunjuk ke server untuk `example`.
-3. Server `example` menunjuk ke server nama milik `toko.example`.
-4. Server nama `toko.example` memberi jawaban akhir, misalnya `203.0.113.10`.
+3. Server `example` menunjuk ke server nama milik `shop.example`.
+4. Server nama `shop.example` memberi jawaban akhir, misalnya `203.0.113.10`.
 5. Resolver menyimpan jawaban itu dan mengirimkannya ke laptop.
 
 Server di langkah 4 disebut authoritative, karena dialah sumber resmi data domain itu. Resolver cuma perantara yang rajin menyimpan.
@@ -27,20 +27,20 @@ Server di langkah 4 disebut authoritative, karena dialah sumber resmi data domai
 
 | Record | Isinya | Contoh |
 |---|---|---|
-| `A` | Alamat IPv4 | `toko.example` ke `203.0.113.10` |
-| `AAAA` | Alamat IPv6 | `toko.example` ke `2001:db8::10` |
-| `CNAME` | Nama lain yang harus dicari | `www.toko.example` ke `toko.example` |
-| `MX` | Server penerima email | `10 mail.toko.example` |
+| `A` | Alamat IPv4 | `shop.example` ke `203.0.113.10` |
+| `AAAA` | Alamat IPv6 | `shop.example` ke `2001:db8::10` |
+| `CNAME` | Nama lain yang harus dicari | `www.shop.example` ke `shop.example` |
+| `MX` | Server penerima email | `10 mail.shop.example` |
 | `TXT` | Teks bebas, sering untuk verifikasi | `v=spf1 include:_spf.example ~all` |
 | `NS` | Server nama yang authoritative untuk domain itu | `ns1.penyedia.example` |
 
 ```bash title="Linux"
-dig +noall +answer www.toko.example
+dig +noall +answer www.shop.example
 ```
 
 ```text
-www.toko.example.	3600	IN	CNAME	toko.example.
-toko.example.		300	IN	A	203.0.113.10
+www.shop.example.	3600	IN	CNAME	shop.example.
+shop.example.		300	IN	A	203.0.113.10
 ```
 
 Angka `3600` dan `300` menunjukkan TTL dalam detik: berapa lama jawaban itu boleh disimpan di cache.
@@ -53,61 +53,61 @@ Kalau kamu berencana memindahkan server, turunkan TTL record-nya, misalnya ke 30
 
 ## Server DNS mini
 
-Protokol DNS biasanya berjalan di atas UDP port 53. Pesannya biner tapi sederhana: header 12 byte, lalu pertanyaan, lalu jawaban. Program berikut menjalankan server DNS kecil yang tahu dua nama di domain `toko.lab`, lalu bertanya kepadanya memakai resolver bawaan Node.js:
+Protokol DNS biasanya berjalan di atas UDP port 53. Pesannya biner tapi sederhana: header 12 byte, lalu pertanyaan, lalu jawaban. Program berikut menjalankan server DNS kecil yang tahu dua nama di domain `shop.lab`, lalu bertanya kepadanya memakai resolver bawaan Node.js:
 
 ```js
 import dgram from 'node:dgram';
 import { Resolver } from 'node:dns/promises';
 
-const zona = { 'toko.lab': ['10.0.0.5', '10.0.0.6'], 'db.toko.lab': ['10.0.0.20'] };
+const zone = { 'shop.lab': ['10.0.0.5', '10.0.0.6'], 'db.shop.lab': ['10.0.0.20'] };
 
-function bacaNama(buf, offset) {
+function readName(buf, offset) {
   const label = [];
   while (buf[offset] !== 0) {
-    const panjang = buf[offset];
-    label.push(buf.toString('ascii', offset + 1, offset + 1 + panjang));
-    offset += panjang + 1;
+    const length = buf[offset];
+    label.push(buf.toString('ascii', offset + 1, offset + 1 + length));
+    offset += length + 1;
   }
-  return { nama: label.join('.').toLowerCase(), akhir: offset + 1 };
+  return { name: label.join('.').toLowerCase(), end: offset + 1 };
 }
 
 const server = dgram.createSocket('udp4');
-server.on('message', (tanya, asal) => {
-  const { nama, akhir } = bacaNama(tanya, 12);
-  const tipe = tanya.readUInt16BE(akhir);
-  const ada = nama in zona;
-  const alamat = ada && tipe === 1 ? zona[nama] : [];
+server.on('message', (query, remote) => {
+  const { name, end } = readName(query, 12);
+  const type = query.readUInt16BE(end);
+  const exists = name in zone;
+  const addresses = exists && type === 1 ? zone[name] : [];
 
   const header = Buffer.alloc(12);
-  header.writeUInt16BE(tanya.readUInt16BE(0), 0);     // ID yang sama dengan pertanyaan
-  header.writeUInt16BE(ada ? 0x8180 : 0x8183, 2);     // jawaban; 3 = NXDOMAIN
-  header.writeUInt16BE(1, 4);                         // satu pertanyaan
-  header.writeUInt16BE(alamat.length, 6);             // jumlah jawaban
+  header.writeUInt16BE(query.readUInt16BE(0), 0);     // same ID as the question
+  header.writeUInt16BE(exists ? 0x8180 : 0x8183, 2);   // response; 3 = NXDOMAIN
+  header.writeUInt16BE(1, 4);                         // one question
+  header.writeUInt16BE(addresses.length, 6);         // number of answers
 
-  const jawaban = alamat.map((ip) => {
+  const answers = addresses.map((ip) => {
     const r = Buffer.alloc(16);
-    r.writeUInt16BE(0xc00c, 0);                       // menunjuk ke nama di pertanyaan
-    r.writeUInt16BE(1, 2);                            // tipe A
-    r.writeUInt16BE(1, 4);                            // kelas IN
-    r.writeUInt32BE(300, 6);                          // TTL 300 detik
-    r.writeUInt16BE(4, 10);                           // panjang data: 4 byte
+    r.writeUInt16BE(0xc00c, 0);                       // points to the name in the question
+    r.writeUInt16BE(1, 2);                            // type A
+    r.writeUInt16BE(1, 4);                            // class IN
+    r.writeUInt32BE(300, 6);                          // TTL 300 seconds
+    r.writeUInt16BE(4, 10);                           // data length: 4 bytes
     Buffer.from(ip.split('.').map(Number)).copy(r, 12);
     return r;
   });
 
-  server.send(Buffer.concat([header, tanya.subarray(12, akhir + 4), ...jawaban]), asal.port, asal.address);
+  server.send(Buffer.concat([header, query.subarray(12, end + 4), ...answers]), remote.port, remote.address);
 });
 
 server.bind(7007, '127.0.0.1', async () => {
   const resolver = new Resolver();
   resolver.setServers(['127.0.0.1:7007']);
 
-  console.log(await resolver.resolve4('toko.lab', { ttl: true }));
-  console.log(await resolver.resolve4('db.toko.lab'));
+  console.log(await resolver.resolve4('shop.lab', { ttl: true }));
+  console.log(await resolver.resolve4('db.shop.lab'));
   try {
-    await resolver.resolve4('kasir.toko.lab');
+    await resolver.resolve4('cashier.shop.lab');
   } catch (err) {
-    console.log('kasir.toko.lab:', err.code);
+    console.log('cashier.shop.lab:', err.code);
   }
   server.close();
 });
@@ -119,14 +119,14 @@ server.bind(7007, '127.0.0.1', async () => {
   { address: '10.0.0.6', ttl: 300 }
 ]
 [ '10.0.0.20' ]
-kasir.toko.lab: ENOTFOUND
+cashier.shop.lab: ENOTFOUND
 ```
 
 Nama yang nggak ada di zona dijawab dengan kode NXDOMAIN, yang oleh Node.js dilaporkan sebagai `ENOTFOUND`. Kode error yang sama muncul saat kamu salah mengetik nama domain di aplikasi.
 
 ## File hosts
 
-Sebelum bertanya ke DNS, sistem operasi mengecek file hosts: `/etc/hosts` di Linux dan macOS, `C:\Windows\System32\drivers\etc\hosts` di Windows. Baris seperti `127.0.0.1 toko.lab` membuat nama itu menunjuk ke komputermu sendiri tanpa menyentuh DNS, cara cepat untuk mencoba domain di lingkungan pengembangan.
+Sebelum bertanya ke DNS, sistem operasi mengecek file hosts: `/etc/hosts` di Linux dan macOS, `C:\Windows\System32\drivers\etc\hosts` di Windows. Baris seperti `127.0.0.1 shop.lab` membuat nama itu menunjuk ke komputermu sendiri tanpa menyentuh DNS, cara cepat untuk mencoba domain di lingkungan pengembangan.
 
 <Aside type="caution">
 `dig` dan `nslookup` bertanya langsung ke server DNS dan nggak membaca file hosts. Kalau `dig` dan browser memberi hasil berbeda, cek file hosts dan cache DNS browser lebih dulu.

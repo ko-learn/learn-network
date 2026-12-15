@@ -37,31 +37,31 @@ Switch menghubungkan banyak perangkat lewat port-port fisiknya. Switch nggak dib
 Program berikut meniru switch dengan empat port:
 
 ```js
-const tabel = new Map();
+const table = new Map();
 
-function terimaFrame(port, dari, ke) {
-  tabel.set(dari, port);
-  const tujuan = tabel.get(ke);
-  const keluar = tujuan === undefined
+function receiveFrame(port, from, to) {
+  table.set(from, port);
+  const target = table.get(to);
+  const outPorts = target === undefined
     ? [1, 2, 3, 4].filter((p) => p !== port).join(',') + ' (flood)'
-    : String(tujuan);
-  console.log(`port ${port}: ${dari} -> ${ke}  keluar lewat ${keluar}`);
+    : String(target);
+  console.log(`port ${port}: ${from} -> ${to}  out via ${outPorts}`);
 }
 
-terimaFrame(1, 'laptop', 'printer');
-terimaFrame(3, 'printer', 'laptop');
-terimaFrame(1, 'laptop', 'printer');
-terimaFrame(2, 'server', 'ff:ff:ff:ff:ff:ff');
+receiveFrame(1, 'laptop', 'printer');
+receiveFrame(3, 'printer', 'laptop');
+receiveFrame(1, 'laptop', 'printer');
+receiveFrame(2, 'server', 'ff:ff:ff:ff:ff:ff');
 
-console.log('tabel MAC:', [...tabel].map(([mac, p]) => `${mac}=${p}`).join(' '));
+console.log('MAC table:', [...table].map(([mac, p]) => `${mac}=${p}`).join(' '));
 ```
 
 ```text
-port 1: laptop -> printer  keluar lewat 2,3,4 (flood)
-port 3: printer -> laptop  keluar lewat 1
-port 1: laptop -> printer  keluar lewat 3
-port 2: server -> ff:ff:ff:ff:ff:ff  keluar lewat 1,3,4 (flood)
-tabel MAC: laptop=1 printer=3 server=2
+port 1: laptop -> printer  out via 2,3,4 (flood)
+port 3: printer -> laptop  out via 1
+port 1: laptop -> printer  out via 3
+port 2: server -> ff:ff:ff:ff:ff:ff  out via 1,3,4 (flood)
+MAC table: laptop=1 printer=3 server=2
 ```
 
 Frame pertama terpaksa di-flood karena switch belum kenal printer. Setelah printer membalas, switch tahu letaknya, dan frame berikutnya langsung ke port 3. Frame broadcast selalu di-flood.

@@ -32,15 +32,15 @@ import net from 'node:net';
 
 const server = net.createServer((socket) => {
   socket.on('data', (data) => {
-    socket.end(`server menerima: ${data.toString().trim()}\n`);
+    socket.end(`server received: ${data.toString().trim()}\n`);
   });
 });
 
 server.listen(7000, '127.0.0.1', () => {
-  console.log('server siap di 127.0.0.1:7000');
+  console.log('server ready on 127.0.0.1:7000');
 
   const client = net.connect(7000, '127.0.0.1', () => {
-    client.write('halo dari client\n');
+    client.write('hello from client\n');
   });
   client.on('data', (data) => process.stdout.write(data));
   client.on('end', () => server.close());
@@ -48,8 +48,8 @@ server.listen(7000, '127.0.0.1', () => {
 ```
 
 ```text
-server siap di 127.0.0.1:7000
-server menerima: halo dari client
+server ready on 127.0.0.1:7000
+server received: hello from client
 ```
 
 Kalau output-mu sama, lab-mu siap. Kalau muncul `EADDRINUSE`, ada program lain yang sedang memakai port 7000; tutup program itu atau ganti angka port di kedua tempat.

@@ -41,42 +41,42 @@ Alamat dari DHCP dipinjamkan, bukan diberikan selamanya. Masa pinjamnya disebut 
 Program berikut meniru kolam alamat sebuah server DHCP kecil:
 
 ```js
-const kolam = ['192.168.1.50', '192.168.1.51', '192.168.1.52'];
-const pinjaman = new Map();
-const reservasi = { 'a4:b1:c2:00:00:99': '192.168.1.10' };
+const pool = ['192.168.1.50', '192.168.1.51', '192.168.1.52'];
+const leases = new Map();
+const reservations = { 'a4:b1:c2:00:00:99': '192.168.1.10' };
 
-function minta(mac, jam) {
-  if (reservasi[mac]) return `${mac} dapat ${reservasi[mac]} (reservasi)`;
-  for (const [ip, data] of pinjaman) {
+function request(mac, hour) {
+  if (reservations[mac]) return `${mac} gets ${reservations[mac]} (reservation)`;
+  for (const [ip, data] of leases) {
     if (data.mac === mac) {
-      data.habis = jam + 24;
-      return `${mac} memperpanjang ${ip} sampai jam ${data.habis}`;
+      data.expires = hour + 24;
+      return `${mac} renews ${ip} until hour ${data.expires}`;
     }
   }
-  for (const [ip, data] of pinjaman) if (data.habis <= jam) pinjaman.delete(ip);
-  const bebas = kolam.find((ip) => !pinjaman.has(ip));
-  if (!bebas) return `${mac} ditolak: kolam penuh`;
-  pinjaman.set(bebas, { mac, habis: jam + 24 });
-  return `${mac} dapat ${bebas} sampai jam ${jam + 24}`;
+  for (const [ip, data] of leases) if (data.expires <= hour) leases.delete(ip);
+  const free = pool.find((ip) => !leases.has(ip));
+  if (!free) return `${mac} rejected: pool is full`;
+  leases.set(free, { mac, expires: hour + 24 });
+  return `${mac} gets ${free} until hour ${hour + 24}`;
 }
 
-console.log(minta('3c:22:fb:10:4a:01', 8));
-console.log(minta('3c:22:fb:77:10:9e', 9));
-console.log(minta('5e:10:aa:31:02:7c', 10));
-console.log(minta('9a:44:0b:c1:65:23', 11));
-console.log(minta('3c:22:fb:10:4a:01', 20));
-console.log(minta('a4:b1:c2:00:00:99', 21));
-console.log(minta('9a:44:0b:c1:65:23', 34));
+console.log(request('3c:22:fb:10:4a:01', 8));
+console.log(request('3c:22:fb:77:10:9e', 9));
+console.log(request('5e:10:aa:31:02:7c', 10));
+console.log(request('9a:44:0b:c1:65:23', 11));
+console.log(request('3c:22:fb:10:4a:01', 20));
+console.log(request('a4:b1:c2:00:00:99', 21));
+console.log(request('9a:44:0b:c1:65:23', 34));
 ```
 
 ```text
-3c:22:fb:10:4a:01 dapat 192.168.1.50 sampai jam 32
-3c:22:fb:77:10:9e dapat 192.168.1.51 sampai jam 33
-5e:10:aa:31:02:7c dapat 192.168.1.52 sampai jam 34
-9a:44:0b:c1:65:23 ditolak: kolam penuh
-3c:22:fb:10:4a:01 memperpanjang 192.168.1.50 sampai jam 44
-a4:b1:c2:00:00:99 dapat 192.168.1.10 (reservasi)
-9a:44:0b:c1:65:23 dapat 192.168.1.51 sampai jam 58
+3c:22:fb:10:4a:01 gets 192.168.1.50 until hour 32
+3c:22:fb:77:10:9e gets 192.168.1.51 until hour 33
+5e:10:aa:31:02:7c gets 192.168.1.52 until hour 34
+9a:44:0b:c1:65:23 rejected: pool is full
+3c:22:fb:10:4a:01 renews 192.168.1.50 until hour 44
+a4:b1:c2:00:00:99 gets 192.168.1.10 (reservation)
+9a:44:0b:c1:65:23 gets 192.168.1.51 until hour 58
 ```
 
 Perangkat keempat ditolak karena kolamnya cuma tiga alamat. Pada jam 34, lease milik perangkat kedua sudah habis tanpa diperpanjang, jadi alamatnya diberikan ke perangkat keempat.

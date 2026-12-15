@@ -16,37 +16,37 @@ Firewall menyimpan daftar aturan. Tiap aturan berisi syarat (arah, protokol, ala
 Kebijakan yang aman untuk server: tolak semua yang masuk, lalu izinkan cuma yang perlu.
 
 ```js
-const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
-function diDalam(ip, cidr) {
-  const [network, panjang] = cidr.split('/');
-  const prefix = Number(panjang);
+const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+function inside(ip, cidr) {
+  const [network, length] = cidr.split('/');
+  const prefix = Number(length);
   const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-  return ((keAngka(ip) & mask) >>> 0) === ((keAngka(network) & mask) >>> 0);
+  return ((ipToNumber(ip) & mask) >>> 0) === ((ipToNumber(network) & mask) >>> 0);
 }
 
-const aturan = [
-  { proto: 'tcp', port: 22, dari: '10.20.0.0/16', aksi: 'izinkan', catatan: 'SSH dari VPN kantor' },
-  { proto: 'tcp', port: 443, dari: '0.0.0.0/0', aksi: 'izinkan', catatan: 'HTTPS untuk semua' },
-  { proto: 'udp', port: 443, dari: '0.0.0.0/0', aksi: 'izinkan', catatan: 'HTTP/3 untuk semua' },
+const rules = [
+  { proto: 'tcp', port: 22, from: '10.20.0.0/16', action: 'allow', note: 'SSH from the office VPN' },
+  { proto: 'tcp', port: 443, from: '0.0.0.0/0', action: 'allow', note: 'HTTPS for everyone' },
+  { proto: 'udp', port: 443, from: '0.0.0.0/0', action: 'allow', note: 'HTTP/3 for everyone' },
 ];
-const bawaan = 'tolak';
+const fallback = 'deny';
 
-function periksa(proto, dari, port) {
-  const cocok = aturan.find((a) => a.proto === proto && a.port === port && diDalam(dari, a.dari));
-  return cocok ? `${cocok.aksi} (${cocok.catatan})` : `${bawaan} (kebijakan bawaan)`;
+function check(proto, from, port) {
+  const hit = rules.find((a) => a.proto === proto && a.port === port && inside(from, a.from));
+  return hit ? `${hit.action} (${hit.note})` : `${fallback} (default policy)`;
 }
 
-console.log('tcp 203.0.113.7 -> 443 :', periksa('tcp', '203.0.113.7', 443));
-console.log('tcp 10.20.4.15  -> 22  :', periksa('tcp', '10.20.4.15', 22));
-console.log('tcp 203.0.113.7 -> 22  :', periksa('tcp', '203.0.113.7', 22));
-console.log('tcp 203.0.113.7 -> 5432:', periksa('tcp', '203.0.113.7', 5432));
+console.log('tcp 203.0.113.7 -> 443 :', check('tcp', '203.0.113.7', 443));
+console.log('tcp 10.20.4.15  -> 22  :', check('tcp', '10.20.4.15', 22));
+console.log('tcp 203.0.113.7 -> 22  :', check('tcp', '203.0.113.7', 22));
+console.log('tcp 203.0.113.7 -> 5432:', check('tcp', '203.0.113.7', 5432));
 ```
 
 ```text
-tcp 203.0.113.7 -> 443 : izinkan (HTTPS untuk semua)
-tcp 10.20.4.15  -> 22  : izinkan (SSH dari VPN kantor)
-tcp 203.0.113.7 -> 22  : tolak (kebijakan bawaan)
-tcp 203.0.113.7 -> 5432: tolak (kebijakan bawaan)
+tcp 203.0.113.7 -> 443 : allow (HTTPS for everyone)
+tcp 10.20.4.15  -> 22  : allow (SSH from the office VPN)
+tcp 203.0.113.7 -> 22  : deny (default policy)
+tcp 203.0.113.7 -> 5432: deny (default policy)
 ```
 
 ## Stateful
@@ -92,12 +92,12 @@ Dari sisi routing, VPN menambahkan interface baru (misalnya `wg0`) dan rute untu
 
 ```ini title="WireGuard"
 [Interface]
-PrivateKey = <kunci-privat-laptop>
+PrivateKey = <laptop-private-key>
 Address = 10.20.99.5/32
 
 [Peer]
-PublicKey = <kunci-publik-server-vpn>
-Endpoint = vpn.kantor.example:51820
+PublicKey = <vpn-server-public-key>
+Endpoint = vpn.office.example:51820
 AllowedIPs = 10.20.0.0/16
 PersistentKeepalive = 25
 ```
