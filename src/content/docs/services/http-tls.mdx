@@ -90,6 +90,18 @@ HTTP/2 tetap berjalan di atas TCP dan TLS. HTTP/3 memakai QUIC, protokol yang be
 
 Karena memakai UDP port 443, HTTP/3 bisa terblokir oleh firewall yang cuma mengizinkan TCP 443. Browser menanganinya dengan kembali ke HTTP/2 lewat TCP secara otomatis.
 
+## Coba sendiri
+
+1. Buka situs HTTPS, lihat sertifikatnya di browser, lalu catat siapa penerbitnya.
+2. Apa yang dilindungi TLS, dan apa yang masih terlihat oleh pihak di tengah jalan?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Isi request dan response terenkripsi. Alamat IP tujuan dan biasanya nama host (lewat SNI) masih terlihat.
+
+</details>
+
 ## Ringkasan
 
 - HTTP/1.1 berupa teks biasa di atas koneksi TCP, jadi bisa dibaca siapa pun di jalur yang sama tanpa TLS.

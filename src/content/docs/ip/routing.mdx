@@ -93,6 +93,18 @@ Baris `* * *` berarti router di lompatan itu nggak membalas. Banyak router senga
 Di Windows, perintahnya `tracert`. Tanpa `-n`, `traceroute` mencoba mencari nama tiap alamat lewat DNS, yang membuat hasilnya lebih lambat muncul.
 </Aside>
 
+## Coba sendiri
+
+1. Lihat tabel routing dengan `ip route` (Linux) atau `route print` (Windows) lalu temukan default route.
+2. Ke mana paket dikirim kalau alamat tujuannya di luar semua entri lain?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Paket dikirim ke default route, yaitu `0.0.0.0/0`, biasanya menuju gateway router.
+
+</details>
+
 ## Ringkasan
 
 - Tiap host dan router memilih langkah berikutnya untuk sebuah paket berdasarkan tabel routing.

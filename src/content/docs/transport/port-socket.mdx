@@ -108,6 +108,18 @@ Opsi `-t` untuk TCP, `-l` cuma yang listen, `-n` menampilkan angka tanpa diterje
 Kalau agent mematikan proses karena port bentrok, minta ia menunjukkan dulu output `sudo ss -tlnp` atau `lsof -i :3000` untuk port itu, lalu cek nama program di kolom `Process`. Pastikan yang dimatikan memang server pengembangan lamamu, bukan database atau layanan lain.
 </Aside>
 
+## Coba sendiri
+
+1. Jalankan `ss -tln` (Linux) atau `netstat -an` (Windows) dan temukan satu port yang sedang listen.
+2. Satu koneksi TCP dikenali dari kombinasi apa saja?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Kombinasi lima nilai: protokol, IP dan port sumber, serta IP dan port tujuan.
+
+</details>
+
 ## Ringkasan
 
 - Port berupa angka 0 sampai 65535 yang menentukan program penerima di sebuah host.

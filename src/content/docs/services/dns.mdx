@@ -134,6 +134,18 @@ Sebelum bertanya ke DNS, sistem operasi mengecek file hosts: `/etc/hosts` di Lin
 `dig` dan `nslookup` bertanya langsung ke server DNS dan nggak membaca file hosts. Kalau `dig` dan browser memberi hasil berbeda, cek file hosts dan cache DNS browser lebih dulu.
 </Aside>
 
+## Coba sendiri
+
+1. Jalankan `nslookup example.com` dan baca record A di hasilnya.
+2. Apa beda record A dan CNAME?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Record A menunjuk nama ke alamat IPv4 dan CNAME menunjuk satu nama ke nama lain yang kemudian dicari lagi.
+
+</details>
+
 ## Ringkasan
 
 - DNS menerjemahkan nama jadi alamat lewat hierarki: root, domain tingkat atas, lalu server authoritative milik domain itu.

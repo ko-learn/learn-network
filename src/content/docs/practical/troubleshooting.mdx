@@ -127,6 +127,18 @@ Banyak server sengaja nggak membalas `ping`. Kalau `ping` ke sebuah server gagal
 Kalau agent menyimpulkan penyebab masalah jaringan, minta ia menyebut langkah mana yang pertama gagal beserta output perintahnya, misalnya hasil `ping -c 3 192.168.1.1` atau `dig +short shop.example`. Kesimpulan tanpa output perintah yang mendukungnya masih berupa tebakan.
 </Aside>
 
+## Coba sendiri
+
+1. Sebuah situs gagal dibuka. Urutkan langkah diagnosa dari yang paling dasar: cek koneksi lokal, gateway, DNS, lalu port tujuan.
+2. Perintah apa yang kamu pakai untuk memisahkan masalah DNS dari masalah koneksi?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Mulai dari bawah: IP lokal, ping gateway, ping IP publik, lalu `nslookup`. Kalau ping ke IP berhasil tapi nama gagal, masalahnya di DNS.
+
+</details>
+
 ## Ringkasan
 
 - Cek dari bawah ke atas: interface dan alamat IP, gateway, internet tanpa DNS, DNS, port, lalu aplikasi.

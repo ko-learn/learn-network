@@ -77,6 +77,18 @@ sudo apt install iproute2 iputils-ping traceroute dnsutils curl
 Kalau kamu memakai Windows, WSL memberimu perintah Linux di atas lengkap. Perlu diingat, WSL berjalan di jaringan virtualnya sendiri, jadi alamat IP yang terlihat dari dalam WSL bisa beda dengan alamat yang terlihat dari Windows.
 </Aside>
 
+## Coba sendiri
+
+1. Jalankan `ip addr` (Linux) atau `ipconfig` (Windows) lalu catat alamat IPv4 laptopmu.
+2. Cari alamat gateway milikmu. Alamat itu milik perangkat apa?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Gateway itu alamat router, biasanya berakhiran `.1` atau `.254`. Semua paket ke luar jaringan lokal dikirim ke sana lebih dulu.
+
+</details>
+
 ## Ringkasan
 
 - Contoh program butuh Node.js 22.13 atau lebih baru, disimpan sebagai file `.mjs`.

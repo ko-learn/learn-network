@@ -76,6 +76,18 @@ Server yang listen di `127.0.0.1` cuma bisa diakses dari komputer itu sendiri. S
 Kalau agent mengubah alamat listen sebuah server, cari baris seperti `listen(`, `bind`, atau `host:` di diff-nya. Pastikan server yang cuma dipakai lokal tetap memakai `127.0.0.1`, lalu jalankan `ss -tlnp` dan cek kolom `Local Address` untuk port itu.
 </Aside>
 
+## Coba sendiri
+
+1. Ubah `192.168.1.10` ke bentuk biner, satu oktet per kelompok.
+2. Apakah `172.20.5.9` termasuk alamat privat?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+`11000000.10101000.00000001.00001010`. Ya, blok privat `172.16.0.0/12` mencakup `172.16.0.0` sampai `172.31.255.255`.
+
+</details>
+
 ## Ringkasan
 
 - Alamat IPv4 sebenarnya angka 32 bit yang ditulis sebagai empat angka desimal 0 sampai 255.

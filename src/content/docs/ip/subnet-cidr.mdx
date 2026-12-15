@@ -111,6 +111,18 @@ Cloud provider biasanya menyisihkan beberapa alamat tambahan di tiap subnet untu
 Saat agent menulis CIDR untuk VPC, subnet, atau aturan firewall, hitung ulang tiap CIDR dengan program di atas. Pastikan alamat network-nya sama dengan alamat yang ditulis (misalnya `10.0.1.0/24`, bukan `10.0.1.5/24`) dan tiap subnet nggak tumpang tindih dengan subnet lain atau dengan jaringan kantor yang tersambung lewat VPN.
 </Aside>
 
+## Coba sendiri
+
+1. Hitung jumlah host yang bisa dipakai di jaringan `/24` dan `/26`.
+2. Alamat `10.0.4.70/26` berada di jaringan yang mana?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Rumusnya 2 pangkat jumlah bit host dikurangi 2, jadi 254 dan 62. Blok `/26` berukuran 64, sehingga `10.0.4.70` ada di `10.0.4.64/26` dengan rentang host `.65` sampai `.126`.
+
+</details>
+
 ## Ringkasan
 
 - `/n` berarti n bit pertama jadi bagian network, dan jumlah alamatnya 2 pangkat (32 dikurangi n).

@@ -87,6 +87,18 @@ Begitu satu layer terbukti sehat, semua layer di bawahnya juga pasti sehat. Kala
 Istilah "load balancer layer 4" berarti load balancer itu memutuskan tujuan cuma dari alamat IP dan port. "Load balancer layer 7" membaca isi request HTTP, misalnya path atau header, sebelum memutuskan.
 </Aside>
 
+## Coba sendiri
+
+1. Petakan tiga masalah ke layer OSI: kabel putus, DNS gagal, port diblokir firewall.
+2. Di layer berapa router bekerja?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Kabel putus di layer 1, DNS gagal di layer 7, port diblokir di layer 4. Router bekerja di layer 3.
+
+</details>
+
 ## Ringkasan
 
 - Model OSI membagi pekerjaan jaringan ke tujuh layer, dari Physical (1) sampai Application (7).

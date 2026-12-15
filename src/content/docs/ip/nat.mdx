@@ -98,6 +98,18 @@ Port forwarding membuka perangkat di jaringan rumahmu ke seluruh internet. Pasti
 
 Banyak penyedia internet, terutama jaringan seluler, sudah kehabisan alamat publik untuk dibagikan ke tiap pelanggan. Mereka menambahkan satu lapis NAT lagi di jaringan mereka sendiri, disebut CGNAT (Carrier-Grade NAT), dengan rentang khusus `100.64.0.0/10`. Kalau router rumahmu mendapat alamat luar di rentang itu, port forwarding di router rumah nggak akan bisa diakses dari internet.
 
+## Coba sendiri
+
+1. Bandingkan IP privat laptopmu dengan IP publik yang ditampilkan situs penunjuk IP.
+2. Kenapa dua laptop di rumah yang sama tampak memakai IP publik yang sama di internet?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Router memakai satu IP publik dan membedakan koneksi lewat nomor port. Tabel NAT mencatat pasangan IP dan port privat untuk tiap koneksi.
+
+</details>
+
 ## Ringkasan
 
 - `10.0.0.0/8`, `172.16.0.0/12`, dan `192.168.0.0/16` disisihkan sebagai rentang privat yang nggak dirutekan di internet.

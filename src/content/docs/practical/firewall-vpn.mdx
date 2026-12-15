@@ -108,6 +108,18 @@ PersistentKeepalive = 25
 Kalau agent mengubah aturan firewall, minta output `sudo ufw status numbered` (atau daftar security group) sebelum dan sesudah perubahan. Cek tiap baris `ALLOW IN` yang dari `Anywhere`: port seperti 22, 3306, 5432, dan 6379 hampir nggak pernah perlu terbuka untuk semua alamat.
 </Aside>
 
+## Coba sendiri
+
+1. Cek aturan firewall di sistem operasimu dan temukan satu aturan yang mengizinkan koneksi masuk.
+2. Kenapa situs melihat IP publik yang berbeda setelah kamu menyalakan VPN?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Lalu lintasmu keluar lewat server VPN, jadi situs melihat IP publik server itu, bukan IP rumahmu.
+
+</details>
+
 ## Ringkasan
 
 - Firewall mencocokkan paket ke aturan dari atas, dan aturan pertama yang cocok yang menentukan.

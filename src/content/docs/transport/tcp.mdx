@@ -102,6 +102,18 @@ Timeout (`ETIMEDOUT`) berarti nggak ada balasan sama sekali. Paketnya hilang di 
 Status koneksi TCP bisa dilihat dengan `ss -tan` di Linux. Status yang sering muncul: `LISTEN` (menunggu koneksi), `ESTAB` (koneksi aktif), dan `TIME-WAIT` (baru ditutup). Ratusan koneksi `SYN-SENT` yang menumpuk biasanya tanda tujuan nggak bisa dijangkau.
 </Aside>
 
+## Coba sendiri
+
+1. Kenapa handshake TCP butuh tiga pesan, bukan dua?
+2. Jelaskan beda connection refused dan timeout.
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Tiga pesan dibutuhkan agar kedua sisi yakin nomor urut pihak lain sudah diterima. Refused berarti server menolak aktif (RST), timeout berarti tak ada jawaban sama sekali, misalnya diblokir firewall.
+
+</details>
+
 ## Ringkasan
 
 - TCP membuka koneksi dengan three-way handshake: `SYN`, `SYN-ACK`, `ACK`.

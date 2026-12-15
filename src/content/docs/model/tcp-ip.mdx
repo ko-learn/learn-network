@@ -96,6 +96,18 @@ Ethernet membatasi isi satu frame sampai 1500 byte, angka yang disebut MTU (Maxi
 VPN dan tunnel menambahkan header lagi di dalam 1500 byte itu. Gejala klasiknya: halaman kecil terbuka normal, tapi transfer besar macet di tengah jalan. Biasanya penyebabnya MTU yang terlalu besar untuk tunnel, dan solusinya menurunkan MTU di interface VPN.
 </Aside>
 
+## Coba sendiri
+
+1. Urutkan bentuk data dari yang dibuat aplikasi sampai yang dikirim ke kabel.
+2. Header mana yang berubah di setiap hop?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Urutannya data, segment, packet, lalu frame. Header Ethernet (frame) berubah di setiap hop. Header IP tetap sama kecuali ada NAT.
+
+</details>
+
 ## Ringkasan
 
 - Model TCP/IP punya empat layer: Application, Transport, Internet, dan Link.

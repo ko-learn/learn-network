@@ -93,6 +93,18 @@ Kalau kamu memberi alamat statis secara manual, pilih alamat di luar kolam DHCP.
 
 Kalau nggak ada server DHCP yang menjawab, perangkat memberi dirinya sendiri alamat link-local di rentang `169.254.0.0/16`. Alamat itu cuma bisa dipakai berbicara dengan perangkat lain di kabel yang sama, tanpa akses ke internet. Jadi kalau kamu melihat alamat `169.254.x.x` di laptopmu, artinya laptop gagal mendapat jawaban dari DHCP.
 
+## Coba sendiri
+
+1. Cari lease time DHCP di perangkatmu dan catat kapan lease berakhir.
+2. Apa yang terjadi kalau dua perangkat mendapat IP yang sama?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Terjadi konflik alamat: koneksi keduanya putus-putus karena ARP saling menimpa. DHCP server mencegahnya dengan mencatat alamat yang sudah dipinjamkan.
+
+</details>
+
 ## Ringkasan
 
 - DHCP memberi alamat IP, subnet mask, gateway, dan server DNS secara otomatis.

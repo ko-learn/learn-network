@@ -87,6 +87,18 @@ ip neigh
 
 `REACHABLE` berarti entri baru saja terbukti benar, `STALE` berarti entri masih disimpan tapi akan dicek ulang saat dipakai.
 
+## Coba sendiri
+
+1. Lihat tabel ARP dengan `arp -a` dan cari MAC address gateway.
+2. Kenapa MAC address hanya berguna di satu jaringan lokal?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Setiap router membuang header Ethernet lama dan membuat yang baru untuk hop berikutnya, jadi MAC sumber dan tujuan berganti di setiap segmen.
+
+</details>
+
 ## Ringkasan
 
 - Alamat MAC berukuran 48 bit dan cuma berlaku di jaringan lokal; alamat MAC berganti di tiap lompatan router.

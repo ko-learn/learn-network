@@ -99,6 +99,18 @@ UDP cocok saat data terlambat lebih buruk daripada data hilang, atau saat aplika
 Firewall dan NAT memperlakukan UDP berbeda dari TCP. Karena nggak ada koneksi, NAT cuma mengingat "sesi" UDP selama ada lalu lintas, biasanya 30 detik sampai beberapa menit. Aplikasi yang lama diam bisa kehilangan jalurnya, makanya VPN berbasis UDP seperti WireGuard punya opsi keepalive.
 </Aside>
 
+## Coba sendiri
+
+1. Sebutkan dua aplikasi yang cocok memakai UDP dan alasannya.
+2. Hal apa yang harus kamu tangani sendiri di aplikasi kalau memakai UDP?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Contohnya DNS, game online, dan video call, karena kecepatan lebih penting daripada kelengkapan. Aplikasi harus menangani urutan, kehilangan paket, dan pengiriman ulang sendiri.
+
+</details>
+
 ## Ringkasan
 
 - UDP mengirim datagram tanpa koneksi, tanpa pengiriman ulang, dan tanpa jaminan urutan.
