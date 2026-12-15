@@ -1,0 +1,85 @@
+---
+title: Persiapan
+description: Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Materi ini memakai dua jenis alat: program Node.js kecil yang bisa kamu jalankan di laptop mana pun, dan perintah jaringan bawaan sistem operasi untuk mengintip kondisi jaringan sungguhan.
+
+## Node.js
+
+Pasang Node.js versi 22.13 atau lebih baru dari [halaman unduhan resmi](https://nodejs.org/en/download). Setelah terpasang, cek versinya:
+
+```bash title="Terminal"
+node --version
+```
+
+```text
+v24.11.1
+```
+
+Angka versimu boleh beda, asal minimal 22.13. Semua contoh ditulis sebagai ES module, jadi simpan tiap contoh ke file berakhiran `.mjs`, misalnya `cek-lab.mjs`, lalu jalankan dengan `node cek-lab.mjs`.
+
+## Program pertama: server dan client sekaligus
+
+Contoh di materi ini sengaja dibuat mandiri. Satu program menyalakan server di `127.0.0.1`, mengirim data ke server itu sebagai client, mencetak hasilnya, lalu mematikan server lagi. Alamat `127.0.0.1` selalu menunjuk ke komputermu sendiri, jadi contoh ini jalan tanpa koneksi internet.
+
+```js
+import net from 'node:net';
+
+const server = net.createServer((socket) => {
+  socket.on('data', (data) => {
+    socket.end(`server menerima: ${data.toString().trim()}\n`);
+  });
+});
+
+server.listen(7000, '127.0.0.1', () => {
+  console.log('server siap di 127.0.0.1:7000');
+
+  const client = net.connect(7000, '127.0.0.1', () => {
+    client.write('halo dari client\n');
+  });
+  client.on('data', (data) => process.stdout.write(data));
+  client.on('end', () => server.close());
+});
+```
+
+```text
+server siap di 127.0.0.1:7000
+server menerima: halo dari client
+```
+
+Kalau output-mu sama, lab-mu siap. Kalau muncul `EADDRINUSE`, ada program lain yang sedang memakai port 7000; tutup program itu atau ganti angka port di kedua tempat.
+
+## Perintah jaringan bawaan
+
+Beberapa bab menampilkan perintah yang membaca kondisi jaringan sungguhan. Outputnya pasti beda di komputermu, jadi anggap output di materi ini sebagai contoh bentuknya.
+
+| Keperluan | Linux | macOS | Windows |
+|---|---|---|---|
+| Melihat alamat IP | `ip addr` | `ifconfig` | `ipconfig` |
+| Melihat tabel routing | `ip route` | `netstat -rn` | `route print` |
+| Mengetes host tujuan | `ping` | `ping` | `ping` |
+| Melacak jalur paket | `traceroute` | `traceroute` | `tracert` |
+| Melihat koneksi dan port | `ss -tulpn` | `lsof -i -P` | `netstat -ano` |
+| Bertanya ke DNS | `dig` | `dig` | `nslookup` |
+
+Di Ubuntu atau Debian, sebagian perintah itu belum terpasang. Pasang sekaligus:
+
+```bash title="Ubuntu"
+sudo apt install iproute2 iputils-ping traceroute dnsutils curl
+```
+
+<Aside>
+Kalau kamu memakai Windows, WSL memberimu perintah Linux di atas lengkap. Perlu diingat, WSL berjalan di jaringan virtualnya sendiri, jadi alamat IP yang terlihat dari dalam WSL bisa beda dengan alamat yang terlihat dari Windows.
+</Aside>
+
+## Ringkasan
+
+- Contoh program butuh Node.js 22.13 atau lebih baru, disimpan sebagai file `.mjs`.
+- Tiap program contoh menjalankan server dan client sekaligus di `127.0.0.1`, jadi nggak butuh internet.
+- Perintah seperti `ip`, `ping`, `traceroute`, `ss`, dan `dig` membaca jaringan sungguhan, dan outputnya pasti beda di tiap komputer.
+- `EADDRINUSE` artinya port yang dipilih sedang dipakai program lain.

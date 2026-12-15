@@ -1,0 +1,116 @@
+---
+title: Firewall dan VPN
+description: Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Firewall memilih paket mana yang boleh lewat, dan VPN membuat jalur aman di atas jaringan yang nggak kamu percaya. Keduanya memakai semua konsep di bab-bab sebelumnya: alamat IP, CIDR, port, TCP, dan UDP.
+
+## Aturan dicek dari atas
+
+Firewall menyimpan daftar aturan. Tiap aturan berisi syarat (arah, protokol, alamat asal, port tujuan) dan tindakan (izinkan atau tolak). Paket dicocokkan ke aturan dari atas ke bawah, dan aturan pertama yang cocok menentukan nasibnya. Paket yang nggak cocok dengan aturan mana pun mengikuti kebijakan bawaan.
+
+Kebijakan yang aman untuk server: tolak semua yang masuk, lalu izinkan cuma yang perlu.
+
+```js
+const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+function diDalam(ip, cidr) {
+  const [network, panjang] = cidr.split('/');
+  const prefix = Number(panjang);
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  return ((keAngka(ip) & mask) >>> 0) === ((keAngka(network) & mask) >>> 0);
+}
+
+const aturan = [
+  { proto: 'tcp', port: 22, dari: '10.20.0.0/16', aksi: 'izinkan', catatan: 'SSH dari VPN kantor' },
+  { proto: 'tcp', port: 443, dari: '0.0.0.0/0', aksi: 'izinkan', catatan: 'HTTPS untuk semua' },
+  { proto: 'udp', port: 443, dari: '0.0.0.0/0', aksi: 'izinkan', catatan: 'HTTP/3 untuk semua' },
+];
+const bawaan = 'tolak';
+
+function periksa(proto, dari, port) {
+  const cocok = aturan.find((a) => a.proto === proto && a.port === port && diDalam(dari, a.dari));
+  return cocok ? `${cocok.aksi} (${cocok.catatan})` : `${bawaan} (kebijakan bawaan)`;
+}
+
+console.log('tcp 203.0.113.7 -> 443 :', periksa('tcp', '203.0.113.7', 443));
+console.log('tcp 10.20.4.15  -> 22  :', periksa('tcp', '10.20.4.15', 22));
+console.log('tcp 203.0.113.7 -> 22  :', periksa('tcp', '203.0.113.7', 22));
+console.log('tcp 203.0.113.7 -> 5432:', periksa('tcp', '203.0.113.7', 5432));
+```
+
+```text
+tcp 203.0.113.7 -> 443 : izinkan (HTTPS untuk semua)
+tcp 10.20.4.15  -> 22  : izinkan (SSH dari VPN kantor)
+tcp 203.0.113.7 -> 22  : tolak (kebijakan bawaan)
+tcp 203.0.113.7 -> 5432: tolak (kebijakan bawaan)
+```
+
+## Stateful
+
+Kalau semua paket masuk ditolak, bagaimana balasan untuk request yang dikirim server sendiri bisa masuk? Firewall modern bersifat stateful: ia mencatat koneksi yang dimulai dari dalam, lalu otomatis mengizinkan paket balasan untuk koneksi itu. Jadi aturan cukup ditulis untuk koneksi baru, dan balasannya diurus sendiri.
+
+Security group di AWS, firewall rules di Google Cloud, dan `ufw` di Ubuntu semuanya bekerja secara stateful.
+
+## Contoh dengan ufw
+
+`ufw` di Ubuntu menerjemahkan aturan sederhana ke aturan firewall kernel:
+
+```bash title="Ubuntu"
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 10.20.0.0/16 to any port 22 proto tcp
+sudo ufw allow 443
+sudo ufw enable
+sudo ufw status numbered
+```
+
+```text
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    10.20.0.0/16
+[ 2] 443                        ALLOW IN    Anywhere
+[ 3] 443 (v6)                   ALLOW IN    Anywhere (v6)
+```
+
+`allow 443` tanpa protokol mengizinkan TCP dan UDP sekaligus, dan `ufw` otomatis membuat aturan yang sama untuk IPv6.
+
+<Aside type="danger">
+Saat mengatur firewall server lewat SSH, tambahkan aturan yang mengizinkan SSH sebelum menjalankan `sudo ufw enable`. Kalau terbalik, koneksimu sendiri bakal terputus dan kamu harus masuk lewat konsol dari penyedia server.
+</Aside>
+
+## VPN
+
+VPN (Virtual Private Network) membungkus paket dari satu jaringan ke dalam paket lain yang terenkripsi, lalu mengirimnya lewat internet ke ujung VPN di seberang. Di sana bungkusnya dibuka dan paket asli diteruskan seolah-olah dikirim dari jaringan itu. Hasilnya, laptopmu di rumah bisa menjangkau server `10.20.4.15` di kantor seakan tersambung langsung.
+
+Dari sisi routing, VPN menambahkan interface baru (misalnya `wg0`) dan rute untuk jaringan kantor yang mengarah ke interface itu. Rute itu lebih spesifik dari default gateway, jadi cuma lalu lintas ke kantor yang lewat VPN. Contoh konfigurasi WireGuard di sisi laptop:
+
+```ini title="WireGuard"
+[Interface]
+PrivateKey = <kunci-privat-laptop>
+Address = 10.20.99.5/32
+
+[Peer]
+PublicKey = <kunci-publik-server-vpn>
+Endpoint = vpn.kantor.example:51820
+AllowedIPs = 10.20.0.0/16
+PersistentKeepalive = 25
+```
+
+`AllowedIPs` menentukan alamat tujuan mana yang dikirim lewat terowongan. Mengisinya dengan `0.0.0.0/0` membuat semua lalu lintas lewat VPN, cara yang dipakai VPN untuk privasi saat memakai Wi-Fi publik.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mengubah aturan firewall, minta output `sudo ufw status numbered` (atau daftar security group) sebelum dan sesudah perubahan. Cek tiap baris `ALLOW IN` yang dari `Anywhere`: port seperti 22, 3306, 5432, dan 6379 hampir nggak pernah perlu terbuka untuk semua alamat.
+</Aside>
+
+## Ringkasan
+
+- Firewall mencocokkan paket ke aturan dari atas, dan aturan pertama yang cocok yang menentukan.
+- Kebijakan aman untuk server: tolak semua koneksi masuk, lalu izinkan cuma port yang perlu.
+- Firewall stateful otomatis mengizinkan paket balasan untuk koneksi yang sudah diizinkan.
+- VPN membungkus paket dalam terowongan terenkripsi, dan `AllowedIPs` atau rute menentukan lalu lintas mana yang masuk terowongan.

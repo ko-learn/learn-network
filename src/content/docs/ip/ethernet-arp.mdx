@@ -1,0 +1,95 @@
+---
+title: Ethernet, MAC, dan ARP
+description: Alamat MAC, cara switch mempelajari letak tiap perangkat, dan ARP yang menghubungkan alamat IP dengan alamat MAC.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Di dalam satu jaringan lokal, data berpindah dalam bentuk frame Ethernet atau Wi-Fi, dan alamat yang dipakai bukan alamat IP, melainkan alamat MAC. Bab ini membahas alamat itu, cara switch memakainya, dan cara komputer mencari alamat MAC milik alamat IP tertentu.
+
+## Alamat MAC
+
+Tiap kartu jaringan punya alamat MAC sepanjang 48 bit, biasanya ditulis sebagai enam pasang angka heksadesimal: `3c:22:fb:10:4a:01`. Tiga byte pertama berisi kode produsen yang disebut OUI, tiga byte sisanya nomor urut dari produsen itu.
+
+Alamat MAC cuma berarti di jaringan lokal. Begitu paket melewati router, header Ethernet lama dibuang dan diganti header baru dengan alamat MAC router berikutnya. Alamat IP tujuan tetap sama sepanjang perjalanan, tapi alamat MAC berganti di tiap lompatan.
+
+Alamat khusus `ff:ff:ff:ff:ff:ff` dipakai sebagai alamat broadcast: frame dengan tujuan ini diterima semua perangkat di jaringan lokal.
+
+```bash title="Linux"
+ip link show wlp2s0
+```
+
+```text
+3: wlp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DORMANT group default qlen 1000
+    link/ether 3c:22:fb:10:4a:01 brd ff:ff:ff:ff:ff:ff
+```
+
+<Aside>
+Ponsel dan laptop modern sering memakai alamat MAC acak per jaringan Wi-Fi demi privasi. Jadi kalau router rumahmu memberi alamat IP berdasarkan alamat MAC, perangkat yang sama bisa terlihat seperti perangkat baru di jaringan lain.
+</Aside>
+
+## Cara switch belajar
+
+Switch menghubungkan banyak perangkat lewat port-port fisiknya. Switch nggak diberi tahu perangkat mana ada di port mana. Ia belajar sendiri: setiap kali frame masuk, switch mencatat alamat MAC pengirim beserta port asalnya. Saat meneruskan frame, switch melihat alamat MAC tujuan. Kalau sudah tercatat, frame dikirim ke satu port itu saja. Kalau belum, frame dikirim ke semua port lain, proses yang disebut flooding.
+
+Program berikut meniru switch dengan empat port:
+
+```js
+const tabel = new Map();
+
+function terimaFrame(port, dari, ke) {
+  tabel.set(dari, port);
+  const tujuan = tabel.get(ke);
+  const keluar = tujuan === undefined
+    ? [1, 2, 3, 4].filter((p) => p !== port).join(',') + ' (flood)'
+    : String(tujuan);
+  console.log(`port ${port}: ${dari} -> ${ke}  keluar lewat ${keluar}`);
+}
+
+terimaFrame(1, 'laptop', 'printer');
+terimaFrame(3, 'printer', 'laptop');
+terimaFrame(1, 'laptop', 'printer');
+terimaFrame(2, 'server', 'ff:ff:ff:ff:ff:ff');
+
+console.log('tabel MAC:', [...tabel].map(([mac, p]) => `${mac}=${p}`).join(' '));
+```
+
+```text
+port 1: laptop -> printer  keluar lewat 2,3,4 (flood)
+port 3: printer -> laptop  keluar lewat 1
+port 1: laptop -> printer  keluar lewat 3
+port 2: server -> ff:ff:ff:ff:ff:ff  keluar lewat 1,3,4 (flood)
+tabel MAC: laptop=1 printer=3 server=2
+```
+
+Frame pertama terpaksa di-flood karena switch belum kenal printer. Setelah printer membalas, switch tahu letaknya, dan frame berikutnya langsung ke port 3. Frame broadcast selalu di-flood.
+
+## ARP: dari alamat IP ke alamat MAC
+
+Laptopmu ingin mengirim paket ke `192.168.1.30` di jaringan yang sama, tapi frame Ethernet butuh alamat MAC tujuan. Untuk mencarinya, laptop memakai ARP (Address Resolution Protocol):
+
+1. Laptop mengirim broadcast: "siapa yang punya 192.168.1.30? Kabari 192.168.1.20."
+2. Semua perangkat menerima pertanyaan itu, tapi cuma pemilik `192.168.1.30` yang menjawab langsung ke laptop: "192.168.1.30 ada di 3c:22:fb:77:10:9e."
+3. Laptop menyimpan jawaban itu di cache ARP selama beberapa menit supaya nggak perlu bertanya lagi.
+
+Untuk tujuan di luar jaringan lokal, laptop nggak menanyakan alamat MAC tujuan akhir. Laptop menanyakan alamat MAC router (default gateway), lalu menyerahkan paket ke router.
+
+```bash title="Linux"
+ip neigh
+```
+
+```text
+192.168.1.1 dev wlp2s0 lladdr a4:b1:c2:00:00:01 REACHABLE
+192.168.1.30 dev wlp2s0 lladdr 3c:22:fb:77:10:9e STALE
+```
+
+`REACHABLE` berarti entri baru saja terbukti benar, `STALE` berarti entri masih disimpan tapi akan dicek ulang saat dipakai.
+
+## Ringkasan
+
+- Alamat MAC berukuran 48 bit dan cuma berlaku di jaringan lokal; alamat MAC berganti di tiap lompatan router.
+- Switch mencatat alamat MAC pengirim dan port asalnya, lalu meneruskan frame cuma ke port yang tepat.
+- Frame ke tujuan yang belum dikenal, juga frame broadcast, dikirim ke semua port.
+- ARP mencari alamat MAC milik sebuah alamat IP di jaringan lokal, dan hasilnya disimpan sebentar di cache ARP.

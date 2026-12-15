@@ -1,0 +1,116 @@
+---
+title: Port dan Socket
+description: Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Alamat IP mengantar paket sampai ke komputer yang benar. Tapi di komputer itu ada banyak program yang memakai jaringan sekaligus: browser, aplikasi chat, database, server web. Nomor port menentukan program mana yang menerima data.
+
+## Nomor port
+
+Port berupa angka 16 bit, jadi nilainya 0 sampai 65535. Rentangnya dibagi tiga:
+
+| Rentang | Nama | Contoh |
+|---|---|---|
+| 0 sampai 1023 | Well-known | 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS |
+| 1024 sampai 49151 | Registered | 3306 MySQL, 5432 PostgreSQL, 6379 Redis |
+| 49152 sampai 65535 | Dynamic | dipakai sementara oleh client |
+
+Server memakai port tetap supaya client tahu harus menghubungi ke mana. Client sendiri nggak peduli port asalnya; sistem operasi memilihkan port acak yang sedang kosong, disebut ephemeral port. Linux secara bawaan memakai rentang 32768 sampai 60999 untuk keperluan ini.
+
+<Aside>
+Di Linux dan macOS, program biasa nggak boleh listen di port di bawah 1024 tanpa hak khusus. Itu sebabnya server pengembangan sering memakai 3000, 5173, atau 8080.
+</Aside>
+
+## Socket dan empat nilai pembeda
+
+Socket itu ujung komunikasi yang dibuka program: kombinasi alamat IP dan port. Server membuka listening socket, misalnya di `0.0.0.0:443`. Tiap koneksi yang masuk lalu dibedakan dengan empat nilai: IP asal, port asal, IP tujuan, dan port tujuan. Selama salah satu nilai beda, koneksinya dianggap berbeda.
+
+Itu sebabnya satu server di port 443 bisa melayani ribuan client sekaligus, bahkan dua tab browser dari laptop yang sama: keduanya memakai port asal yang berbeda.
+
+```js
+import net from 'node:net';
+
+const koneksi = [];
+const server = net.createServer((socket) => {
+  koneksi.push(`${socket.remoteAddress}:${socket.remotePort} -> ${socket.localAddress}:${socket.localPort}`);
+  socket.end();
+});
+
+server.listen(7001, '127.0.0.1', () => {
+  const port = [];
+  let selesai = 0;
+  for (let i = 0; i < 2; i++) {
+    const c = net.connect(7001, '127.0.0.1', () => {
+      port.push({ asal: c.localPort, tujuan: c.remotePort });
+    });
+    c.on('close', () => {
+      if (++selesai < 2) return;
+      console.log('koneksi masuk:', koneksi.length);
+      console.log('port tujuan sama:', port[0].tujuan === port[1].tujuan);
+      console.log('port asal sama  :', port[0].asal === port[1].asal);
+      server.close();
+    });
+  }
+});
+```
+
+```text
+koneksi masuk: 2
+port tujuan sama: true
+port asal sama  : false
+```
+
+Nomor port asal yang persis berbeda tiap kali program dijalankan, karena dipilih acak oleh sistem operasi. Isi array `koneksi` bisa kamu cetak sendiri untuk melihatnya.
+
+## Satu port, satu pemilik
+
+Dua program nggak bisa listen di alamat dan port yang sama. Program kedua bakal gagal dengan `EADDRINUSE`:
+
+```js
+import net from 'node:net';
+
+const pertama = net.createServer().listen(7002, '127.0.0.1', () => {
+  const kedua = net.createServer();
+  kedua.on('error', (err) => {
+    console.log('server kedua gagal:', err.code);
+    pertama.close();
+  });
+  kedua.listen(7002, '127.0.0.1');
+});
+```
+
+```text
+server kedua gagal: EADDRINUSE
+```
+
+## Melihat port yang sedang dipakai
+
+Saat `EADDRINUSE` muncul, kamu perlu tahu program mana pemilik port itu. Di Linux, `ss` menampilkan semua socket yang sedang listen:
+
+```bash title="Linux"
+sudo ss -tlnp
+```
+
+```text
+State   Recv-Q  Send-Q  Local Address:Port  Peer Address:Port Process
+LISTEN  0       511         127.0.0.1:3000       0.0.0.0:*     users:(("node",pid=48213,fd=21))
+LISTEN  0       4096          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=902,fd=3))
+LISTEN  0       244         127.0.0.1:5432       0.0.0.0:*     users:(("postgres",pid=1150,fd=7))
+```
+
+Opsi `-t` untuk TCP, `-l` cuma yang listen, `-n` menampilkan angka tanpa diterjemahkan ke nama, dan `-p` menampilkan program pemiliknya. Kolom `Local Address` juga memperlihatkan apakah server cuma menerima koneksi lokal (`127.0.0.1`) atau dari semua interface (`0.0.0.0`).
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mematikan proses karena port bentrok, minta ia menunjukkan dulu output `sudo ss -tlnp` atau `lsof -i :3000` untuk port itu, lalu cek nama program di kolom `Process`. Pastikan yang dimatikan memang server pengembangan lamamu, bukan database atau layanan lain.
+</Aside>
+
+## Ringkasan
+
+- Port berupa angka 0 sampai 65535 yang menentukan program penerima di sebuah host.
+- Server memakai port tetap, client memakai ephemeral port yang dipilih sistem operasi.
+- Tiap koneksi dibedakan oleh IP asal, port asal, IP tujuan, dan port tujuan.
+- `EADDRINUSE` berarti port sudah dipakai program lain, dan `ss -tlnp` menunjukkan pemiliknya.

@@ -1,0 +1,102 @@
+---
+title: Model TCP/IP dan Enkapsulasi
+description: Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Model OSI enak untuk belajar, tapi protokol yang benar-benar menjalankan internet dirancang mengikuti model yang lebih ringkas: model TCP/IP. Bab ini membahas keempat layer-nya, lalu memperlihatkan proses enkapsulasi lewat program kecil.
+
+## Empat layer
+
+| Layer TCP/IP | Setara layer OSI | Contoh |
+|---|---|---|
+| Application | 5, 6, 7 | HTTP, DNS, TLS, SSH |
+| Transport | 4 | TCP, UDP |
+| Internet | 3 | IP, ICMP |
+| Link | 1, 2 | Ethernet, Wi-Fi |
+
+Model TCP/IP menggabungkan tiga layer atas OSI jadi satu, karena dalam praktik aplikasi sendiri yang mengurus format data dan sesi. Dua layer paling bawah juga digabung, karena kartu jaringan dan driver-nya mengurus keduanya sekaligus.
+
+Saat orang menyebut "layer 3" atau "layer 7", mereka tetap memakai nomor OSI, walaupun protokol yang dibicarakan berasal dari keluarga TCP/IP.
+
+## Enkapsulasi
+
+Saat aplikasi mengirim data, tiap layer menambahkan header miliknya di depan data dari layer atas, kayak memasukkan surat ke amplop, lalu amplop itu ke amplop lain:
+
+1. Aplikasi menyiapkan data, misalnya request HTTP.
+2. Layer transport menambahkan header TCP berisi port asal dan port tujuan.
+3. Layer internet menambahkan header IP berisi alamat IP asal dan tujuan.
+4. Layer link menambahkan header Ethernet berisi alamat MAC asal dan tujuan.
+
+Di penerima, prosesnya dibalik. Tiap layer membaca header-nya, membuangnya, lalu menyerahkan sisanya ke layer di atas. Proses ini disebut dekapsulasi.
+
+## Mencoba enkapsulasi dengan Buffer
+
+Program berikut membungkus sebuah request HTTP dengan header yang disederhanakan tapi ukurannya sama dengan aslinya: TCP 20 byte, IP 20 byte, dan Ethernet 14 byte. Setelah itu frame-nya dibuka lagi layer demi layer.
+
+```js
+const data = Buffer.from('GET / HTTP/1.1\r\nHost: toko.lab\r\n\r\n');
+
+const tcp = Buffer.alloc(20);
+tcp.writeUInt16BE(51000, 0); // port asal
+tcp.writeUInt16BE(80, 2);    // port tujuan
+const segment = Buffer.concat([tcp, data]);
+
+const ip = Buffer.alloc(20);
+ip[0] = 0x45;                // IPv4, header 20 byte
+ip.writeUInt16BE(20 + segment.length, 2);
+ip[9] = 6;                   // isi paket ini TCP
+Buffer.from([192, 168, 1, 20]).copy(ip, 12);
+Buffer.from([203, 0, 113, 10]).copy(ip, 16);
+const packet = Buffer.concat([ip, segment]);
+
+const eth = Buffer.alloc(14);
+Buffer.from('a4b1c2000001', 'hex').copy(eth, 0);
+Buffer.from('3c22fb104a01', 'hex').copy(eth, 6);
+eth.writeUInt16BE(0x0800, 12); // isi frame ini IPv4
+const frame = Buffer.concat([eth, packet]);
+
+console.log('data   :', data.length, 'byte');
+console.log('segment:', segment.length, 'byte');
+console.log('packet :', packet.length, 'byte');
+console.log('frame  :', frame.length, 'byte');
+
+// Dekapsulasi di sisi penerima
+const ipBaru = frame.subarray(14);
+const tcpBaru = ipBaru.subarray((ipBaru[0] & 0x0f) * 4);
+console.log('ethertype:', frame.readUInt16BE(12).toString(16));
+console.log('dari IP  :', [...ipBaru.subarray(12, 16)].join('.'));
+console.log('ke port  :', tcpBaru.readUInt16BE(2));
+console.log('isi      :', JSON.stringify(tcpBaru.subarray(20).toString().split('\r\n')[0]));
+```
+
+```text
+data   : 34 byte
+segment: 54 byte
+packet : 74 byte
+frame  : 88 byte
+ethertype: 800
+dari IP  : 192.168.1.20
+ke port  : 80
+isi      : "GET / HTTP/1.1"
+```
+
+Request 34 byte jadi 88 byte di kabel. Header itulah ongkos supaya data bisa diantar dengan benar.
+
+## MTU dan overhead
+
+Ethernet membatasi isi satu frame sampai 1500 byte, angka yang disebut MTU (Maximum Transmission Unit). Dari 1500 byte itu, 20 byte terpakai header IP dan 20 byte header TCP, jadi data aplikasi per paket paling banyak 1460 byte. File 1 MB dikirim dalam ratusan paket.
+
+<Aside>
+VPN dan tunnel menambahkan header lagi di dalam 1500 byte itu. Gejala klasiknya: halaman kecil terbuka normal, tapi transfer besar macet di tengah jalan. Biasanya penyebabnya MTU yang terlalu besar untuk tunnel, dan solusinya menurunkan MTU di interface VPN.
+</Aside>
+
+## Ringkasan
+
+- Model TCP/IP punya empat layer: Application, Transport, Internet, dan Link.
+- Nomor layer yang sering disebut orang tetap mengikuti model OSI.
+- Enkapsulasi menambahkan header di tiap layer saat mengirim; dekapsulasi membuangnya satu per satu saat menerima.
+- Ethernet membawa paling banyak 1500 byte per frame (MTU), dan sebagian terpakai oleh header IP dan TCP.

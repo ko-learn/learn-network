@@ -1,0 +1,108 @@
+---
+title: TCP
+description: Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+TCP (Transmission Control Protocol) membuat jaringan yang bisa kehilangan, menduplikasi, dan mengacak urutan paket terasa seperti pipa yang rapi: byte yang dikirim pasti sampai, utuh, dan urut. HTTP, SSH, database, dan kebanyakan protokol aplikasi berjalan di atasnya.
+
+## Three-way handshake
+
+Sebelum data dikirim, client dan server membuka koneksi dengan tiga pesan:
+
+1. Client mengirim `SYN` beserta nomor urut awal miliknya.
+2. Server membalas `SYN-ACK`: menyetujui nomor urut client dan mengirim nomor urut awal miliknya.
+3. Client mengirim `ACK`, dan koneksi resmi terbuka.
+
+Artinya, setiap koneksi TCP baru butuh satu kali bolak-balik ke server sebelum data pertama bisa dikirim. Ke server yang jauh dengan jeda 150 ms, itu berarti 150 ms tambahan, dan alasan aplikasi memakai ulang koneksi yang sudah terbuka.
+
+## Nomor urut dan acknowledgment
+
+Tiap byte yang dikirim punya nomor urut. Penerima membalas dengan `ACK` yang berisi nomor byte berikutnya yang ia tunggu. Kalau pengirim nggak menerima `ACK` dalam batas waktu tertentu, data itu dikirim ulang. Kalau paket datang tak berurutan, penerima menyusunnya lagi sebelum diserahkan ke aplikasi.
+
+TCP juga mengatur kecepatan. Penerima memberi tahu berapa banyak data yang sanggup ia tampung (flow control), dan pengirim menurunkan kecepatan saat ada tanda jaringan macet (congestion control).
+
+## Aliran byte, bukan pesan
+
+TCP menjamin urutan byte, tapi nggak menjaga batas pesan. Dua kali `write` di pengirim bisa tiba sebagai satu kali `data` di penerima, atau satu `write` besar bisa tiba dalam beberapa potongan. Protokol di atas TCP harus menandai sendiri batas pesannya, misalnya dengan baris baru atau dengan menulis panjang pesan di depannya.
+
+Program berikut membuat protokol sederhana: satu pesan per baris.
+
+```js
+import net from 'node:net';
+
+let catatanServer = '';
+const server = net.createServer((socket) => {
+  let sisa = '';
+  socket.on('data', (data) => {
+    sisa += data.toString();
+    const baris = sisa.split('\n');
+    sisa = baris.pop();
+    for (const pesan of baris) socket.write(`diterima: ${pesan.toUpperCase()}\n`);
+  });
+  socket.on('end', () => {
+    catatanServer = 'server: client menutup koneksi';
+    socket.end();
+  });
+});
+
+server.listen(7003, '127.0.0.1', () => {
+  let balasan = '';
+  const client = net.connect(7003, '127.0.0.1', () => {
+    client.write('pesan satu\npesan ');
+    client.write('dua\n');
+    client.end();
+  });
+  client.on('data', (data) => (balasan += data));
+  client.on('close', () => {
+    process.stdout.write(balasan);
+    console.log(catatanServer);
+    server.close();
+  });
+});
+```
+
+```text
+diterima: PESAN SATU
+diterima: PESAN DUA
+server: client menutup koneksi
+```
+
+Kata "pesan dua" sengaja dipecah ke dua `write`. Server tetap memprosesnya dengan benar karena ia menyimpan potongan yang belum lengkap di `sisa` sampai baris barunya datang.
+
+## Menutup koneksi
+
+Koneksi ditutup dengan `FIN`. Tiap sisi menutup arah kirimnya sendiri-sendiri. Di program di atas, `client.end()` mengirim `FIN`, server menerima event `end`, lalu server juga menutup arahnya. Sisi yang menutup lebih dulu menyimpan koneksi itu sebentar di status `TIME_WAIT`, supaya paket terlambat dari koneksi lama nggak tercampur dengan koneksi baru.
+
+## Refused dan timeout
+
+Dua error ini terdengar mirip tapi artinya berbeda:
+
+```js
+import net from 'node:net';
+
+const c = net.connect(7004, '127.0.0.1');
+c.on('error', (err) => console.log('error:', err.code));
+```
+
+```text
+error: ECONNREFUSED
+```
+
+`ECONNREFUSED` berarti paket sampai ke host tujuan, tapi nggak ada program yang listen di port itu, jadi host membalas dengan `RST`. Biasanya server belum jalan atau listen di port lain.
+
+Timeout (`ETIMEDOUT`) berarti nggak ada balasan sama sekali. Paketnya hilang di jalan atau dibuang diam-diam, sering karena firewall atau alamat tujuan yang salah.
+
+<Aside>
+Status koneksi TCP bisa dilihat dengan `ss -tan` di Linux. Status yang sering muncul: `LISTEN` (menunggu koneksi), `ESTAB` (koneksi aktif), dan `TIME-WAIT` (baru ditutup). Ratusan koneksi `SYN-SENT` yang menumpuk biasanya tanda tujuan nggak bisa dijangkau.
+</Aside>
+
+## Ringkasan
+
+- TCP membuka koneksi dengan three-way handshake: `SYN`, `SYN-ACK`, `ACK`.
+- Nomor urut dan `ACK` membuat TCP bisa mengirim ulang data yang hilang dan menyusun data yang datang tak berurutan.
+- TCP berupa aliran byte, jadi aplikasi harus menandai sendiri batas tiap pesan.
+- `ECONNREFUSED` berarti nggak ada program di port tujuan, timeout berarti paketnya nggak mendapat balasan sama sekali.

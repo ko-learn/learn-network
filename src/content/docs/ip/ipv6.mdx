@@ -1,0 +1,97 @@
+---
+title: IPv6
+description: Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.
+sidebar:
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+IPv6 dibuat untuk mengatasi habisnya alamat IPv4. Sebagian besar ponsel dan banyak jaringan rumah di Indonesia sudah memakainya tanpa kamu sadari, jadi alamat seperti `2001:db8::1` bakal makin sering kamu temui.
+
+## 128 bit dalam heksadesimal
+
+Alamat IPv6 panjangnya 128 bit, empat kali IPv4. Jumlah alamatnya sekitar 3,4 x 10^38, cukup untuk memberi alamat publik ke tiap perangkat tanpa NAT.
+
+Alamat ditulis sebagai delapan grup heksadesimal, masing-masing 16 bit, dipisahkan titik dua:
+
+```text
+2001:0db8:0000:0000:0000:ff00:0042:8329
+```
+
+Supaya lebih pendek, ada dua aturan penyingkatan:
+
+1. Angka 0 di depan tiap grup boleh dibuang: `0db8` jadi `db8`, `0042` jadi `42`.
+2. Satu deretan grup yang isinya 0 semua boleh diganti `::`, tapi cuma sekali dalam satu alamat.
+
+Hasilnya `2001:db8::ff00:42:8329`. Kelas `URL` di Node.js memakai aturan baku ini saat menormalkan alamat, jadi kamu bisa memakainya untuk mengecek bentuk singkat yang benar:
+
+```js
+const alamat = [
+  '2001:0db8:0000:0000:0000:ff00:0042:8329',
+  '2001:db8:0:0:1:0:0:1',
+  'fe80:0000:0000:0000:0a1b:2cff:fe3d:4e5f',
+  '0000:0000:0000:0000:0000:0000:0000:0001',
+];
+
+for (const a of alamat) {
+  console.log(new URL(`http://[${a}]/`).hostname);
+}
+```
+
+```text
+[2001:db8::ff00:42:8329]
+[2001:db8::1:0:0:1]
+[fe80::a1b:2cff:fe3d:4e5f]
+[::1]
+```
+
+Contoh kedua memperlihatkan aturan tambahan: kalau ada dua deretan nol, yang disingkat jadi `::` deretan yang lebih panjang, atau yang pertama kalau panjangnya sama.
+
+Di URL, alamat IPv6 harus diapit kurung siku, karena titik dua di dalamnya bisa tertukar dengan pemisah port: `http://[2001:db8::1]:8080/`.
+
+## Jenis alamat yang sering muncul
+
+| Awalan | Jenis | Keterangan |
+|---|---|---|
+| `::1` | Loopback | Setara `127.0.0.1` di IPv4 |
+| `fe80::/10` | Link-local | Selalu ada di tiap interface, cuma berlaku di jaringan lokal |
+| `2000::/3` | Global unicast | Alamat publik yang bisa dirutekan di internet |
+| `fc00::/7` | Unique local | Mirip alamat privat IPv4 |
+| `2001:db8::/32` | Dokumentasi | Khusus contoh, nggak dipakai di internet |
+
+Jaringan IPv6 hampir selalu memakai prefix `/64`, jadi 64 bit terakhir khusus untuk host. Penyedia internet biasanya memberi rumah sebuah `/56` atau `/48`, cukup untuk ratusan sampai puluhan ribu subnet `/64`.
+
+```bash title="Linux"
+ip -6 addr show wlp2s0
+```
+
+```text
+3: wlp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP qlen 1000
+    inet6 2001:db8:4a1:2c00:9e3b:7f1:52aa:10c4/64 scope global dynamic mngtmpaddr noprefixroute
+       valid_lft 86292sec preferred_lft 14292sec
+    inet6 fe80::a1b:2cff:fe3d:4e5f/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+```
+
+## Cara perangkat mendapat alamat
+
+Di IPv6, router mengumumkan prefix jaringan secara berkala lewat pesan Router Advertisement. Perangkat lalu menyusun 64 bit sisanya sendiri. Cara ini disebut SLAAC (Stateless Address Autoconfiguration). Demi privasi, sistem operasi modern memakai bagian host acak yang diganti secara berkala, jadi alamat globalmu berubah dari waktu ke waktu. DHCPv6 juga ada, tapi lebih jarang dipakai di jaringan rumah.
+
+IPv6 juga nggak memakai ARP. Tugasnya digantikan protokol Neighbor Discovery yang berjalan di atas ICMPv6.
+
+## Dual stack
+
+Selama masa peralihan, kebanyakan perangkat menjalankan IPv4 dan IPv6 bersamaan. Saat sebuah nama domain punya alamat untuk keduanya, aplikasi modern mencoba IPv6 dan IPv4 hampir bersamaan, lalu memakai yang lebih dulu tersambung. Teknik ini disebut Happy Eyeballs.
+
+<Aside type="caution">
+Firewall untuk IPv4 nggak otomatis berlaku untuk IPv6. Kalau server-mu punya alamat IPv6 publik, pastikan aturan firewall-nya juga mencakup IPv6, misalnya dengan mengecek `sudo ip6tables -L` atau output `sudo ufw status` yang menampilkan baris `(v6)`.
+</Aside>
+
+## Ringkasan
+
+- Alamat IPv6 panjangnya 128 bit, ditulis sebagai delapan grup heksadesimal.
+- Nol di depan grup boleh dibuang, dan satu deretan grup nol boleh diganti `::`.
+- `::1` loopback, `fe80::/10` link-local, dan `2000::/3` alamat publik.
+- Perangkat biasanya menyusun alamatnya sendiri dari prefix yang diumumkan router (SLAAC).
+- Firewall IPv4 dan IPv6 diatur terpisah, jadi keduanya perlu dicek.

@@ -1,0 +1,84 @@
+---
+title: Alamat IPv4
+description: Bentuk alamat IPv4, cara membacanya dalam biner, bagian network dan host, serta alamat-alamat khusus yang perlu kamu kenali.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kalau alamat MAC berlaku di jaringan lokal, alamat IP berlaku di seluruh perjalanan paket, dari pengirim sampai penerima di jaringan lain. Bab ini membahas IPv4, versi yang masih paling banyak dipakai.
+
+## 32 bit dalam empat angka
+
+Alamat IPv4 sebenarnya angka 32 bit. Supaya mudah dibaca manusia, angka itu dipecah jadi empat byte, tiap byte ditulis sebagai angka desimal 0 sampai 255, lalu dipisahkan titik. Bentuk ini disebut dotted decimal.
+
+```js
+function keAngka(ip) {
+  return ip.split('.').reduce((total, byte) => total * 256 + Number(byte), 0);
+}
+
+function keBiner(ip) {
+  return ip.split('.').map((b) => Number(b).toString(2).padStart(8, '0')).join('.');
+}
+
+for (const ip of ['192.168.1.20', '10.0.0.1', '255.255.255.255']) {
+  console.log(ip.padEnd(16), keBiner(ip), keAngka(ip));
+}
+```
+
+```text
+192.168.1.20     11000000.10101000.00000001.00010100 3232235796
+10.0.0.1         00001010.00000000.00000000.00000001 167772161
+255.255.255.255  11111111.11111111.11111111.11111111 4294967295
+```
+
+Karena panjangnya 32 bit, jumlah alamat IPv4 yang mungkin ada cuma sekitar 4,3 miliar. Angka itu jauh lebih sedikit dari jumlah perangkat di dunia, dan inilah alasan munculnya NAT dan IPv6.
+
+Melihat alamat dalam biner penting karena router dan subnet bekerja di level bit, bukan di level titik-titik desimal.
+
+## Bagian network dan bagian host
+
+Sebuah alamat IP terdiri dari dua bagian. Bagian depan menunjukkan jaringan, bagian belakang menunjukkan host di dalam jaringan itu, kayak nama jalan dan nomor rumah. Semua host di satu jaringan lokal punya bagian network yang sama.
+
+Batas antara kedua bagian ditentukan oleh subnet mask atau prefix, misalnya `192.168.1.20/24`. Angka `/24` artinya 24 bit pertama jadi bagian network (`192.168.1`), dan 8 bit sisanya bagian host (`20`). Cara menghitungnya dibahas di bab [Subnet dan CIDR](../subnet-cidr/).
+
+```bash title="Linux"
+ip -4 addr show wlp2s0
+```
+
+```text
+3: wlp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic noprefixroute wlp2s0
+       valid_lft 85613sec preferred_lft 85613sec
+```
+
+Baris `inet` memperlihatkan alamat beserta prefix-nya, dan `brd` alamat broadcast jaringan itu.
+
+## Alamat khusus
+
+Beberapa rentang alamat punya arti khusus:
+
+| Alamat | Artinya |
+|---|---|
+| `127.0.0.0/8` | Loopback, selalu menunjuk ke komputer itu sendiri. Paling sering dipakai `127.0.0.1`. |
+| `0.0.0.0` | "Semua interface" saat server listen, atau "belum punya alamat" saat perangkat baru menyala. |
+| `255.255.255.255` | Broadcast ke seluruh jaringan lokal. |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | Alamat privat untuk jaringan internal, dibahas di bab [NAT](../nat/). |
+| `169.254.0.0/16` | Link-local, dipakai otomatis saat perangkat gagal mendapat alamat dari DHCP. |
+| `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | Khusus dokumentasi dan contoh, nggak pernah dipakai di internet. |
+
+<Aside type="caution">
+Server yang listen di `127.0.0.1` cuma bisa diakses dari komputer itu sendiri. Server yang listen di `0.0.0.0` menerima koneksi dari semua interface, termasuk dari jaringan luar. Bedanya sering menentukan apakah database-mu terbuka ke internet atau nggak.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mengubah alamat listen sebuah server, cari baris seperti `listen(`, `bind`, atau `host:` di diff-nya. Pastikan server yang cuma dipakai lokal tetap memakai `127.0.0.1`, lalu jalankan `ss -tlnp` dan cek kolom `Local Address` untuk port itu.
+</Aside>
+
+## Ringkasan
+
+- Alamat IPv4 sebenarnya angka 32 bit yang ditulis sebagai empat angka desimal 0 sampai 255.
+- Alamat dibagi jadi bagian network dan bagian host, dan batasnya ditentukan oleh prefix seperti `/24`.
+- `127.0.0.1` selalu menunjuk ke komputer sendiri, `0.0.0.0` saat listen berarti semua interface.
+- Rentang `192.0.2.0/24`, `198.51.100.0/24`, dan `203.0.113.0/24` khusus untuk contoh dan dokumentasi.

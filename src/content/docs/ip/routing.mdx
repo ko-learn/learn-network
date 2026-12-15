@@ -1,0 +1,101 @@
+---
+title: Routing
+description: Cara router dan host memilih jalan untuk sebuah paket, tabel routing, default gateway, longest prefix match, dan TTL.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Paket dari laptopmu ke server di negara lain melewati belasan router. Tiap router nggak tahu jalur lengkapnya; ia cuma memutuskan ke mana paket diteruskan berikutnya. Keputusan itu diambil dari tabel routing.
+
+## Tabel routing
+
+Setiap host dan router menyimpan tabel routing: daftar tujuan (dalam bentuk CIDR) beserta ke mana paket untuk tujuan itu harus dikirim. Laptop biasa punya tabel yang sangat pendek:
+
+```bash title="Linux"
+ip route
+```
+
+```text
+default via 192.168.1.1 dev wlp2s0 proto dhcp metric 600
+192.168.1.0/24 dev wlp2s0 proto kernel scope link src 192.168.1.20 metric 600
+```
+
+Baris kedua berbunyi: alamat di `192.168.1.0/24` ada di jaringan lokal, kirim langsung lewat `wlp2s0`. Baris pertama berbunyi: semua tujuan lain diserahkan ke `192.168.1.1`. Router yang menerima "semua tujuan lain" ini disebut default gateway, dan di rumah biasanya berupa router Wi-Fi.
+
+Router di internet punya tabel jauh lebih besar. Router inti penyedia internet menyimpan ratusan ribu rute, yang dipertukarkan antar jaringan lewat protokol BGP.
+
+## Longest prefix match
+
+Sebuah alamat tujuan bisa cocok dengan beberapa baris sekaligus. Alamat `10.8.3.7` cocok dengan `10.0.0.0/8`, juga dengan `10.8.0.0/16`, juga dengan `default` (`0.0.0.0/0`). Aturannya: pilih baris dengan prefix terpanjang, karena baris itu paling spesifik.
+
+```js
+const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+
+const tabel = [
+  ['0.0.0.0/0', 'via 192.168.1.1 (default gateway)'],
+  ['10.0.0.0/8', 'via 10.255.0.1 (VPN kantor)'],
+  ['10.8.0.0/16', 'via 10.255.0.9 (VPN tim data)'],
+  ['192.168.1.0/24', 'langsung lewat wlp2s0'],
+];
+
+function cocok(ip, cidr) {
+  const [network, panjang] = cidr.split('/');
+  const prefix = Number(panjang);
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  return ((keAngka(ip) & mask) >>> 0) === ((keAngka(network) & mask) >>> 0);
+}
+
+function pilihRute(ip) {
+  const kandidat = tabel.filter(([cidr]) => cocok(ip, cidr));
+  kandidat.sort((a, b) => Number(b[0].split('/')[1]) - Number(a[0].split('/')[1]));
+  return kandidat[0];
+}
+
+for (const tujuan of ['192.168.1.30', '10.8.3.7', '10.1.2.3', '142.250.4.100']) {
+  const [cidr, lewat] = pilihRute(tujuan);
+  console.log(`${tujuan.padEnd(14)} cocok ${cidr.padEnd(15)} ${lewat}`);
+}
+```
+
+```text
+192.168.1.30   cocok 192.168.1.0/24  langsung lewat wlp2s0
+10.8.3.7       cocok 10.8.0.0/16     via 10.255.0.9 (VPN tim data)
+10.1.2.3       cocok 10.0.0.0/8      via 10.255.0.1 (VPN kantor)
+142.250.4.100  cocok 0.0.0.0/0       via 192.168.1.1 (default gateway)
+```
+
+Aturan ini yang membuat VPN bisa mengambil alih sebagian lalu lintas saja. VPN menambahkan rute yang lebih spesifik untuk jaringan kantor, dan sisanya tetap lewat default gateway.
+
+## TTL mencegah paket berputar selamanya
+
+Kalau dua router salah konfigurasi dan saling menunjuk, paket bisa berputar di antara keduanya tanpa henti. Untuk mencegahnya, header IP punya kolom TTL (Time To Live). Pengirim mengisinya, biasanya 64, dan tiap router menguranginya satu. Router yang membuat TTL jadi 0 membuang paket itu dan mengirim pesan ICMP "time exceeded" ke pengirim.
+
+`traceroute` memanfaatkan perilaku ini. Ia mengirim paket dengan TTL 1, lalu 2, lalu 3, dan seterusnya. Tiap router yang membuang paket membalas dengan alamatnya, jadi kamu bisa melihat jalur yang dilewati:
+
+```bash title="Linux"
+traceroute -n 1.1.1.1
+```
+
+```text
+traceroute to 1.1.1.1 (1.1.1.1), 30 hops max, 60 byte packets
+ 1  192.168.1.1  2.104 ms  2.087 ms  2.311 ms
+ 2  100.80.0.1  9.882 ms  9.761 ms  10.004 ms
+ 3  * * *
+ 4  103.28.52.17  12.540 ms  12.611 ms  12.498 ms
+ 5  1.1.1.1  13.270 ms  13.135 ms  13.219 ms
+```
+
+Baris `* * *` berarti router di lompatan itu nggak membalas. Banyak router sengaja diatur begitu, jadi bintang di tengah jalur belum tentu tanda masalah selama lompatan berikutnya muncul.
+
+<Aside>
+Di Windows, perintahnya `tracert`. Tanpa `-n`, `traceroute` mencoba mencari nama tiap alamat lewat DNS, yang membuat hasilnya lebih lambat muncul.
+</Aside>
+
+## Ringkasan
+
+- Tiap host dan router memilih langkah berikutnya untuk sebuah paket berdasarkan tabel routing.
+- Default gateway (`0.0.0.0/0`) menangani semua tujuan yang nggak cocok dengan baris lain.
+- Kalau beberapa baris cocok, yang dipilih baris dengan prefix terpanjang.
+- TTL berkurang satu di tiap router, dan `traceroute` memanfaatkannya untuk memperlihatkan jalur paket.

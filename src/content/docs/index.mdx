@@ -1,0 +1,45 @@
+---
+title: Learn Network
+description: "Materi jaringan komputer dalam bahasa Indonesia, dari model OSI dan TCP/IP sampai alamat IP, subnet, routing, TCP, UDP, DNS, dan troubleshooting."
+template: splash
+hero:
+  tagline: "Belajar jaringan komputer dari lapisan paling bawah sampai aplikasi. Banyak konsep dicoba langsung lewat program Node.js kecil."
+  actions:
+    - text: Mulai belajar
+      link: mulai/pengenalan/
+      icon: right-arrow
+    - text: Langsung ke Model OSI
+      link: model/osi-layer/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Isi materi
+
+<CardGrid>
+	<Card title="Mulai" icon="rocket">
+		Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.
+	</Card>
+	<Card title="Model Jaringan" icon="list-format">
+		Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.
+	</Card>
+	<Card title="Link dan IP" icon="random">
+		Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.
+	</Card>
+	<Card title="Transport" icon="right-arrow">
+		Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.
+	</Card>
+	<Card title="Layanan" icon="puzzle">
+		DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.
+	</Card>
+	<Card title="Praktis" icon="setting">
+		Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.
+	</Card>
+</CardGrid>
+
+## Cara pakai situs ini
+
+Sebagian contoh berupa program Node.js kecil yang menjalankan server dan client sekaligus di komputermu, jadi hasilnya bisa kamu cocokkan persis. Perintah seperti `ping`, `traceroute`, atau `dig` juga ditampilkan, tapi outputnya pasti beda di jaringanmu, jadi anggap contoh output itu sebagai gambaran bentuknya.
+
+<LinkCard title="Bab 1: Pengenalan Jaringan" href="mulai/pengenalan/" description="Apa yang terjadi saat dua komputer bertukar data, dan istilah yang bakal sering muncul di materi ini." />

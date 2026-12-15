@@ -1,0 +1,61 @@
+---
+title: Pengenalan Jaringan
+description: Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Setiap kali kamu membuka sebuah situs, mengirim pesan, atau menarik kode dari GitHub, laptopmu bertukar data dengan komputer lain yang bisa saja ada di benua berbeda. Materi ini membahas cara pertukaran itu bekerja, dari kabel dan sinyal Wi-Fi sampai nama domain.
+
+## Host, link, dan jaringan
+
+Perangkat yang mengirim atau menerima data disebut host: laptop, ponsel, server, bahkan printer. Host terhubung lewat link, yaitu media fisik seperti kabel tembaga, serat optik, atau gelombang radio Wi-Fi. Kumpulan host dan link yang bisa saling berbicara langsung membentuk jaringan.
+
+Jaringan di rumah atau kantor biasanya disebut LAN (Local Area Network). Jaringan yang menghubungkan banyak lokasi berjauhan disebut WAN (Wide Area Network). Internet sendiri sebenarnya kumpulan ribuan jaringan milik banyak organisasi yang sepakat saling terhubung.
+
+Di antara host ada perangkat perantara. Switch menghubungkan host di satu LAN. Router menghubungkan jaringan yang berbeda, misalnya jaringan rumahmu dengan jaringan penyedia internet. Access point menjembatani perangkat Wi-Fi ke jaringan kabel.
+
+## Data dikirim dalam potongan
+
+Data nggak dikirim sebagai satu aliran panjang tanpa jeda. File 5 MB dipecah jadi ribuan potongan kecil yang disebut paket. Tiap paket membawa alamat tujuan, jadi tiap paket bisa diteruskan sendiri-sendiri, dan banyak percakapan bisa berbagi kabel yang sama secara bergantian.
+
+Kalau satu paket hilang di jalan, cukup paket itu yang dikirim ulang. Cara ini jauh lebih efisien daripada mengulang seluruh file.
+
+## Protokol sebagai kesepakatan
+
+Dua komputer cuma bisa saling paham kalau keduanya mengikuti aturan yang sama: format pesan, urutan pesan, dan cara menangani kesalahan. Aturan itu disebut protokol. Beberapa yang bakal sering kamu temui:
+
+| Protokol | Tugasnya |
+|---|---|
+| Ethernet, Wi-Fi | Mengirim data antar perangkat di satu jaringan lokal |
+| IP | Mengantar paket antar jaringan sampai ke host tujuan |
+| TCP, UDP | Mengantar data ke program yang tepat di host tujuan |
+| DNS | Menerjemahkan nama seperti `toko.example` jadi alamat IP |
+| HTTP | Meminta dan mengirim halaman web atau data API |
+
+Tiap protokol mengurus satu masalah dan mengandalkan protokol di bawahnya untuk urusan lain. Susunan bertingkat ini dibahas di bab [Model OSI](../../model/osi-layer/).
+
+<Aside>
+Jaringan sering terlihat seperti kotak hitam karena semua lapisannya bekerja otomatis. Begitu kamu paham lapisannya, pesan error seperti "connection refused" atau "no route to host" berubah jadi petunjuk yang jelas tentang lapisan mana yang bermasalah.
+</Aside>
+
+## Peta materi
+
+Materi ini disusun dari bawah ke atas:
+
+1. Model jaringan: cara membagi pekerjaan jaringan ke dalam layer.
+2. Link dan IP: alamat MAC, alamat IP, subnet, routing, NAT, dan IPv6.
+3. Transport: port, TCP, dan UDP.
+4. Layanan: DNS, DHCP, dan HTTP di atas TLS.
+5. Praktis: langkah troubleshooting, firewall, dan VPN.
+
+Banyak bab punya program Node.js kecil yang menjalankan server dan client sekaligus di komputermu, jadi kamu bisa melihat protokolnya bekerja tanpa butuh jaringan sungguhan. Cara menyiapkannya ada di bab [Persiapan](../persiapan/).
+
+## Ringkasan
+
+- Host saling terhubung lewat link, dan perangkat seperti switch dan router menyambungkan link-link itu jadi jaringan.
+- Internet itu kumpulan banyak jaringan yang saling terhubung.
+- Data dikirim dalam potongan kecil bernama paket, masing-masing membawa alamat tujuan.
+- Protokol berisi kesepakatan format dan aturan komunikasi, dan tiap protokol mengurus satu masalah.

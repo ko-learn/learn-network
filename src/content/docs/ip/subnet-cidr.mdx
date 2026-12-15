@@ -1,0 +1,119 @@
+---
+title: Subnet dan CIDR
+description: Arti prefix seperti /24, cara menghitung alamat network, broadcast, dan rentang host, serta cara memecah satu jaringan jadi beberapa subnet.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Notasi seperti `10.20.0.0/16` muncul di mana-mana: konfigurasi router, aturan firewall, VPC di cloud, sampai pengaturan Docker. Bab ini membahas cara membacanya dan cara menghitung isinya tanpa perlu kalkulator online.
+
+## Prefix dan subnet mask
+
+CIDR (Classless Inter-Domain Routing) menulis sebuah jaringan sebagai alamat diikuti garis miring dan panjang prefix. Prefix `/24` berarti 24 bit pertama jadi bagian network. Hal yang sama bisa ditulis sebagai subnet mask, yaitu angka 32 bit dengan bit 1 sebanyak panjang prefix:
+
+| Prefix | Subnet mask | Jumlah alamat |
+|---|---|---|
+| `/8` | `255.0.0.0` | 16.777.216 |
+| `/16` | `255.255.0.0` | 65.536 |
+| `/24` | `255.255.255.0` | 256 |
+| `/26` | `255.255.255.192` | 64 |
+| `/30` | `255.255.255.252` | 4 |
+| `/32` | `255.255.255.255` | 1 |
+
+Tiap tambahan satu angka prefix membagi jumlah alamat jadi dua. Jumlah alamat sama dengan 2 pangkat (32 dikurangi prefix).
+
+## Menghitung isi sebuah subnet
+
+Dari satu alamat dan prefix-nya, kamu bisa menghitung:
+
+- Alamat network: semua bit host diisi 0. Alamat ini menamai jaringannya.
+- Alamat broadcast: semua bit host diisi 1.
+- Rentang host: semua alamat di antara keduanya, yang boleh dipakai perangkat.
+
+Program berikut menghitungnya dengan operasi bit:
+
+```js
+const keAngka = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
+const keIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
+
+function subnet(cidr) {
+  const [alamat, panjang] = cidr.split('/');
+  const prefix = Number(panjang);
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  const network = (keAngka(alamat) & mask) >>> 0;
+  const broadcast = (network | ~mask) >>> 0;
+  return {
+    cidr,
+    mask: keIp(mask),
+    network: keIp(network),
+    broadcast: keIp(broadcast),
+    host: `${keIp(network + 1)} - ${keIp(broadcast - 1)}`,
+    jumlahHost: 2 ** (32 - prefix) - 2,
+  };
+}
+
+console.log(subnet('192.168.1.20/24'));
+console.log(subnet('10.20.37.130/26'));
+```
+
+```text
+{
+  cidr: '192.168.1.20/24',
+  mask: '255.255.255.0',
+  network: '192.168.1.0',
+  broadcast: '192.168.1.255',
+  host: '192.168.1.1 - 192.168.1.254',
+  jumlahHost: 254
+}
+{
+  cidr: '10.20.37.130/26',
+  mask: '255.255.255.192',
+  network: '10.20.37.128',
+  broadcast: '10.20.37.191',
+  host: '10.20.37.129 - 10.20.37.190',
+  jumlahHost: 62
+}
+```
+
+Alamat `10.20.37.130/26` ternyata ada di subnet `10.20.37.128/26`. Dua alamat, network dan broadcast, nggak bisa dipakai host, makanya `/26` cuma punya 62 host dari 64 alamat.
+
+## Memecah jaringan jadi beberapa subnet
+
+Misalnya kantor punya `192.168.10.0/24` dan ingin memisahkan empat lantai. Menaikkan prefix dua angka, dari `/24` ke `/26`, menghasilkan empat subnet masing-masing 64 alamat:
+
+```js
+const keIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
+const awal = (192 << 24 | 168 << 16 | 10 << 8) >>> 0;
+const ukuran = 2 ** (32 - 26);
+
+for (let i = 0; i < 4; i++) {
+  const network = awal + i * ukuran;
+  console.log(`lantai ${i + 1}: ${keIp(network)}/26  host ${keIp(network + 1)} - ${keIp(network + ukuran - 2)}`);
+}
+```
+
+```text
+lantai 1: 192.168.10.0/26  host 192.168.10.1 - 192.168.10.62
+lantai 2: 192.168.10.64/26  host 192.168.10.65 - 192.168.10.126
+lantai 3: 192.168.10.128/26  host 192.168.10.129 - 192.168.10.190
+lantai 4: 192.168.10.192/26  host 192.168.10.193 - 192.168.10.254
+```
+
+Batas tiap subnet selalu kelipatan ukurannya: 0, 64, 128, 192. Pola ini berguna untuk mengecek cepat apakah sebuah CIDR ditulis dengan benar.
+
+<Aside type="caution">
+Cloud provider biasanya menyisihkan beberapa alamat tambahan di tiap subnet untuk router dan DNS mereka. AWS misalnya memakai lima alamat per subnet, jadi `/28` di sana cuma menyisakan 11 alamat untuk server.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent menulis CIDR untuk VPC, subnet, atau aturan firewall, hitung ulang tiap CIDR dengan program di atas. Pastikan alamat network-nya sama dengan alamat yang ditulis (misalnya `10.0.1.0/24`, bukan `10.0.1.5/24`) dan tiap subnet nggak tumpang tindih dengan subnet lain atau dengan jaringan kantor yang tersambung lewat VPN.
+</Aside>
+
+## Ringkasan
+
+- `/n` berarti n bit pertama jadi bagian network, dan jumlah alamatnya 2 pangkat (32 dikurangi n).
+- Alamat network punya semua bit host bernilai 0, alamat broadcast punya semua bit host bernilai 1.
+- Host bisa memakai semua alamat di antara network dan broadcast.
+- Menaikkan prefix satu angka membagi jaringan jadi dua subnet yang sama besar.

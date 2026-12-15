@@ -1,0 +1,102 @@
+---
+title: DHCP
+description: Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat laptopmu tersambung ke Wi-Fi kafe, dalam beberapa detik laptop itu sudah punya alamat IP, tahu router mana yang jadi gateway, dan tahu server DNS mana yang dipakai. Semua itu diatur oleh DHCP (Dynamic Host Configuration Protocol).
+
+## Empat langkah: DORA
+
+Perangkat yang baru tersambung belum punya alamat IP, jadi ia belum bisa mengirim paket biasa ke alamat tertentu. DHCP mengatasinya dengan broadcast UDP, port 67 untuk server dan 68 untuk client:
+
+1. Discover: perangkat berteriak ke seluruh jaringan, "ada server DHCP?"
+2. Offer: server DHCP menawarkan sebuah alamat, misalnya `192.168.1.57`.
+3. Request: perangkat menyatakan menerima tawaran itu. Pesan ini juga di-broadcast, supaya server DHCP lain (kalau ada) tahu tawarannya ditolak.
+4. Acknowledge: server mengonfirmasi, dan perangkat mulai memakai alamatnya.
+
+Di jaringan rumah, server DHCP biasanya berjalan di router Wi-Fi yang sama.
+
+## Isi tawaran
+
+Selain alamat IP, server DHCP mengirim beberapa pengaturan lain, disebut option:
+
+| Option | Contoh nilai |
+|---|---|
+| Subnet mask | `255.255.255.0` |
+| Router (default gateway) | `192.168.1.1` |
+| Server DNS | `192.168.1.1` atau `1.1.1.1` |
+| Lama lease | 86400 detik |
+| Nama domain lokal | `rumah.lan` |
+
+Itulah sebabnya laptop yang tersambung ke jaringan berbeda langsung tahu gateway dan DNS yang tepat tanpa kamu atur apa pun.
+
+## Lease
+
+Alamat dari DHCP dipinjamkan, bukan diberikan selamanya. Masa pinjamnya disebut lease. Saat separuh masa lease lewat, perangkat meminta perpanjangan langsung ke server. Perangkat yang sudah pergi nggak memperpanjang, jadi alamatnya kembali ke kolam untuk dipakai perangkat lain.
+
+Program berikut meniru kolam alamat sebuah server DHCP kecil:
+
+```js
+const kolam = ['192.168.1.50', '192.168.1.51', '192.168.1.52'];
+const pinjaman = new Map();
+const reservasi = { 'a4:b1:c2:00:00:99': '192.168.1.10' };
+
+function minta(mac, jam) {
+  if (reservasi[mac]) return `${mac} dapat ${reservasi[mac]} (reservasi)`;
+  for (const [ip, data] of pinjaman) {
+    if (data.mac === mac) {
+      data.habis = jam + 24;
+      return `${mac} memperpanjang ${ip} sampai jam ${data.habis}`;
+    }
+  }
+  for (const [ip, data] of pinjaman) if (data.habis <= jam) pinjaman.delete(ip);
+  const bebas = kolam.find((ip) => !pinjaman.has(ip));
+  if (!bebas) return `${mac} ditolak: kolam penuh`;
+  pinjaman.set(bebas, { mac, habis: jam + 24 });
+  return `${mac} dapat ${bebas} sampai jam ${jam + 24}`;
+}
+
+console.log(minta('3c:22:fb:10:4a:01', 8));
+console.log(minta('3c:22:fb:77:10:9e', 9));
+console.log(minta('5e:10:aa:31:02:7c', 10));
+console.log(minta('9a:44:0b:c1:65:23', 11));
+console.log(minta('3c:22:fb:10:4a:01', 20));
+console.log(minta('a4:b1:c2:00:00:99', 21));
+console.log(minta('9a:44:0b:c1:65:23', 34));
+```
+
+```text
+3c:22:fb:10:4a:01 dapat 192.168.1.50 sampai jam 32
+3c:22:fb:77:10:9e dapat 192.168.1.51 sampai jam 33
+5e:10:aa:31:02:7c dapat 192.168.1.52 sampai jam 34
+9a:44:0b:c1:65:23 ditolak: kolam penuh
+3c:22:fb:10:4a:01 memperpanjang 192.168.1.50 sampai jam 44
+a4:b1:c2:00:00:99 dapat 192.168.1.10 (reservasi)
+9a:44:0b:c1:65:23 dapat 192.168.1.51 sampai jam 58
+```
+
+Perangkat keempat ditolak karena kolamnya cuma tiga alamat. Pada jam 34, lease milik perangkat kedua sudah habis tanpa diperpanjang, jadi alamatnya diberikan ke perangkat keempat.
+
+## Reservasi
+
+Printer, NAS, atau server rumahan sebaiknya selalu punya alamat yang sama. Caranya, buat reservasi di server DHCP: alamat MAC tertentu selalu mendapat alamat IP tertentu, seperti `a4:b1:c2:00:00:99` di contoh di atas. Cara ini lebih rapi daripada mengatur alamat statis di perangkatnya, karena semua pengaturan tetap tercatat di satu tempat.
+
+<Aside type="caution">
+Kalau kamu memberi alamat statis secara manual, pilih alamat di luar kolam DHCP. Alamat statis di dalam kolam suatu saat akan dipinjamkan ke perangkat lain, dan dua perangkat dengan alamat sama bakal saling mengganggu.
+</Aside>
+
+## Saat DHCP gagal
+
+Kalau nggak ada server DHCP yang menjawab, perangkat memberi dirinya sendiri alamat link-local di rentang `169.254.0.0/16`. Alamat itu cuma bisa dipakai berbicara dengan perangkat lain di kabel yang sama, tanpa akses ke internet. Jadi kalau kamu melihat alamat `169.254.x.x` di laptopmu, artinya laptop gagal mendapat jawaban dari DHCP.
+
+## Ringkasan
+
+- DHCP memberi alamat IP, subnet mask, gateway, dan server DNS secara otomatis.
+- Prosesnya empat langkah: Discover, Offer, Request, Acknowledge.
+- Alamat dipinjamkan dalam bentuk lease yang harus diperpanjang secara berkala.
+- Reservasi membuat perangkat tertentu selalu mendapat alamat yang sama.
+- Alamat `169.254.x.x` tanda perangkat gagal mendapat jawaban dari DHCP.

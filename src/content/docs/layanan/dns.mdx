@@ -1,0 +1,141 @@
+---
+title: DNS
+description: Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Manusia mengingat `toko.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
+
+## Hierarki dan perjalanan sebuah pertanyaan
+
+Nama domain dibaca dari kanan ke kiri. `api.toko.example` berada di bawah `toko.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
+
+Saat laptopmu ingin tahu alamat `api.toko.example`:
+
+1. Laptop bertanya ke resolver, biasanya milik penyedia internet, router rumah, atau layanan publik seperti `1.1.1.1`.
+2. Kalau jawabannya belum tersimpan, resolver bertanya ke server root, yang menunjuk ke server untuk `example`.
+3. Server `example` menunjuk ke server nama milik `toko.example`.
+4. Server nama `toko.example` memberi jawaban akhir, misalnya `203.0.113.10`.
+5. Resolver menyimpan jawaban itu dan mengirimkannya ke laptop.
+
+Server di langkah 4 disebut authoritative, karena dialah sumber resmi data domain itu. Resolver cuma perantara yang rajin menyimpan.
+
+## Jenis record
+
+| Record | Isinya | Contoh |
+|---|---|---|
+| `A` | Alamat IPv4 | `toko.example` ke `203.0.113.10` |
+| `AAAA` | Alamat IPv6 | `toko.example` ke `2001:db8::10` |
+| `CNAME` | Nama lain yang harus dicari | `www.toko.example` ke `toko.example` |
+| `MX` | Server penerima email | `10 mail.toko.example` |
+| `TXT` | Teks bebas, sering untuk verifikasi | `v=spf1 include:_spf.example ~all` |
+| `NS` | Server nama yang authoritative untuk domain itu | `ns1.penyedia.example` |
+
+```bash title="Linux"
+dig +noall +answer www.toko.example
+```
+
+```text
+www.toko.example.	3600	IN	CNAME	toko.example.
+toko.example.		300	IN	A	203.0.113.10
+```
+
+Angka `3600` dan `300` menunjukkan TTL dalam detik: berapa lama jawaban itu boleh disimpan di cache.
+
+## TTL dan cache
+
+Karena jawaban disimpan di banyak tempat (browser, sistem operasi, resolver), perubahan record DNS nggak langsung terlihat oleh semua orang. Orang yang baru saja menyimpan jawaban lama tetap memakainya sampai TTL-nya habis.
+
+Kalau kamu berencana memindahkan server, turunkan TTL record-nya, misalnya ke 300, sehari sebelum pindah. Setelah pindah dan semuanya stabil, naikkan lagi.
+
+## Server DNS mini
+
+Protokol DNS biasanya berjalan di atas UDP port 53. Pesannya biner tapi sederhana: header 12 byte, lalu pertanyaan, lalu jawaban. Program berikut menjalankan server DNS kecil yang tahu dua nama di domain `toko.lab`, lalu bertanya kepadanya memakai resolver bawaan Node.js:
+
+```js
+import dgram from 'node:dgram';
+import { Resolver } from 'node:dns/promises';
+
+const zona = { 'toko.lab': ['10.0.0.5', '10.0.0.6'], 'db.toko.lab': ['10.0.0.20'] };
+
+function bacaNama(buf, offset) {
+  const label = [];
+  while (buf[offset] !== 0) {
+    const panjang = buf[offset];
+    label.push(buf.toString('ascii', offset + 1, offset + 1 + panjang));
+    offset += panjang + 1;
+  }
+  return { nama: label.join('.').toLowerCase(), akhir: offset + 1 };
+}
+
+const server = dgram.createSocket('udp4');
+server.on('message', (tanya, asal) => {
+  const { nama, akhir } = bacaNama(tanya, 12);
+  const tipe = tanya.readUInt16BE(akhir);
+  const ada = nama in zona;
+  const alamat = ada && tipe === 1 ? zona[nama] : [];
+
+  const header = Buffer.alloc(12);
+  header.writeUInt16BE(tanya.readUInt16BE(0), 0);     // ID yang sama dengan pertanyaan
+  header.writeUInt16BE(ada ? 0x8180 : 0x8183, 2);     // jawaban; 3 = NXDOMAIN
+  header.writeUInt16BE(1, 4);                         // satu pertanyaan
+  header.writeUInt16BE(alamat.length, 6);             // jumlah jawaban
+
+  const jawaban = alamat.map((ip) => {
+    const r = Buffer.alloc(16);
+    r.writeUInt16BE(0xc00c, 0);                       // menunjuk ke nama di pertanyaan
+    r.writeUInt16BE(1, 2);                            // tipe A
+    r.writeUInt16BE(1, 4);                            // kelas IN
+    r.writeUInt32BE(300, 6);                          // TTL 300 detik
+    r.writeUInt16BE(4, 10);                           // panjang data: 4 byte
+    Buffer.from(ip.split('.').map(Number)).copy(r, 12);
+    return r;
+  });
+
+  server.send(Buffer.concat([header, tanya.subarray(12, akhir + 4), ...jawaban]), asal.port, asal.address);
+});
+
+server.bind(7007, '127.0.0.1', async () => {
+  const resolver = new Resolver();
+  resolver.setServers(['127.0.0.1:7007']);
+
+  console.log(await resolver.resolve4('toko.lab', { ttl: true }));
+  console.log(await resolver.resolve4('db.toko.lab'));
+  try {
+    await resolver.resolve4('kasir.toko.lab');
+  } catch (err) {
+    console.log('kasir.toko.lab:', err.code);
+  }
+  server.close();
+});
+```
+
+```text
+[
+  { address: '10.0.0.5', ttl: 300 },
+  { address: '10.0.0.6', ttl: 300 }
+]
+[ '10.0.0.20' ]
+kasir.toko.lab: ENOTFOUND
+```
+
+Nama yang nggak ada di zona dijawab dengan kode NXDOMAIN, yang oleh Node.js dilaporkan sebagai `ENOTFOUND`. Kode error yang sama muncul saat kamu salah mengetik nama domain di aplikasi.
+
+## File hosts
+
+Sebelum bertanya ke DNS, sistem operasi mengecek file hosts: `/etc/hosts` di Linux dan macOS, `C:\Windows\System32\drivers\etc\hosts` di Windows. Baris seperti `127.0.0.1 toko.lab` membuat nama itu menunjuk ke komputermu sendiri tanpa menyentuh DNS, cara cepat untuk mencoba domain di lingkungan pengembangan.
+
+<Aside type="caution">
+`dig` dan `nslookup` bertanya langsung ke server DNS dan nggak membaca file hosts. Kalau `dig` dan browser memberi hasil berbeda, cek file hosts dan cache DNS browser lebih dulu.
+</Aside>
+
+## Ringkasan
+
+- DNS menerjemahkan nama jadi alamat lewat hierarki: root, domain tingkat atas, lalu server authoritative milik domain itu.
+- Resolver bertanya atas namamu dan menyimpan jawaban selama TTL-nya.
+- Record yang paling sering dipakai: `A`, `AAAA`, `CNAME`, `MX`, `TXT`, dan `NS`.
+- Nama yang nggak ada dijawab dengan NXDOMAIN, yang di Node.js muncul sebagai `ENOTFOUND`.
+- File hosts dicek sebelum DNS dan bisa menimpa jawaban DNS di komputermu sendiri.
