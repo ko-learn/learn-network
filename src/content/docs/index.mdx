@@ -5,7 +5,7 @@ template: splash
 hero:
   tagline: "Belajar jaringan komputer dari lapisan paling bawah sampai aplikasi. Banyak konsep dicoba langsung lewat program Node.js kecil."
   image:
-    html: "<div class=\"hero-term\" aria-hidden=\"true\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>terminal</span></div><pre>$ traceroute shop.example\n 1  192.168.1.1    1.2 ms   router\n 2  10.20.0.1      8.4 ms   isp gateway\n 3  203.0.113.9   14.9 ms\n 4  shop.example  21.3 ms</pre></div>"
+    html: "<div class=\"hero-term\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>example.mjs</span></div><pre>import net from 'node:net';\n\nconst c = net.connect(7004, '127.0.0.1');\nc.on('error', (err) =&gt; console.log('error:', err.code));</pre><pre>error: ECONNREFUSED</pre><a class=\"hero-term__link\" href=\"transport/tcp/\">Dari bab TCP</a></div>"
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -15,7 +15,7 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -25,26 +25,38 @@ import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
-<CardGrid>
-	<Card title="Mulai" icon="rocket">
-		Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.
-	</Card>
-	<Card title="Model Jaringan" icon="list-format">
-		Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.
-	</Card>
-	<Card title="Link dan IP" icon="random">
-		Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.
-	</Card>
-	<Card title="Transport" icon="right-arrow">
-		Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.
-	</Card>
-	<Card title="Layanan" icon="puzzle">
-		DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.
-	</Card>
-	<Card title="Praktis" icon="setting">
-		Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.
-	</Card>
-</CardGrid>
+<div class="topic-grid">
+<a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="2">
+<strong class="topic__title">Mulai</strong>
+<span class="topic__desc">Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="model/osi-layer/" data-section="model" data-total="2">
+<strong class="topic__title">Model Jaringan</strong>
+<span class="topic__desc">Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="ip/ethernet-arp/" data-section="ip" data-total="6">
+<strong class="topic__title">Link dan IP</strong>
+<span class="topic__desc">Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.</span>
+<span class="topic__meta">6 bab · sekitar 15 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="transport/port-socket/" data-section="transport" data-total="3">
+<strong class="topic__title">Transport</strong>
+<span class="topic__desc">Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.</span>
+<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="services/dns/" data-section="services" data-total="3">
+<strong class="topic__title">Layanan</strong>
+<span class="topic__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</span>
+<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="practical/troubleshooting/" data-section="practical" data-total="2">
+<strong class="topic__title">Praktis</strong>
+<span class="topic__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+</div>
 
 <div class="home-split">
 
