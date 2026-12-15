@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -26,43 +26,104 @@ import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
-<div class="topic-grid">
-<a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="2">
-<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
-<strong class="topic__title">Mulai</strong>
-<span class="topic__desc">Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="model/osi-layer/" data-section="model" data-total="2">
-<span class="topic__icon" style="--i: 1"><Icon name="list-format" size="1.5rem" /></span>
-<strong class="topic__title">Model Jaringan</strong>
-<span class="topic__desc">Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="ip/ethernet-arp/" data-section="ip" data-total="6">
-<span class="topic__icon" style="--i: 2"><Icon name="random" size="1.5rem" /></span>
-<strong class="topic__title">Link dan IP</strong>
-<span class="topic__desc">Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.</span>
-<span class="topic__meta">6 bab · sekitar 15 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="transport/port-socket/" data-section="transport" data-total="3">
-<span class="topic__icon" style="--i: 3"><Icon name="right-arrow" size="1.5rem" /></span>
-<strong class="topic__title">Transport</strong>
-<span class="topic__desc">Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.</span>
-<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="services/dns/" data-section="services" data-total="3">
-<span class="topic__icon" style="--i: 4"><Icon name="puzzle" size="1.5rem" /></span>
-<strong class="topic__title">Layanan</strong>
-<span class="topic__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</span>
-<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="practical/troubleshooting/" data-section="practical" data-total="2">
-<span class="topic__icon" style="--i: 5"><Icon name="setting" size="1.5rem" /></span>
-<strong class="topic__title">Praktis</strong>
-<span class="topic__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="getting-started/introduction/" title="Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.">Pengenalan Jaringan</a><small>3 mnt</small></li>
+<li><a href="getting-started/setup/" title="Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.">Persiapan</a><small>2 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="model" data-total="2">
+<img class="chap__art" src="sections/model.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Model Jaringan
+
+<p class="chap__desc">Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="model/osi-layer/" title="Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.">Model OSI</a><small>3 mnt</small></li>
+<li><a href="model/tcp-ip/" title="Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.">Model TCP/IP dan Enkapsulasi</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="ip" data-total="6">
+<img class="chap__art" src="sections/ip.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Link dan IP
+
+<p class="chap__desc">Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.</p>
+<p class="chap__meta">6 bab · sekitar 15 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="ip/ethernet-arp/" title="Alamat MAC, cara switch mempelajari letak tiap perangkat, dan ARP yang menghubungkan alamat IP dengan alamat MAC.">Ethernet, MAC, dan ARP</a><small>3 mnt</small></li>
+<li><a href="ip/ipv4/" title="Bentuk alamat IPv4, cara membacanya dalam biner, bagian network dan host, serta alamat-alamat khusus yang perlu kamu kenali.">Alamat IPv4</a><small>3 mnt</small></li>
+<li><a href="ip/subnet-cidr/" title="Arti prefix seperti /24, cara menghitung alamat network, broadcast, dan rentang host, serta cara memecah satu jaringan jadi beberapa subnet.">Subnet dan CIDR</a><small>2 mnt</small></li>
+<li><a href="ip/routing/" title="Cara router dan host memilih jalan untuk sebuah paket, tabel routing, default gateway, longest prefix match, dan TTL.">Routing</a><small>2 mnt</small></li>
+<li><a href="ip/nat/" title="Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.">Alamat Privat dan NAT</a><small>2 mnt</small></li>
+<li><a href="ip/ipv6/" title="Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.">IPv6</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="transport" data-total="3">
+<img class="chap__art" src="sections/transport.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Transport
+
+<p class="chap__desc">Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="transport/port-socket/" title="Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.">Port dan Socket</a><small>3 mnt</small></li>
+<li><a href="transport/tcp/" title="Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.">TCP</a><small>3 mnt</small></li>
+<li><a href="transport/udp/" title="UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.">UDP</a><small>2 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="services" data-total="3">
+<img class="chap__art" src="sections/services.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Layanan
+
+<p class="chap__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="services/dns/" title="Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.">DNS</a><small>3 mnt</small></li>
+<li><a href="services/dhcp/" title="Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.">DHCP</a><small>3 mnt</small></li>
+<li><a href="services/http-tls/" title="HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.">HTTP dan TLS</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="practical" data-total="2">
+<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Praktis
+
+<p class="chap__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="practical/troubleshooting/" title="Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.">Troubleshooting Jaringan</a><small>3 mnt</small></li>
+<li><a href="practical/firewall-vpn/" title="Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.">Firewall dan VPN</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
 </div>
 
 <div class="home-sample">
@@ -124,90 +185,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Lengkapi dengan [DNS](services/dns/) dan latih diri di [Troubleshooting](practical/troubleshooting/).
 
 </Steps>
-
-</div>
-
-## Semua bab
-
-<div class="home-chapters">
-
-<section class="chap">
-<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Mulai
-
-<ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.">Pengenalan Jaringan</a><small>3 mnt</small></li>
-<li><a href="getting-started/setup/" title="Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.">Persiapan</a><small>2 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/model.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Model Jaringan
-
-<ol class="chap__list">
-<li><a href="model/osi-layer/" title="Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.">Model OSI</a><small>3 mnt</small></li>
-<li><a href="model/tcp-ip/" title="Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.">Model TCP/IP dan Enkapsulasi</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/ip.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Link dan IP
-
-<ol class="chap__list">
-<li><a href="ip/ethernet-arp/" title="Alamat MAC, cara switch mempelajari letak tiap perangkat, dan ARP yang menghubungkan alamat IP dengan alamat MAC.">Ethernet, MAC, dan ARP</a><small>3 mnt</small></li>
-<li><a href="ip/ipv4/" title="Bentuk alamat IPv4, cara membacanya dalam biner, bagian network dan host, serta alamat-alamat khusus yang perlu kamu kenali.">Alamat IPv4</a><small>3 mnt</small></li>
-<li><a href="ip/subnet-cidr/" title="Arti prefix seperti /24, cara menghitung alamat network, broadcast, dan rentang host, serta cara memecah satu jaringan jadi beberapa subnet.">Subnet dan CIDR</a><small>2 mnt</small></li>
-<li><a href="ip/routing/" title="Cara router dan host memilih jalan untuk sebuah paket, tabel routing, default gateway, longest prefix match, dan TTL.">Routing</a><small>2 mnt</small></li>
-<li><a href="ip/nat/" title="Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.">Alamat Privat dan NAT</a><small>2 mnt</small></li>
-<li><a href="ip/ipv6/" title="Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.">IPv6</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/transport.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Transport
-
-<ol class="chap__list">
-<li><a href="transport/port-socket/" title="Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.">Port dan Socket</a><small>3 mnt</small></li>
-<li><a href="transport/tcp/" title="Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.">TCP</a><small>3 mnt</small></li>
-<li><a href="transport/udp/" title="UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.">UDP</a><small>2 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/services.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Layanan
-
-<ol class="chap__list">
-<li><a href="services/dns/" title="Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.">DNS</a><small>3 mnt</small></li>
-<li><a href="services/dhcp/" title="Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.">DHCP</a><small>3 mnt</small></li>
-<li><a href="services/http-tls/" title="HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.">HTTP dan TLS</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Praktis
-
-<ol class="chap__list">
-<li><a href="practical/troubleshooting/" title="Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.">Troubleshooting Jaringan</a><small>3 mnt</small></li>
-<li><a href="practical/firewall-vpn/" title="Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.">Firewall dan VPN</a><small>3 mnt</small></li>
-</ol>
-
-</section>
 
 </div>
 
