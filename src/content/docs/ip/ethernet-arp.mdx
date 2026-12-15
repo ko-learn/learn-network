@@ -9,6 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Di dalam satu jaringan lokal, data berpindah dalam bentuk frame Ethernet atau Wi-Fi, dan alamat yang dipakai bukan alamat IP, melainkan alamat MAC. Bab ini membahas alamat itu, cara switch memakainya, dan cara komputer mencari alamat MAC milik alamat IP tertentu.
 
+![Format paket ARP](../../../assets/diagrams/arp-packet.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Alamat MAC
 
 Tiap kartu jaringan punya alamat MAC sepanjang 48 bit, biasanya ditulis sebagai enam pasang angka heksadesimal: `3c:22:fb:10:4a:01`. Tiga byte pertama berisi kode produsen yang disebut OUI, tiga byte sisanya nomor urut dari produsen itu.

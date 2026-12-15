@@ -9,6 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Firewall memilih paket mana yang boleh lewat, dan VPN membuat jalur aman di atas jaringan yang nggak kamu percaya. Keduanya memakai semua konsep di bab-bab sebelumnya: alamat IP, CIDR, port, TCP, dan UDP.
 
+![Firewall di antara situs dan internet](../../../assets/diagrams/firewall.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Aturan dicek dari atas
 
 Firewall menyimpan daftar aturan. Tiap aturan berisi syarat (arah, protokol, alamat asal, port tujuan) dan tindakan (izinkan atau tolak). Paket dicocokkan ke aturan dari atas ke bawah, dan aturan pertama yang cocok menentukan nasibnya. Paket yang nggak cocok dengan aturan mana pun mengikuti kebijakan bawaan.

@@ -9,6 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Saat laptopmu tersambung ke Wi-Fi kafe, dalam beberapa detik laptop itu sudah punya alamat IP, tahu router mana yang jadi gateway, dan tahu server DNS mana yang dipakai. Semua itu diatur oleh DHCP (Dynamic Host Configuration Protocol).
 
+![DHCP relay](../../../assets/diagrams/dhcp-relay.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Empat langkah: DORA
 
 Perangkat yang baru tersambung belum punya alamat IP, jadi ia belum bisa mengirim paket biasa ke alamat tertentu. DHCP mengatasinya dengan broadcast UDP, port 67 untuk server dan 68 untuk client:

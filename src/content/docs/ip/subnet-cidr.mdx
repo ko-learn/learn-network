@@ -9,6 +9,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Notasi seperti `10.20.0.0/16` muncul di mana-mana: konfigurasi router, aturan firewall, VPC di cloud, sampai pengaturan Docker. Bab ini membahas cara membacanya dan cara menghitung isinya tanpa perlu kalkulator online.
 
+![Contoh subnetting](../../../assets/diagrams/subnet-example.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Prefix dan subnet mask
 
 CIDR (Classless Inter-Domain Routing) menulis sebuah jaringan sebagai alamat diikuti garis miring dan panjang prefix. Prefix `/24` berarti 24 bit pertama jadi bagian network. Hal yang sama bisa ditulis sebagai subnet mask, yaitu angka 32 bit dengan bit 1 sebanyak panjang prefix:
