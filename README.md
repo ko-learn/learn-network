@@ -22,12 +22,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `mulai/` | Introduction, setup |
+| `getting-started/` | Introduction, setup |
 | `model/` | The OSI model, the TCP/IP model and encapsulation |
 | `ip/` | Ethernet, MAC addresses and ARP, IPv4, subnets and CIDR, routing, NAT, IPv6 |
 | `transport/` | Ports and sockets, TCP, UDP |
-| `layanan/` | DNS, DHCP, HTTP and TLS |
-| `praktis/` | Troubleshooting, firewalls and VPNs |
+| `services/` | DNS, DHCP, HTTP and TLS |
+| `practical/` | Troubleshooting, firewalls and VPNs |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 
