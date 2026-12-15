@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Manusia mengingat `shop.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
 
+![Urutan pencarian DNS dari browser sampai alamat IP](../../../assets/diagrams/dns-lookup.svg)
+
 ## Hierarki dan perjalanan sebuah pertanyaan
 
 Nama domain dibaca dari kanan ke kiri. `api.shop.example` berada di bawah `shop.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
