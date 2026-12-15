@@ -174,16 +174,13 @@ import { Icon } from '@astrojs/starlight/components';
 
 ## Seperti ini isi babnya
 
-Tiap bab berisi contoh yang bisa kamu jalankan, lengkap dengan output.
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
-<ul class="sample-points">
-<li><Icon name="approve-check" /><div><strong>Dicek otomatis</strong><span>Output di halaman sama dengan hasil asli.</span></div></li>
-<li><Icon name="rocket" /><div><strong>Catatan untuk AI agent</strong><span>Hal konkret yang perlu kamu periksa.</span></div></li>
-</ul>
+<a class="sample-link" href="transport/tcp/">Dari bab TCP</a>
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>example.mjs</span></div><pre>{"import net from 'node:net';\n\nconst c = net.connect(7004, '127.0.0.1');\nc.on('error', (err) => console.log('error:', err.code));"}</pre><pre>{"error: ECONNREFUSED"}</pre><a class="hero-term__link" href="transport/tcp/">Dari bab TCP</a></div>
+<div class="hero-term"><div class="hero-term__bar"><span>example.mjs</span></div><pre>{"import net from 'node:net';\n\nconst c = net.connect(7004, '127.0.0.1');\nc.on('error', (err) => console.log('error:', err.code));"}</pre><pre>{"error: ECONNREFUSED"}</pre></div>
 
 </div>
 
