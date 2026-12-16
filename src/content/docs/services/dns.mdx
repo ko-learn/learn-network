@@ -9,11 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Manusia mengingat `shop.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
 
-
-![Pencarian DNS](../../../assets/diagrams/dns-lookup.svg)
-
-Gambar: [Lion Kimbro](https://commons.wikimedia.org/wiki/File:DNS_in_the_real_world.svg), domain publik.
-
 ## Hierarki dan perjalanan sebuah pertanyaan
 
 Nama domain dibaca dari kanan ke kiri. `api.shop.example` berada di bawah `shop.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
@@ -27,6 +22,12 @@ Saat laptopmu ingin tahu alamat `api.shop.example`:
 5. Resolver menyimpan jawaban itu dan mengirimkannya ke laptop.
 
 Server di langkah 4 disebut authoritative, karena dialah sumber resmi data domain itu. Resolver cuma perantara yang rajin menyimpan.
+
+Gambar berikut memperlihatkan perjalanan pertanyaan itu, dari program ke resolver di sistem operasi, lalu ke resolver milik penyedia internet.
+
+![Pencarian DNS](../../../assets/diagrams/dns-lookup.svg)
+
+Gambar: [Lion Kimbro](https://commons.wikimedia.org/wiki/File:DNS_in_the_real_world.svg), domain publik.
 
 ## Jenis record
 

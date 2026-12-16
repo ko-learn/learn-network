@@ -9,11 +9,13 @@ import { Aside } from '@astrojs/starlight/components';
 
 TCP (Transmission Control Protocol) membuat jaringan yang bisa kehilangan, menduplikasi, dan mengacak urutan paket terasa seperti pipa yang rapi: byte yang dikirim pasti sampai, utuh, dan urut. HTTP, SSH, database, dan kebanyakan protokol aplikasi berjalan di atasnya.
 
+## Three-way handshake
+
+Gambar berikut memperlihatkan pertukaran pesan saat koneksi TCP dibuka.
+
 ![Three-way handshake TCP sebelum data dikirim](../../../assets/diagrams/tcp-handshake.svg)
 
 Gambar: [Snubcube](https://commons.wikimedia.org/wiki/File:Tcp-handshake.svg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-
-## Three-way handshake
 
 Sebelum data dikirim, client dan server membuka koneksi dengan tiga pesan:
 

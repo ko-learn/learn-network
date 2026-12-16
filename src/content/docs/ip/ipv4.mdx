@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Kalau alamat MAC berlaku di jaringan lokal, alamat IP berlaku di seluruh perjalanan paket, dari pengirim sampai penerima di jaringan lain. Bab ini membahas IPv4, versi yang masih paling banyak dipakai.
 
-![Header paket IPv4](../../../assets/diagrams/ipv4-header.png)
-
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
 ## 32 bit dalam empat angka
 
 Alamat IPv4 sebenarnya angka 32 bit. Supaya mudah dibaca manusia, angka itu dipecah jadi empat byte, tiap byte ditulis sebagai angka desimal 0 sampai 255, lalu dipisahkan titik. Bentuk ini disebut dotted decimal.
@@ -40,6 +36,12 @@ for (const ip of ['192.168.1.20', '10.0.0.1', '255.255.255.255']) {
 Karena panjangnya 32 bit, jumlah alamat IPv4 yang mungkin ada cuma sekitar 4,3 miliar. Angka itu jauh lebih sedikit dari jumlah perangkat di dunia, dan inilah alasan munculnya NAT dan IPv6.
 
 Melihat alamat dalam biner penting karena router dan subnet bekerja di level bit, bukan di level titik-titik desimal.
+
+Di header setiap paket IPv4, alamat ini menempati dua kolom, SourceAddr dan DestinationAddr, seperti pada gambar berikut.
+
+![Header paket IPv4](../../../assets/diagrams/ipv4-header.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Bagian network dan bagian host
 

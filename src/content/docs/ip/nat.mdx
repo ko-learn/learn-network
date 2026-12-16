@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Alamat IPv4 cuma sekitar 4,3 miliar, padahal perangkat yang tersambung ke internet jauh lebih banyak. Salah satu cara dunia bertahan dengan jumlah itu: kebanyakan perangkat memakai alamat privat, lalu berbagi alamat publik lewat NAT.
 
-![NAT mengganti alamat privat dengan alamat publik router](../../../assets/diagrams/nat-flow.svg)
-
-Gambar: [Michel Bakni](https://commons.wikimedia.org/wiki/File:NAT_Concept-en.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
 ## Alamat privat
 
 Tiga rentang alamat disisihkan khusus untuk jaringan internal:
@@ -54,6 +50,12 @@ Perhatikan `172.32.0.1`: rentang `172.16.0.0/12` berakhir di `172.31.255.255`, j
 ## Cara kerja NAT
 
 Router rumahmu punya dua sisi: sisi dalam dengan alamat privat (`192.168.1.1`) dan sisi luar dengan alamat publik dari penyedia internet, misalnya `203.0.113.10`. Saat laptop mengirim paket ke internet, router menukar alamat asal paket dengan alamat publiknya, dan biasanya juga menukar port asal. Pasangan asli dan pengganti dicatat di tabel NAT, supaya balasan dari internet bisa diteruskan ke perangkat yang benar.
+
+Gambar berikut memperlihatkan router mengganti alamat privat dengan alamat publik.
+
+![NAT mengganti alamat privat dengan alamat publik router](../../../assets/diagrams/nat-flow.svg)
+
+Gambar: [Michel Bakni](https://commons.wikimedia.org/wiki/File:NAT_Concept-en.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Program berikut meniru tabel NAT di router rumah:
 

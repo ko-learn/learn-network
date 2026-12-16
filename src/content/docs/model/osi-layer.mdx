@@ -9,11 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Model OSI (Open Systems Interconnection) membagi pekerjaan jaringan ke dalam tujuh layer. Internet sehari-hari nggak dibangun persis mengikuti model ini, tapi istilahnya dipakai di mana-mana: "masalah di layer 2", "load balancer layer 7", "firewall layer 4".
 
-
-![Model OSI tujuh lapisan](../../../assets/diagrams/osi-layers.png)
-
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
 ## Kenapa dibagi jadi layer
 
 Mengirim pesan chat ke server melibatkan banyak urusan sekaligus: mengubah bit jadi sinyal listrik, memilih jalur, memastikan data sampai utuh, sampai memformat pesan supaya dipahami aplikasi. Kalau semuanya diurus satu program raksasa, mengganti kabel dengan Wi-Fi berarti menulis ulang semuanya.
@@ -21,6 +16,12 @@ Mengirim pesan chat ke server melibatkan banyak urusan sekaligus: mengubah bit j
 Dengan layer, tiap layer cuma mengurus satu jenis pekerjaan dan cukup tahu cara berbicara dengan layer tepat di atas dan di bawahnya. Aplikasi chat-mu nggak peduli apakah datanya lewat kabel, Wi-Fi, atau sinyal seluler, karena urusan itu milik layer bawah.
 
 ## Tujuh layer
+
+Gambar berikut memperlihatkan ketujuh layer itu bertumpuk.
+
+![Model OSI tujuh lapisan](../../../assets/diagrams/osi-layers.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Layer diberi nomor dari bawah ke atas:
 

@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Notasi seperti `10.20.0.0/16` muncul di mana-mana: konfigurasi router, aturan firewall, VPC di cloud, sampai pengaturan Docker. Bab ini membahas cara membacanya dan cara menghitung isinya tanpa perlu kalkulator online.
 
-![Contoh subnetting](../../../assets/diagrams/subnet-example.png)
-
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
 ## Prefix dan subnet mask
 
 CIDR (Classless Inter-Domain Routing) menulis sebuah jaringan sebagai alamat diikuti garis miring dan panjang prefix. Prefix `/24` berarti 24 bit pertama jadi bagian network. Hal yang sama bisa ditulis sebagai subnet mask, yaitu angka 32 bit dengan bit 1 sebanyak panjang prefix:
@@ -84,6 +80,12 @@ console.log(subnet('10.20.37.130/26'));
 Alamat `10.20.37.130/26` ternyata ada di subnet `10.20.37.128/26`. Dua alamat, network dan broadcast, nggak bisa dipakai host, makanya `/26` cuma punya 62 host dari 64 alamat.
 
 ## Memecah jaringan jadi beberapa subnet
+
+Gambar berikut memperlihatkan tiga subnet yang dihubungkan dua router, masing-masing dengan subnet mask dan nomor subnetnya.
+
+![Contoh subnetting](../../../assets/diagrams/subnet-example.png)
+
+Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Misalnya kantor punya `192.168.10.0/24` dan ingin memisahkan empat lantai. Menaikkan prefix dua angka, dari `/24` ke `/26`, menghasilkan empat subnet masing-masing 64 alamat:
 
