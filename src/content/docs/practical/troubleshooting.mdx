@@ -1,17 +1,17 @@
 ---
-title: Troubleshooting Jaringan
-description: Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.
+title: "Network Troubleshooting"
+description: "Ordered steps to find out why a connection fails, from the interface and IP address to DNS, ports, and the application, with a command for each step."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-"Internetnya nggak bisa" bisa berarti puluhan hal. Kuncinya, cek dari layer paling bawah dan berhenti di langkah pertama yang gagal. Bab ini menyusun langkah itu jadi urutan yang bisa kamu ikuti setiap kali ada masalah.
+"The internet isn't working" can mean dozens of things. The key is to check from the lowest layer and stop at the first step that fails. This chapter puts those steps into an order you can follow every time something goes wrong.
 
-## 1. Interface dan alamat IP
+## 1. Interface and IP address
 
-Pastikan dulu laptop tersambung dan punya alamat yang masuk akal:
+First make sure the laptop is connected and has a sensible address:
 
 ```bash title="Linux"
 ip -br addr
@@ -22,11 +22,11 @@ lo               UNKNOWN        127.0.0.1/8 ::1/128
 wlp2s0           UP             192.168.1.20/24 fe80::a1b:2cff:fe3d:4e5f/64
 ```
 
-Status harus `UP`, dan alamatnya bukan `169.254.x.x`. Alamat link-local itu tanda DHCP gagal, jadi masalahnya ada di Wi-Fi atau router, bukan di internet.
+The status must be `UP`, and the address must not be `169.254.x.x`. That link-local address is a sign DHCP failed, so the problem is in the Wi-Fi or the router, not on the internet.
 
 ## 2. Gateway
 
-Cek apakah router bisa dijangkau:
+Check whether the router can be reached:
 
 ```bash title="Linux"
 ip route | grep default
@@ -44,17 +44,17 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 ```
 
-Kalau gateway nggak menjawab, masalahnya di jaringan lokal: sinyal Wi-Fi, kabel, atau router itu sendiri.
+If the gateway doesn't answer, the problem is on the local network: the Wi-Fi signal, the cable, or the router itself.
 
-## 3. Internet tanpa DNS
+## 3. Internet without DNS
 
-Ping ke alamat IP publik yang dikenal, supaya DNS belum terlibat:
+Ping a well-known public IP address, so DNS isn't involved yet:
 
 ```bash title="Linux"
 ping -c 3 1.1.1.1
 ```
 
-Kalau ini berhasil tapi membuka situs gagal, kemungkinan besar masalahnya di DNS. Kalau ini gagal padahal gateway menjawab, masalahnya di antara router dan penyedia internet. `traceroute -n 1.1.1.1` bisa menunjukkan di lompatan mana paketnya berhenti.
+If this works but opening a site fails, the problem is most likely DNS. If this fails even though the gateway answers, the problem is between the router and the internet provider. `traceroute -n 1.1.1.1` can show at which hop the packets stop.
 
 ## 4. DNS
 
@@ -63,11 +63,11 @@ dig +short shop.example
 dig +short shop.example @1.1.1.1
 ```
 
-Bandingkan jawaban dari resolver bawaan dengan jawaban dari resolver lain. Kalau resolver bawaan nggak menjawab tapi `@1.1.1.1` menjawab, resolver-mu yang bermasalah. Kalau keduanya kosong, record-nya memang nggak ada atau domainnya salah ketik.
+Compare the answer from the default resolver with the answer from another resolver. If the default resolver gives no answer but `@1.1.1.1` does, your resolver is the problem. If both are empty, the record really doesn't exist or the domain is misspelled.
 
-## 5. Port tujuan
+## 5. Destination port
 
-Host bisa dijangkau belum tentu port-nya terbuka. Program berikut mengetes sebuah port TCP dan membedakan tiga kemungkinan hasil, mirip `nc -zv`:
+A host being reachable doesn't mean its port is open. The program below tests a TCP port and tells three possible results apart, similar to `nc -zv`:
 
 ```js
 import net from 'node:net';
@@ -103,11 +103,11 @@ const server = net.createServer((s) => s.end()).listen(7009, '127.0.0.1', async 
 127.0.0.1:7004 ECONNREFUSED
 ```
 
-`ECONNREFUSED` berarti host menjawab tapi nggak ada program di port itu. Timeout berarti nggak ada jawaban sama sekali, biasanya karena firewall. Di server sungguhan, cek dari dua sisi: `ss -tlnp` di server untuk memastikan program listen di alamat yang benar, lalu tes dari client.
+`ECONNREFUSED` means the host answered but no program is on that port. A timeout means there was no answer at all, usually because of a firewall. On a real server, check from both sides: `ss -tlnp` on the server to make sure the program listens on the right address, then test from the client.
 
-## 6. Aplikasi
+## 6. Application
 
-Kalau port terbuka, jaringannya beres dan masalahnya ada di layer aplikasi. Coba request langsung dan baca response-nya:
+If the port is open, the network is fine and the problem is in the application layer. Try a request directly and read the response:
 
 ```bash title="Linux"
 curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://shop.example/
@@ -117,32 +117,32 @@ curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://shop.example/
 502 0.183412s
 ```
 
-Status 502 berarti jaringan ke server baik-baik aja, tapi server itu gagal menghubungi aplikasi di belakangnya. Saatnya membaca log aplikasi, bukan mengutak-atik jaringan.
+A 502 status means the network to the server is fine, but that server failed to reach the application behind it. Time to read the application log, not to fiddle with the network.
 
 <Aside>
-Banyak server sengaja nggak membalas `ping`. Kalau `ping` ke sebuah server gagal tapi `curl` ke situsnya berhasil, nggak ada masalah. Jangan jadikan `ping` satu-satunya ukuran.
+Many servers deliberately don't reply to `ping`. If `ping` to a server fails but `curl` to its site works, there is no problem. Don't make `ping` your only measure.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menyimpulkan penyebab masalah jaringan, minta ia menyebut langkah mana yang pertama gagal beserta output perintahnya, misalnya hasil `ping -c 3 192.168.1.1` atau `dig +short shop.example`. Kesimpulan tanpa output perintah yang mendukungnya masih berupa tebakan.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent concludes the cause of a network problem, ask it to name which step failed first along with the command output, for example the result of `ping -c 3 192.168.1.1` or `dig +short shop.example`. A conclusion with no command output behind it is still a guess.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Sebuah situs gagal dibuka. Urutkan langkah diagnosa dari yang paling dasar: cek koneksi lokal, gateway, DNS, lalu port tujuan.
-2. Perintah apa yang kamu pakai untuk memisahkan masalah DNS dari masalah koneksi?
+1. A site fails to open. Put the diagnosis steps in order, from the most basic: check the local connection, the gateway, DNS, then the destination port.
+2. Which command do you use to separate a DNS problem from a connection problem?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Mulai dari bawah: IP lokal, ping gateway, ping IP publik, lalu `nslookup`. Kalau ping ke IP berhasil tapi nama gagal, masalahnya di DNS.
+Start from the bottom: local IP, ping the gateway, ping a public IP, then `nslookup`. If ping to an IP works but the name fails, the problem is DNS.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Cek dari bawah ke atas: interface dan alamat IP, gateway, internet tanpa DNS, DNS, port, lalu aplikasi.
-- Alamat `169.254.x.x` tanda DHCP gagal; gateway yang nggak menjawab tanda masalah jaringan lokal.
-- Ping ke alamat IP berhasil tapi nama domain gagal biasanya berarti masalah DNS.
-- `ECONNREFUSED` berarti port tertutup, timeout berarti paketnya dibuang atau nggak dijawab.
-- Response HTTP apa pun, termasuk error 5xx, berarti jaringannya sehat sampai server itu.
+- Check from the bottom up: interface and IP address, gateway, internet without DNS, DNS, port, then application.
+- An address of `169.254.x.x` is a sign DHCP failed; a gateway that doesn't answer is a sign of a local network problem.
+- Ping to an IP address works but a domain name fails usually means a DNS problem.
+- `ECONNREFUSED` means the port is closed, and a timeout means the packet was dropped or not answered.
+- Any HTTP response, including a 5xx error, means the network is healthy all the way to that server.

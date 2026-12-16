@@ -1,44 +1,44 @@
 ---
-title: DNS
-description: Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.
+title: "DNS"
+description: "How domain names are translated into IP addresses, the DNS hierarchy, the record types used most, TTL, and a mini DNS server you can run yourself."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Manusia mengingat `shop.example`, tapi paket IP butuh alamat seperti `203.0.113.10`. DNS (Domain Name System) menjembatani keduanya. Hampir setiap koneksi yang kamu buka diawali satu pertanyaan DNS.
+People remember `shop.example`, but IP packets need an address like `203.0.113.10`. DNS (Domain Name System) bridges the two. Almost every connection you open starts with a DNS question.
 
-## Hierarki dan perjalanan sebuah pertanyaan
+## The hierarchy and the journey of a question
 
-Nama domain dibaca dari kanan ke kiri. `api.shop.example` berada di bawah `shop.example`, yang berada di bawah `example`, yang berada di bawah root. Tiap tingkat dikelola server yang berbeda.
+A domain name is read from right to left. `api.shop.example` sits under `shop.example`, which sits under `example`, which sits under the root. Each level is run by different servers.
 
-Saat laptopmu ingin tahu alamat `api.shop.example`:
+When your laptop wants the address of `api.shop.example`:
 
-1. Laptop bertanya ke resolver, biasanya milik penyedia internet, router rumah, atau layanan publik seperti `1.1.1.1`.
-2. Kalau jawabannya belum tersimpan, resolver bertanya ke server root, yang menunjuk ke server untuk `example`.
-3. Server `example` menunjuk ke server nama milik `shop.example`.
-4. Server nama `shop.example` memberi jawaban akhir, misalnya `203.0.113.10`.
-5. Resolver menyimpan jawaban itu dan mengirimkannya ke laptop.
+1. The laptop asks a resolver, usually one run by the internet provider, the home router, or a public service like `1.1.1.1`.
+2. If the answer isn't stored yet, the resolver asks a root server, which points to the servers for `example`.
+3. The `example` server points to the name server of `shop.example`.
+4. The `shop.example` name server gives the final answer, for example `203.0.113.10`.
+5. The resolver stores that answer and sends it to the laptop.
 
-Server di langkah 4 disebut authoritative, karena dialah sumber resmi data domain itu. Resolver cuma perantara yang rajin menyimpan.
+The server in step 4 is called authoritative, because it is the official source of that domain's data. A resolver is only a go-between that is diligent about remembering.
 
-Gambar berikut memperlihatkan perjalanan pertanyaan itu, dari program ke resolver di sistem operasi, lalu ke resolver milik penyedia internet.
+The picture below shows the journey of that question, from the program to the resolver in the operating system, then to the resolver of the internet provider.
 
-![Pencarian DNS](../../../assets/diagrams/dns-lookup.svg)
+![DNS lookup](../../../assets/diagrams/dns-lookup.svg)
 
-Gambar: [Lion Kimbro](https://commons.wikimedia.org/wiki/File:DNS_in_the_real_world.svg), domain publik.
+Image: [Lion Kimbro](https://commons.wikimedia.org/wiki/File:DNS_in_the_real_world.svg), public domain.
 
-## Jenis record
+## Record types
 
-| Record | Isinya | Contoh |
+| Record | Contents | Example |
 |---|---|---|
-| `A` | Alamat IPv4 | `shop.example` ke `203.0.113.10` |
-| `AAAA` | Alamat IPv6 | `shop.example` ke `2001:db8::10` |
-| `CNAME` | Nama lain yang harus dicari | `www.shop.example` ke `shop.example` |
-| `MX` | Server penerima email | `10 mail.shop.example` |
-| `TXT` | Teks bebas, sering untuk verifikasi | `v=spf1 include:_spf.example ~all` |
-| `NS` | Server nama yang authoritative untuk domain itu | `ns1.penyedia.example` |
+| `A` | An IPv4 address | `shop.example` to `203.0.113.10` |
+| `AAAA` | An IPv6 address | `shop.example` to `2001:db8::10` |
+| `CNAME` | Another name to look up | `www.shop.example` to `shop.example` |
+| `MX` | The server that receives email | `10 mail.shop.example` |
+| `TXT` | Free text, often used for verification | `v=spf1 include:_spf.example ~all` |
+| `NS` | The authoritative name servers for the domain | `ns1.provider.example` |
 
 ```bash title="Linux"
 dig +noall +answer www.shop.example
@@ -49,17 +49,17 @@ www.shop.example.	3600	IN	CNAME	shop.example.
 shop.example.		300	IN	A	203.0.113.10
 ```
 
-Angka `3600` dan `300` menunjukkan TTL dalam detik: berapa lama jawaban itu boleh disimpan di cache.
+The numbers `3600` and `300` are the TTL in seconds: how long that answer may be kept in a cache.
 
-## TTL dan cache
+## TTL and caching
 
-Karena jawaban disimpan di banyak tempat (browser, sistem operasi, resolver), perubahan record DNS nggak langsung terlihat oleh semua orang. Orang yang baru saja menyimpan jawaban lama tetap memakainya sampai TTL-nya habis.
+Because answers are stored in many places (browsers, operating systems, resolvers), a change to a DNS record isn't seen by everyone right away. Someone who has just stored the old answer keeps using it until its TTL runs out.
 
-Kalau kamu berencana memindahkan server, turunkan TTL record-nya, misalnya ke 300, sehari sebelum pindah. Setelah pindah dan semuanya stabil, naikkan lagi.
+If you plan to move a server, lower the TTL of its record, for example to 300, a day before the move. Once you have moved and everything is stable, raise it again.
 
-## Server DNS mini
+## A mini DNS server
 
-Protokol DNS biasanya berjalan di atas UDP port 53. Pesannya biner tapi sederhana: header 12 byte, lalu pertanyaan, lalu jawaban. Program berikut menjalankan server DNS kecil yang tahu dua nama di domain `shop.lab`, lalu bertanya kepadanya memakai resolver bawaan Node.js:
+The DNS protocol usually runs over UDP port 53. Its messages are binary but simple: a 12-byte header, then the question, then the answer. The program below runs a small DNS server that knows two names in the domain `shop.lab`, then asks it using the resolver built into Node.js:
 
 ```js
 import dgram from 'node:dgram';
@@ -128,32 +128,32 @@ server.bind(7007, '127.0.0.1', async () => {
 cashier.shop.lab: ENOTFOUND
 ```
 
-Nama yang nggak ada di zona dijawab dengan kode NXDOMAIN, yang oleh Node.js dilaporkan sebagai `ENOTFOUND`. Kode error yang sama muncul saat kamu salah mengetik nama domain di aplikasi.
+A name that isn't in the zone is answered with the code NXDOMAIN, which Node.js reports as `ENOTFOUND`. The same error code appears when you mistype a domain name in an application.
 
-## File hosts
+## The hosts file
 
-Sebelum bertanya ke DNS, sistem operasi mengecek file hosts: `/etc/hosts` di Linux dan macOS, `C:\Windows\System32\drivers\etc\hosts` di Windows. Baris seperti `127.0.0.1 shop.lab` membuat nama itu menunjuk ke komputermu sendiri tanpa menyentuh DNS, cara cepat untuk mencoba domain di lingkungan pengembangan.
+Before asking DNS, the operating system checks the hosts file: `/etc/hosts` on Linux and macOS, `C:\Windows\System32\drivers\etc\hosts` on Windows. A line like `127.0.0.1 shop.lab` makes that name point to your own computer without touching DNS, a quick way to try a domain in a development environment.
 
 <Aside type="caution">
-`dig` dan `nslookup` bertanya langsung ke server DNS dan nggak membaca file hosts. Kalau `dig` dan browser memberi hasil berbeda, cek file hosts dan cache DNS browser lebih dulu.
+`dig` and `nslookup` ask the DNS server directly and don't read the hosts file. If `dig` and the browser give different results, check the hosts file and the browser's DNS cache first.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Jalankan `nslookup example.com` dan baca record A di hasilnya.
-2. Apa beda record A dan CNAME?
+1. Run `nslookup example.com` and read the A record in the result.
+2. What is the difference between an A record and a CNAME?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Record A menunjuk nama ke alamat IPv4 dan CNAME menunjuk satu nama ke nama lain yang kemudian dicari lagi.
+An A record points a name to an IPv4 address, and a CNAME points one name to another name, which is then looked up again.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- DNS menerjemahkan nama jadi alamat lewat hierarki: root, domain tingkat atas, lalu server authoritative milik domain itu.
-- Resolver bertanya atas namamu dan menyimpan jawaban selama TTL-nya.
-- Record yang paling sering dipakai: `A`, `AAAA`, `CNAME`, `MX`, `TXT`, dan `NS`.
-- Nama yang nggak ada dijawab dengan NXDOMAIN, yang di Node.js muncul sebagai `ENOTFOUND`.
-- File hosts dicek sebelum DNS dan bisa menimpa jawaban DNS di komputermu sendiri.
+- DNS translates names into addresses through a hierarchy: the root, the top-level domain, then the authoritative server of the domain.
+- A resolver asks on your behalf and keeps the answer for its TTL.
+- The records used most: `A`, `AAAA`, `CNAME`, `MX`, `TXT`, and `NS`.
+- A name that doesn't exist is answered with NXDOMAIN, which shows up as `ENOTFOUND` in Node.js.
+- The hosts file is checked before DNS and can override DNS answers on your own computer.

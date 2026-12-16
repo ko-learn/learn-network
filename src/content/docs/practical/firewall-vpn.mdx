@@ -1,25 +1,25 @@
 ---
-title: Firewall dan VPN
-description: Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.
+title: "Firewalls and VPNs"
+description: "How a firewall decides which packets may pass, stateful firewalls, example rules with ufw, and how a VPN builds an encrypted tunnel between networks."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Firewall memilih paket mana yang boleh lewat, dan VPN membuat jalur aman di atas jaringan yang nggak kamu percaya. Keduanya memakai semua konsep di bab-bab sebelumnya: alamat IP, CIDR, port, TCP, dan UDP.
+A firewall chooses which packets may pass, and a VPN builds a safe path over a network you don't trust. Both use every concept from the earlier chapters: IP addresses, CIDR, ports, TCP, and UDP.
 
-Gambar berikut memperlihatkan firewall di pintu masuk jaringan kantor, tempat paket dari internet diperiksa.
+The picture below shows a firewall at the entrance of an office network, where packets from the internet are checked.
 
-![Firewall di antara situs dan internet](../../../assets/diagrams/firewall.png)
+![A firewall between a site and the internet](../../../assets/diagrams/firewall.png)
 
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Aturan dicek dari atas
+## Rules are checked from the top
 
-Firewall menyimpan daftar aturan. Tiap aturan berisi syarat (arah, protokol, alamat asal, port tujuan) dan tindakan (izinkan atau tolak). Paket dicocokkan ke aturan dari atas ke bawah, dan aturan pertama yang cocok menentukan nasibnya. Paket yang nggak cocok dengan aturan mana pun mengikuti kebijakan bawaan.
+A firewall keeps a list of rules. Each rule has conditions (direction, protocol, source address, destination port) and an action (allow or deny). A packet is matched against the rules from top to bottom, and the first rule that matches decides its fate. A packet that matches no rule follows the default policy.
 
-Kebijakan yang aman untuk server: tolak semua yang masuk, lalu izinkan cuma yang perlu.
+A safe policy for a server: deny everything coming in, then allow only what is needed.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -57,13 +57,13 @@ tcp 203.0.113.7 -> 5432: deny (default policy)
 
 ## Stateful
 
-Kalau semua paket masuk ditolak, bagaimana balasan untuk request yang dikirim server sendiri bisa masuk? Firewall modern bersifat stateful: ia mencatat koneksi yang dimulai dari dalam, lalu otomatis mengizinkan paket balasan untuk koneksi itu. Jadi aturan cukup ditulis untuk koneksi baru, dan balasannya diurus sendiri.
+If all incoming packets are denied, how can the replies to requests the server sent itself come in? Modern firewalls are stateful: they record connections started from the inside, then automatically allow reply packets for those connections. So rules only need to be written for new connections, and the replies take care of themselves.
 
-Security group di AWS, firewall rules di Google Cloud, dan `ufw` di Ubuntu semuanya bekerja secara stateful.
+Security groups in AWS, firewall rules in Google Cloud, and `ufw` on Ubuntu all work statefully.
 
-## Contoh dengan ufw
+## An example with ufw
 
-`ufw` di Ubuntu menerjemahkan aturan sederhana ke aturan firewall kernel:
+`ufw` on Ubuntu turns simple rules into kernel firewall rules:
 
 ```bash title="Ubuntu"
 sudo ufw default deny incoming
@@ -84,17 +84,17 @@ Status: active
 [ 3] 443 (v6)                   ALLOW IN    Anywhere (v6)
 ```
 
-`allow 443` tanpa protokol mengizinkan TCP dan UDP sekaligus, dan `ufw` otomatis membuat aturan yang sama untuk IPv6.
+`allow 443` without a protocol allows both TCP and UDP, and `ufw` automatically makes the same rule for IPv6.
 
 <Aside type="danger">
-Saat mengatur firewall server lewat SSH, tambahkan aturan yang mengizinkan SSH sebelum menjalankan `sudo ufw enable`. Kalau terbalik, koneksimu sendiri bakal terputus dan kamu harus masuk lewat konsol dari penyedia server.
+When setting up a server firewall over SSH, add a rule that allows SSH before running `sudo ufw enable`. If you do it the other way around, your own connection will be cut and you will have to log in through the console from the server provider.
 </Aside>
 
 ## VPN
 
-VPN (Virtual Private Network) membungkus paket dari satu jaringan ke dalam paket lain yang terenkripsi, lalu mengirimnya lewat internet ke ujung VPN di seberang. Di sana bungkusnya dibuka dan paket asli diteruskan seolah-olah dikirim dari jaringan itu. Hasilnya, laptopmu di rumah bisa menjangkau server `10.20.4.15` di kantor seakan tersambung langsung.
+A VPN (Virtual Private Network) wraps packets from one network inside other, encrypted packets, then sends them over the internet to the VPN endpoint on the other side. There the wrapping is removed and the original packet is passed on as if it had been sent from that network. The result is that your laptop at home can reach the server `10.20.4.15` at the office as if it were directly connected.
 
-Dari sisi routing, VPN menambahkan interface baru (misalnya `wg0`) dan rute untuk jaringan kantor yang mengarah ke interface itu. Rute itu lebih spesifik dari default gateway, jadi cuma lalu lintas ke kantor yang lewat VPN. Contoh konfigurasi WireGuard di sisi laptop:
+From a routing point of view, a VPN adds a new interface (for example `wg0`) and a route for the office network pointing at that interface. That route is more specific than the default gateway, so only traffic to the office goes through the VPN. An example WireGuard config on the laptop side:
 
 ```ini title="WireGuard"
 [Interface]
@@ -108,27 +108,27 @@ AllowedIPs = 10.20.0.0/16
 PersistentKeepalive = 25
 ```
 
-`AllowedIPs` menentukan alamat tujuan mana yang dikirim lewat terowongan. Mengisinya dengan `0.0.0.0/0` membuat semua lalu lintas lewat VPN, cara yang dipakai VPN untuk privasi saat memakai Wi-Fi publik.
+`AllowedIPs` decides which destination addresses are sent through the tunnel. Setting it to `0.0.0.0/0` sends all traffic through the VPN, which is how VPNs are used for privacy on public Wi-Fi.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent mengubah aturan firewall, minta output `sudo ufw status numbered` (atau daftar security group) sebelum dan sesudah perubahan. Cek tiap baris `ALLOW IN` yang dari `Anywhere`: port seperti 22, 3306, 5432, dan 6379 hampir nggak pernah perlu terbuka untuk semua alamat.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent changes firewall rules, ask for the output of `sudo ufw status numbered` (or the list of security groups) before and after the change. Check every `ALLOW IN` line from `Anywhere`: ports like 22, 3306, 5432, and 6379 almost never need to be open to all addresses.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Cek aturan firewall di sistem operasimu dan temukan satu aturan yang mengizinkan koneksi masuk.
-2. Kenapa situs melihat IP publik yang berbeda setelah kamu menyalakan VPN?
+1. Check the firewall rules on your operating system and find one rule that allows incoming connections.
+2. Why does a website see a different public IP after you turn on a VPN?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Lalu lintasmu keluar lewat server VPN, jadi situs melihat IP publik server itu, bukan IP rumahmu.
+Your traffic leaves through the VPN server, so the website sees the public IP of that server, not your home IP.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Firewall mencocokkan paket ke aturan dari atas, dan aturan pertama yang cocok yang menentukan.
-- Kebijakan aman untuk server: tolak semua koneksi masuk, lalu izinkan cuma port yang perlu.
-- Firewall stateful otomatis mengizinkan paket balasan untuk koneksi yang sudah diizinkan.
-- VPN membungkus paket dalam terowongan terenkripsi, dan `AllowedIPs` atau rute menentukan lalu lintas mana yang masuk terowongan.
+- A firewall matches packets against rules from the top, and the first rule that matches decides.
+- A safe policy for a server: deny all incoming connections, then allow only the ports that are needed.
+- A stateful firewall automatically allows reply packets for connections that were already allowed.
+- A VPN wraps packets in an encrypted tunnel, and `AllowedIPs` or routes decide which traffic goes into the tunnel.

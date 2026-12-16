@@ -1,30 +1,30 @@
 ---
-title: IPv6
-description: Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.
+title: "IPv6"
+description: "The shape of an IPv6 address, the rules for shortening it, the types of address you will see often, how devices get an address, and dual stack."
 sidebar:
   order: 6
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-IPv6 dibuat untuk mengatasi habisnya alamat IPv4. Sebagian besar ponsel dan banyak jaringan rumah di Indonesia sudah memakainya tanpa kamu sadari, jadi alamat seperti `2001:db8::1` bakal makin sering kamu temui.
+IPv6 was made to solve the running out of IPv4 addresses. Most phones and many home networks in many countries already use it without you noticing, so addresses like `2001:db8::1` will show up more and more.
 
-## 128 bit dalam heksadesimal
+## 128 bits in hexadecimal
 
-Alamat IPv6 panjangnya 128 bit, empat kali IPv4. Jumlah alamatnya sekitar 3,4 x 10^38, cukup untuk memberi alamat publik ke tiap perangkat tanpa NAT.
+An IPv6 address is 128 bits long, four times IPv4. The number of addresses is about 3.4 x 10^38, enough to give every device a public address without NAT.
 
-Alamat ditulis sebagai delapan grup heksadesimal, masing-masing 16 bit, dipisahkan titik dua:
+An address is written as eight groups of hexadecimal digits, each group 16 bits, separated by colons:
 
 ```text
 2001:0db8:0000:0000:0000:ff00:0042:8329
 ```
 
-Supaya lebih pendek, ada dua aturan penyingkatan:
+To make it shorter, there are two shortening rules:
 
-1. Angka 0 di depan tiap grup boleh dibuang: `0db8` jadi `db8`, `0042` jadi `42`.
-2. Satu deretan grup yang isinya 0 semua boleh diganti `::`, tapi cuma sekali dalam satu alamat.
+1. Leading zeros in each group may be dropped: `0db8` becomes `db8`, `0042` becomes `42`.
+2. One run of groups that are all zeros may be replaced by `::`, but only once in an address.
 
-Hasilnya `2001:db8::ff00:42:8329`. Kelas `URL` di Node.js memakai aturan baku ini saat menormalkan alamat, jadi kamu bisa memakainya untuk mengecek bentuk singkat yang benar:
+The result is `2001:db8::ff00:42:8329`. The `URL` class in Node.js uses this standard rule when it normalizes addresses, so you can use it to check the correct short form:
 
 ```js
 const addresses = [
@@ -46,21 +46,21 @@ for (const a of addresses) {
 [::1]
 ```
 
-Contoh kedua memperlihatkan aturan tambahan: kalau ada dua deretan nol, yang disingkat jadi `::` deretan yang lebih panjang, atau yang pertama kalau panjangnya sama.
+The second example shows an extra rule: when there are two runs of zeros, the longer run is the one shortened to `::`, or the first one if they are the same length.
 
-Di URL, alamat IPv6 harus diapit kurung siku, karena titik dua di dalamnya bisa tertukar dengan pemisah port: `http://[2001:db8::1]:8080/`.
+In a URL, an IPv6 address must be wrapped in square brackets, because the colons inside could be confused with the port separator: `http://[2001:db8::1]:8080/`.
 
-## Jenis alamat yang sering muncul
+## Types of address you will see often
 
-| Awalan | Jenis | Keterangan |
+| Prefix | Type | Notes |
 |---|---|---|
-| `::1` | Loopback | Setara `127.0.0.1` di IPv4 |
-| `fe80::/10` | Link-local | Selalu ada di tiap interface, cuma berlaku di jaringan lokal |
-| `2000::/3` | Global unicast | Alamat publik yang bisa dirutekan di internet |
-| `fc00::/7` | Unique local | Mirip alamat privat IPv4 |
-| `2001:db8::/32` | Dokumentasi | Khusus contoh, nggak dipakai di internet |
+| `::1` | Loopback | Same as `127.0.0.1` in IPv4 |
+| `fe80::/10` | Link-local | Always present on every interface, only valid on the local network |
+| `2000::/3` | Global unicast | Public addresses that can be routed on the internet |
+| `fc00::/7` | Unique local | Similar to IPv4 private addresses |
+| `2001:db8::/32` | Documentation | Reserved for examples, not used on the internet |
 
-Jaringan IPv6 hampir selalu memakai prefix `/64`, jadi 64 bit terakhir khusus untuk host. Penyedia internet biasanya memberi rumah sebuah `/56` atau `/48`, cukup untuk ratusan sampai puluhan ribu subnet `/64`.
+IPv6 networks almost always use the prefix `/64`, so the last 64 bits are reserved for the host. An internet provider usually gives a home a `/56` or `/48`, enough for hundreds up to tens of thousands of `/64` subnets.
 
 ```bash title="Linux"
 ip -6 addr show wlp2s0
@@ -74,36 +74,36 @@ ip -6 addr show wlp2s0
        valid_lft forever preferred_lft forever
 ```
 
-## Cara perangkat mendapat alamat
+## How devices get an address
 
-Di IPv6, router mengumumkan prefix jaringan secara berkala lewat pesan Router Advertisement. Perangkat lalu menyusun 64 bit sisanya sendiri. Cara ini disebut SLAAC (Stateless Address Autoconfiguration). Demi privasi, sistem operasi modern memakai bagian host acak yang diganti secara berkala, jadi alamat globalmu berubah dari waktu ke waktu. DHCPv6 juga ada, tapi lebih jarang dipakai di jaringan rumah.
+In IPv6, the router announces the network prefix regularly through Router Advertisement messages. The device then builds the remaining 64 bits itself. This is called SLAAC (Stateless Address Autoconfiguration). For privacy, modern operating systems use a random host part that is changed regularly, so your global address changes over time. DHCPv6 exists too, but is used less on home networks.
 
-IPv6 juga nggak memakai ARP. Tugasnya digantikan protokol Neighbor Discovery yang berjalan di atas ICMPv6.
+IPv6 doesn't use ARP either. Its job is taken over by the Neighbor Discovery protocol, which runs on top of ICMPv6.
 
 ## Dual stack
 
-Selama masa peralihan, kebanyakan perangkat menjalankan IPv4 dan IPv6 bersamaan. Saat sebuah nama domain punya alamat untuk keduanya, aplikasi modern mencoba IPv6 dan IPv4 hampir bersamaan, lalu memakai yang lebih dulu tersambung. Teknik ini disebut Happy Eyeballs.
+During the transition, most devices run IPv4 and IPv6 at the same time. When a domain name has addresses for both, modern applications try IPv6 and IPv4 almost together, then use whichever connects first. This technique is called Happy Eyeballs.
 
 <Aside type="caution">
-Firewall untuk IPv4 nggak otomatis berlaku untuk IPv6. Kalau server-mu punya alamat IPv6 publik, pastikan aturan firewall-nya juga mencakup IPv6, misalnya dengan mengecek `sudo ip6tables -L` atau output `sudo ufw status` yang menampilkan baris `(v6)`.
+An IPv4 firewall doesn't automatically apply to IPv6. If your server has a public IPv6 address, make sure the firewall rules cover IPv6 too, for example by checking `sudo ip6tables -L` or the output of `sudo ufw status` that shows lines marked `(v6)`.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Singkatkan `2001:0db8:0000:0000:0000:0000:0000:0001` sependek mungkin.
-2. Cari alamat IPv6 di laptopmu. Apakah ada yang diawali `fe80`?
+1. Shorten `2001:0db8:0000:0000:0000:0000:0000:0001` as much as possible.
+2. Find the IPv6 addresses on your laptop. Does any start with `fe80`?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Hasilnya `2001:db8::1`. Alamat `fe80` itu link-local, dibuat otomatis dan hanya berlaku di satu jaringan lokal.
+The result is `2001:db8::1`. An `fe80` address is link-local, created automatically and only valid on one local network.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Alamat IPv6 panjangnya 128 bit, ditulis sebagai delapan grup heksadesimal.
-- Nol di depan grup boleh dibuang, dan satu deretan grup nol boleh diganti `::`.
-- `::1` loopback, `fe80::/10` link-local, dan `2000::/3` alamat publik.
-- Perangkat biasanya menyusun alamatnya sendiri dari prefix yang diumumkan router (SLAAC).
-- Firewall IPv4 dan IPv6 diatur terpisah, jadi keduanya perlu dicek.
+- An IPv6 address is 128 bits long, written as eight groups of hexadecimal digits.
+- Leading zeros in a group may be dropped, and one run of zero groups may be replaced by `::`.
+- `::1` is loopback, `fe80::/10` is link-local, and `2000::/3` is public.
+- A device usually builds its own address from the prefix announced by the router (SLAAC).
+- The IPv4 and IPv6 firewalls are set up separately, so both need checking.

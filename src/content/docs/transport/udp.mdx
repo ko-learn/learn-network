@@ -1,19 +1,19 @@
 ---
-title: UDP
-description: UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.
+title: "UDP"
+description: "UDP as a protocol with no connection and no guarantees, message boundaries that are kept, and when UDP is actually a better fit than TCP."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-UDP (User Datagram Protocol) jauh lebih sederhana dari TCP. Nggak ada handshake, nggak ada pengiriman ulang, nggak ada jaminan urutan. Kedengarannya kurang, tapi kesederhanaan itu justru yang dicari oleh DNS, game online, panggilan video, dan HTTP/3.
+UDP (User Datagram Protocol) is much simpler than TCP. No handshake, no resending, no guarantee of order. It sounds like a lack, but that simplicity is exactly what DNS, online games, video calls, and HTTP/3 are looking for.
 
-## Kirim lalu lupakan
+## Send and forget
 
-Header UDP cuma 8 byte: port asal, port tujuan, panjang, dan checksum. Pengirim langsung mengirim datagram tanpa membuka koneksi, dan nggak pernah tahu apakah datagram itu sampai. Kalau aplikasi butuh kepastian, aplikasi sendiri yang harus menunggu balasan dan mengirim ulang.
+The UDP header is only 8 bytes: source port, destination port, length, and checksum. The sender just sends a datagram without opening a connection, and never knows whether it arrived. If the application needs certainty, the application itself has to wait for a reply and send again.
 
-Program berikut membuat server UDP yang membalas tiap pesan, lalu client mengirim tiga pesan satu per satu:
+The program below makes a UDP server that replies to every message, then a client sends three messages one by one:
 
 ```js
 import dgram from 'node:dgram';
@@ -49,11 +49,11 @@ client received: pong ping two
 client received: pong ping three
 ```
 
-Perhatikan bedanya dengan TCP: nggak ada `connect` dan nggak ada event `end`. Server cukup tahu alamat dan port pengirim dari tiap datagram yang masuk, lalu membalas ke sana.
+Notice the difference from TCP: there is no `connect` and no `end` event. The server only needs the address and port of the sender from each incoming datagram, then replies there.
 
-## Batas pesan terjaga
+## Message boundaries are kept
 
-Berbeda dengan TCP yang berupa aliran byte, UDP mengirim pesan utuh. Satu `send` di pengirim selalu jadi tepat satu event `message` di penerima, kalau datagram itu sampai. Datagram nggak pernah digabung atau dipotong oleh UDP.
+Unlike TCP, which is a stream of bytes, UDP sends whole messages. One `send` on the sender always becomes exactly one `message` event at the receiver, if the datagram arrives. A datagram is never merged or cut by UDP.
 
 ```js
 import dgram from 'node:dgram';
@@ -81,39 +81,39 @@ server.bind(7006, '127.0.0.1', () => {
 [ 'short message', 'second message' ]
 ```
 
-Ukuran datagram dibatasi. Datagram yang lebih besar dari MTU jaringan harus dipecah di layer IP, dan kalau satu pecahan hilang, seluruh datagram hilang. Karena itu protokol berbasis UDP biasanya menjaga pesannya di bawah sekitar 1200 byte.
+The size of a datagram is limited. A datagram larger than the MTU of the network has to be split at the IP layer, and if one fragment is lost, the whole datagram is lost. That is why protocols built on UDP usually keep their messages under about 1200 bytes.
 
-## Kapan memakai UDP
+## When to use UDP
 
-UDP cocok saat data terlambat lebih buruk daripada data hilang, atau saat aplikasi ingin mengatur sendiri cara menangani kehilangan:
+UDP fits when late data is worse than lost data, or when the application wants to control how loss is handled:
 
-| Pemakaian | Alasan memakai UDP |
+| Use | Why UDP |
 |---|---|
-| DNS | Satu pertanyaan, satu jawaban. Lebih cepat tanpa handshake, dan cukup diulang kalau nggak dijawab. |
-| Panggilan suara dan video | Potongan suara yang telat sudah nggak berguna; lebih baik dilewati daripada ditunggu. |
-| Game online | Posisi pemain terbaru lebih penting dari posisi yang tertunda. |
-| QUIC dan HTTP/3 | Membangun keandalan sendiri di atas UDP, dengan handshake yang lebih singkat dari TCP ditambah TLS. |
-| DHCP | Perangkat yang belum punya alamat IP belum bisa membuka koneksi TCP. |
+| DNS | One question, one answer. Faster without a handshake, and easy to repeat if there is no answer. |
+| Voice and video calls | A piece of audio that arrives late is no longer useful; better skipped than waited for. |
+| Online games | The latest player position matters more than a delayed one. |
+| QUIC and HTTP/3 | Builds its own reliability on top of UDP, with a shorter handshake than TCP plus TLS. |
+| DHCP | A device that has no IP address yet can't open a TCP connection. |
 
 <Aside type="caution">
-Firewall dan NAT memperlakukan UDP berbeda dari TCP. Karena nggak ada koneksi, NAT cuma mengingat "sesi" UDP selama ada lalu lintas, biasanya 30 detik sampai beberapa menit. Aplikasi yang lama diam bisa kehilangan jalurnya, makanya VPN berbasis UDP seperti WireGuard punya opsi keepalive.
+Firewalls and NAT treat UDP differently from TCP. Because there is no connection, NAT only remembers a UDP "session" while there is traffic, usually 30 seconds to a few minutes. An application that stays quiet for a long time can lose its path, which is why UDP-based VPNs like WireGuard have a keepalive option.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Sebutkan dua aplikasi yang cocok memakai UDP dan alasannya.
-2. Hal apa yang harus kamu tangani sendiri di aplikasi kalau memakai UDP?
+1. Name two applications that suit UDP and say why.
+2. What must you handle yourself in the application if you use UDP?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Contohnya DNS, game online, dan video call, karena kecepatan lebih penting daripada kelengkapan. Aplikasi harus menangani urutan, kehilangan paket, dan pengiriman ulang sendiri.
+Examples are DNS, online games, and video calls, because speed matters more than completeness. The application has to handle ordering, lost packets, and resending itself.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- UDP mengirim datagram tanpa koneksi, tanpa pengiriman ulang, dan tanpa jaminan urutan.
-- Satu `send` jadi tepat satu pesan di penerima; batas pesan selalu terjaga.
-- Aplikasi di atas UDP sendiri yang menangani datagram hilang, misalnya dengan mengirim ulang.
-- DNS, panggilan video, game, DHCP, dan HTTP/3 memakai UDP karena kecepatan dan kontrolnya.
+- UDP sends datagrams with no connection, no resending, and no guarantee of order.
+- One `send` becomes exactly one message at the receiver; message boundaries are always kept.
+- An application on top of UDP handles lost datagrams itself, for example by resending.
+- DNS, video calls, games, DHCP, and HTTP/3 use UDP for its speed and control.

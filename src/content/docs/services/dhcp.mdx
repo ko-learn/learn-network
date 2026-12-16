@@ -1,50 +1,50 @@
 ---
-title: DHCP
-description: Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.
+title: "DHCP"
+description: "How a device gets an IP address, gateway, and DNS server automatically through the four steps of DHCP, and what leases and reservations mean."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Saat laptopmu tersambung ke Wi-Fi kafe, dalam beberapa detik laptop itu sudah punya alamat IP, tahu router mana yang jadi gateway, dan tahu server DNS mana yang dipakai. Semua itu diatur oleh DHCP (Dynamic Host Configuration Protocol).
+When your laptop connects to a cafe's Wi-Fi, within a few seconds it already has an IP address, knows which router is the gateway, and knows which DNS server to use. All of that is handled by DHCP (Dynamic Host Configuration Protocol).
 
-## Empat langkah: DORA
+## Four steps: DORA
 
-Perangkat yang baru tersambung belum punya alamat IP, jadi ia belum bisa mengirim paket biasa ke alamat tertentu. DHCP mengatasinya dengan broadcast UDP, port 67 untuk server dan 68 untuk client:
+A device that has just connected doesn't have an IP address yet, so it can't send ordinary packets to a particular address. DHCP solves that with UDP broadcasts, port 67 for the server and 68 for the client:
 
-1. Discover: perangkat berteriak ke seluruh jaringan, "ada server DHCP?"
-2. Offer: server DHCP menawarkan sebuah alamat, misalnya `192.168.1.57`.
-3. Request: perangkat menyatakan menerima tawaran itu. Pesan ini juga di-broadcast, supaya server DHCP lain (kalau ada) tahu tawarannya ditolak.
-4. Acknowledge: server mengonfirmasi, dan perangkat mulai memakai alamatnya.
+1. Discover: the device shouts to the whole network, "is there a DHCP server?"
+2. Offer: a DHCP server offers an address, for example `192.168.1.57`.
+3. Request: the device says it accepts the offer. This message is also broadcast, so other DHCP servers (if any) know their offer was turned down.
+4. Acknowledge: the server confirms, and the device starts using its address.
 
-Di jaringan rumah, server DHCP biasanya berjalan di router Wi-Fi yang sama.
+On a home network, the DHCP server usually runs on the same Wi-Fi router.
 
-Broadcast Discover nggak menembus router. Di jaringan besar, sebuah DHCP relay menangkapnya lalu meneruskannya ke server DHCP sebagai unicast, seperti pada gambar berikut.
+A Discover broadcast doesn't cross a router. On a large network, a DHCP relay catches it and passes it on to the DHCP server as unicast, as in the picture below.
 
 ![DHCP relay](../../../assets/diagrams/dhcp-relay.png)
 
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Isi tawaran
+## What an offer contains
 
-Selain alamat IP, server DHCP mengirim beberapa pengaturan lain, disebut option:
+Besides the IP address, a DHCP server sends a few other settings, called options:
 
-| Option | Contoh nilai |
+| Option | Example value |
 |---|---|
 | Subnet mask | `255.255.255.0` |
 | Router (default gateway) | `192.168.1.1` |
-| Server DNS | `192.168.1.1` atau `1.1.1.1` |
-| Lama lease | 86400 detik |
-| Nama domain lokal | `rumah.lan` |
+| DNS server | `192.168.1.1` or `1.1.1.1` |
+| Lease time | 86400 seconds |
+| Local domain name | `home.lan` |
 
-Itulah sebabnya laptop yang tersambung ke jaringan berbeda langsung tahu gateway dan DNS yang tepat tanpa kamu atur apa pun.
+That is why a laptop that joins a different network immediately knows the right gateway and DNS without you setting anything.
 
 ## Lease
 
-Alamat dari DHCP dipinjamkan, bukan diberikan selamanya. Masa pinjamnya disebut lease. Saat separuh masa lease lewat, perangkat meminta perpanjangan langsung ke server. Perangkat yang sudah pergi nggak memperpanjang, jadi alamatnya kembali ke kolam untuk dipakai perangkat lain.
+An address from DHCP is lent, not given forever. The loan period is called a lease. When half of the lease time has passed, the device asks the server directly for a renewal. A device that has left doesn't renew, so its address goes back to the pool for another device to use.
 
-Program berikut meniru kolam alamat sebuah server DHCP kecil:
+The program below imitates the address pool of a small DHCP server:
 
 ```js
 const pool = ['192.168.1.50', '192.168.1.51', '192.168.1.52'];
@@ -85,36 +85,36 @@ a4:b1:c2:00:00:99 gets 192.168.1.10 (reservation)
 9a:44:0b:c1:65:23 gets 192.168.1.51 until hour 58
 ```
 
-Perangkat keempat ditolak karena kolamnya cuma tiga alamat. Pada jam 34, lease milik perangkat kedua sudah habis tanpa diperpanjang, jadi alamatnya diberikan ke perangkat keempat.
+The fourth device is turned down because the pool has only three addresses. At time 34, the second device's lease ran out without being renewed, so its address was given to the fourth device.
 
-## Reservasi
+## Reservations
 
-Printer, NAS, atau server rumahan sebaiknya selalu punya alamat yang sama. Caranya, buat reservasi di server DHCP: alamat MAC tertentu selalu mendapat alamat IP tertentu, seperti `a4:b1:c2:00:00:99` di contoh di atas. Cara ini lebih rapi daripada mengatur alamat statis di perangkatnya, karena semua pengaturan tetap tercatat di satu tempat.
+A printer, NAS, or home server should always have the same address. The way to do it is to make a reservation on the DHCP server: a certain MAC address always gets a certain IP address, like `a4:b1:c2:00:00:99` in the example above. This is tidier than setting a static address on the device, because all the settings stay recorded in one place.
 
 <Aside type="caution">
-Kalau kamu memberi alamat statis secara manual, pilih alamat di luar kolam DHCP. Alamat statis di dalam kolam suatu saat akan dipinjamkan ke perangkat lain, dan dua perangkat dengan alamat sama bakal saling mengganggu.
+If you give a static address by hand, choose an address outside the DHCP pool. A static address inside the pool will one day be lent to another device, and two devices with the same address will disturb each other.
 </Aside>
 
-## Saat DHCP gagal
+## When DHCP fails
 
-Kalau nggak ada server DHCP yang menjawab, perangkat memberi dirinya sendiri alamat link-local di rentang `169.254.0.0/16`. Alamat itu cuma bisa dipakai berbicara dengan perangkat lain di kabel yang sama, tanpa akses ke internet. Jadi kalau kamu melihat alamat `169.254.x.x` di laptopmu, artinya laptop gagal mendapat jawaban dari DHCP.
+If no DHCP server answers, the device gives itself a link-local address in the range `169.254.0.0/16`. That address can only be used to talk to other devices on the same cable, with no access to the internet. So if you see an address `169.254.x.x` on your laptop, it means the laptop got no answer from DHCP.
 
-## Coba sendiri
+## Try it yourself
 
-1. Cari lease time DHCP di perangkatmu dan catat kapan lease berakhir.
-2. Apa yang terjadi kalau dua perangkat mendapat IP yang sama?
+1. Find the DHCP lease time on your device and note when the lease ends.
+2. What happens if two devices get the same IP?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Terjadi konflik alamat: koneksi keduanya putus-putus karena ARP saling menimpa. DHCP server mencegahnya dengan mencatat alamat yang sudah dipinjamkan.
+An address conflict happens: both connections drop in and out because their ARP entries overwrite each other. A DHCP server prevents it by recording the addresses it has already lent.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- DHCP memberi alamat IP, subnet mask, gateway, dan server DNS secara otomatis.
-- Prosesnya empat langkah: Discover, Offer, Request, Acknowledge.
-- Alamat dipinjamkan dalam bentuk lease yang harus diperpanjang secara berkala.
-- Reservasi membuat perangkat tertentu selalu mendapat alamat yang sama.
-- Alamat `169.254.x.x` tanda perangkat gagal mendapat jawaban dari DHCP.
+- DHCP gives an IP address, subnet mask, gateway, and DNS server automatically.
+- The process has four steps: Discover, Offer, Request, Acknowledge.
+- Addresses are lent as leases that must be renewed regularly.
+- A reservation makes a certain device always get the same address.
+- An address `169.254.x.x` is a sign the device got no answer from DHCP.

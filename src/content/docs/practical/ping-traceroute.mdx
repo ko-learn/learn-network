@@ -1,17 +1,17 @@
 ---
-title: Ping dan Traceroute
-description: Memakai ping untuk mengecek keterjangkauan dan latensi, traceroute untuk melihat jalur dan titik lambat, serta membaca hasilnya tanpa salah paham soal paket yang hilang.
+title: "Ping and Traceroute"
+description: "Use ping to check reachability and latency, traceroute to see the path and slow points, and read the results without misunderstanding lost packets."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Saat sebuah situs nggak bisa dibuka, pertanyaan pertama ialah: masalahnya di mana? Di komputermu, di jaringan rumah, di penyedia internet, atau di server tujuan? Dua alat sederhana membantu mempersempit: `ping` dan `traceroute`.
+When a website won't open, the first question is: where is the problem? On your computer, in your home network, at the internet provider, or at the destination server? Two simple tools help narrow it down: `ping` and `traceroute`.
 
-## Ping: apakah terjangkau
+## Ping: is it reachable
 
-`ping` mengirim paket kecil ke tujuan dan menunggu balasan, lalu melaporkan waktu pulang-perginya. Itu menjawab dua hal: apakah tujuan terjangkau, dan seberapa cepat.
+`ping` sends a small packet to the destination and waits for a reply, then reports the round-trip time. That answers two things: is the destination reachable, and how fast.
 
 ```text title="ping -c 4 example.com"
 PING example.com (93.184.216.34): 56 data bytes
@@ -24,19 +24,19 @@ PING example.com (93.184.216.34): 56 data bytes
 round-trip min/avg/max = 17.9/18.4/19.1 ms
 ```
 
-Angka `time` ialah latensi. Nilai di bawah sekitar 50 ms untuk tujuan di negara yang sama tergolong baik. Baris `0% packet loss` menunjukkan semua paket kembali. Hasil di atas ialah contoh bentuk, dan angka di jaringanmu akan berbeda.
+The `time` figure is the latency. A value under about 50 ms for a destination in the same country is considered good. The line `0% packet loss` shows that every packet came back. The result above is an example of the shape, and the numbers on your network will differ.
 
-## Membaca hasil ping
+## Reading ping results
 
-Beberapa pola punya arti tertentu. Semua paket hilang bisa berarti tujuan mati, jalur putus, atau, sering sekali, firewall yang memblokir ICMP, jadi ping gagal belum tentu berarti situs mati. Latensi yang melonjak-lonjak menunjukkan jaringan nggak stabil, misalnya Wi-Fi yang buruk. Kehilangan paket sebagian, misalnya 20 persen, merusak koneksi nyata walau ping tetap menjawab.
+Some patterns have a definite meaning. Every packet lost can mean the destination is down, the path is broken, or, very often, a firewall that blocks ICMP, so a failed ping doesn't necessarily mean the site is down. Latency that jumps around shows an unstable network, for example bad Wi-Fi. Partial packet loss, say 20 percent, damages real connections even though ping still answers.
 
-## Cara memakainya berurutan
+## Using it in order
 
-Untuk memisahkan masalah, ping dari dekat ke jauh. Ping alamat gateway rumahmu, misalnya `192.168.1.1`, untuk memeriksa jaringan lokal. Lalu ping alamat publik seperti `1.1.1.1` untuk memeriksa internet tanpa DNS. Terakhir ping nama domain. Kalau ping ke `1.1.1.1` berhasil tapi ke nama domain gagal, masalahnya DNS, bukan koneksi.
+To separate problems, ping from near to far. Ping your home gateway address, for example `192.168.1.1`, to check the local network. Then ping a public address like `1.1.1.1` to check the internet without DNS. Last, ping a domain name. If ping to `1.1.1.1` works but to the domain name fails, the problem is DNS, not the connection.
 
-## Traceroute: lewat mana
+## Traceroute: through where
 
-`traceroute` menunjukkan setiap lompatan (hop) router yang dilalui paket menuju tujuan, beserta waktu tiap lompatan. Di Windows perintahnya `tracert`.
+`traceroute` shows every router hop a packet passes on its way to the destination, with the time of each hop. On Windows the command is `tracert`.
 
 ```text title="traceroute example.com"
  1  192.168.1.1      1.2 ms
@@ -46,19 +46,19 @@ Untuk memisahkan masalah, ping dari dekat ke jauh. Ping alamat gateway rumahmu, 
  5  93.184.216.34   18.5 ms
 ```
 
-Setiap baris ialah satu router. Waktu yang naik bertahap itu normal. Lonjakan besar di satu lompatan yang berlanjut ke lompatan berikutnya menunjukkan titik lambat di sana. Tapi baris berisi tanda bintang di tengah jalur sering cuma router yang menolak menjawab, dan itu bukan masalah selama lompatan sesudahnya tetap menjawab.
+Each line is one router. Times that rise gradually are normal. A big jump at one hop that carries on to the next hops points to a slow spot there. But a line of stars in the middle of the path is often just a router that refuses to answer, and that isn't a problem as long as the hops after it still answer.
 
-## Mencari tahu siapa yang bertanggung jawab
+## Finding out who is responsible
 
-Kalau titik lambat ada di jaringan rumahmu, perbaiki di sana. Kalau ada di jaringan penyedia internet, bawa hasil traceroute sebagai bukti saat menghubungi mereka. Kalau lambat hanya di lompatan terakhir, kemungkinan server tujuannya yang sibuk.
+If the slow spot is in your home network, fix it there. If it is in the internet provider's network, bring the traceroute result as evidence when you contact them. If it is slow only at the last hop, the destination server is probably the busy one.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent mendiagnosis masalah jaringan, minta keluaran ping dan traceroute yang sebenarnya, bukan kesimpulan. Ingatkan bahwa ping yang gagal belum tentu berarti server mati, karena ICMP sering diblokir.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent diagnoses a network problem, ask for the actual ping and traceroute output, not a conclusion. Remind it that a failed ping doesn't necessarily mean the server is down, because ICMP is often blocked.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `ping` mengecek keterjangkauan dan latensi, dan kehilangan paket sebagian merusak koneksi nyata.
-- Ping gagal belum tentu berarti tujuan mati, karena firewall sering memblokir ICMP.
-- Ping dari dekat ke jauh: gateway, alamat IP publik, lalu nama domain, untuk memisahkan masalah.
-- `traceroute` menunjukkan jalur dan titik lambat, dan bintang di tengah jalur biasanya bukan masalah.
+- `ping` checks reachability and latency, and partial packet loss damages real connections.
+- A failed ping doesn't necessarily mean the destination is down, because firewalls often block ICMP.
+- Ping from near to far: the gateway, a public IP address, then a domain name, to separate the problem.
+- `traceroute` shows the path and slow spots, and stars in the middle of a path are usually not a problem.

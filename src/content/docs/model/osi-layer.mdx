@@ -1,47 +1,47 @@
 ---
-title: Model OSI
-description: Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.
+title: "The OSI Model"
+description: "The seven layers of the OSI model, what each layer does, example protocols and devices, and how to use the model to track down network problems."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Model OSI (Open Systems Interconnection) membagi pekerjaan jaringan ke dalam tujuh layer. Internet sehari-hari nggak dibangun persis mengikuti model ini, tapi istilahnya dipakai di mana-mana: "masalah di layer 2", "load balancer layer 7", "firewall layer 4".
+The OSI model (Open Systems Interconnection) splits the work of networking into seven layers. The everyday internet wasn't built to follow this model exactly, but its terms are used everywhere: "a layer 2 problem", "a layer 7 load balancer", "a layer 4 firewall".
 
-## Kenapa dibagi jadi layer
+## Why split it into layers
 
-Mengirim pesan chat ke server melibatkan banyak urusan sekaligus: mengubah bit jadi sinyal listrik, memilih jalur, memastikan data sampai utuh, sampai memformat pesan supaya dipahami aplikasi. Kalau semuanya diurus satu program raksasa, mengganti kabel dengan Wi-Fi berarti menulis ulang semuanya.
+Sending a chat message to a server involves many jobs at once: turning bits into electrical signals, choosing a path, making sure the data arrives whole, and formatting the message so the application understands it. If one giant program handled all of it, swapping a cable for Wi-Fi would mean rewriting everything.
 
-Dengan layer, tiap layer cuma mengurus satu jenis pekerjaan dan cukup tahu cara berbicara dengan layer tepat di atas dan di bawahnya. Aplikasi chat-mu nggak peduli apakah datanya lewat kabel, Wi-Fi, atau sinyal seluler, karena urusan itu milik layer bawah.
+With layers, each layer handles one kind of job and only needs to know how to talk to the layer right above and below it. Your chat app doesn't care whether the data travels over a cable, Wi-Fi, or a mobile signal, because that belongs to the lower layers.
 
-## Tujuh layer
+## The seven layers
 
-Gambar berikut memperlihatkan ketujuh layer itu bertumpuk.
+The picture below shows the seven layers stacked up.
 
-![Model OSI tujuh lapisan](../../../assets/diagrams/osi-layers.png)
+![The seven-layer OSI model](../../../assets/diagrams/osi-layers.png)
 
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Layer diberi nomor dari bawah ke atas:
+The layers are numbered from the bottom up:
 
-| No | Layer | Tugasnya | Contoh |
+| No | Layer | What it does | Examples |
 |---|---|---|---|
-| 7 | Application | Protokol yang dipakai langsung oleh aplikasi | HTTP, DNS, SMTP, SSH |
-| 6 | Presentation | Format, encoding, dan enkripsi data | TLS, UTF-8, kompresi |
-| 5 | Session | Membuka, menjaga, dan menutup sesi percakapan | sesi TLS, RPC |
-| 4 | Transport | Mengantar data ke program yang tepat, dengan atau tanpa jaminan sampai | TCP, UDP, port |
-| 3 | Network | Mengantar paket antar jaringan berdasarkan alamat logis | IP, ICMP, router |
-| 2 | Data Link | Mengantar frame di satu jaringan lokal berdasarkan alamat fisik | Ethernet, Wi-Fi, MAC, switch |
-| 1 | Physical | Mengubah bit jadi sinyal di media | kabel, serat optik, radio, hub |
+| 7 | Application | Protocols used directly by applications | HTTP, DNS, SMTP, SSH |
+| 6 | Presentation | Format, encoding, and encryption of data | TLS, UTF-8, compression |
+| 5 | Session | Opening, keeping, and closing a conversation session | TLS sessions, RPC |
+| 4 | Transport | Delivers data to the right program, with or without a guarantee it arrives | TCP, UDP, ports |
+| 3 | Network | Carries packets between networks using logical addresses | IP, ICMP, routers |
+| 2 | Data Link | Carries frames on one local network using physical addresses | Ethernet, Wi-Fi, MAC, switches |
+| 1 | Physical | Turns bits into signals on a medium | cables, optical fiber, radio, hubs |
 
-Potongan data di tiap layer punya nama sendiri. Di layer 4 namanya segment (TCP) atau datagram (UDP), di layer 3 packet, di layer 2 frame, dan di layer 1 cuma deretan bit.
+The piece of data at each layer has its own name. At layer 4 it is a segment (TCP) or a datagram (UDP), at layer 3 a packet, at layer 2 a frame, and at layer 1 just a string of bits.
 
-Layer 5 dan 6 sering terasa samar karena di dunia nyata tugasnya biasanya diambil alih oleh aplikasi atau oleh TLS. Kebanyakan orang praktis cuma menyebut layer 1 sampai 4, lalu menganggap sisanya "aplikasi".
+Layers 5 and 6 often feel vague because in the real world their jobs are usually taken over by the application or by TLS. Most people in practice only talk about layers 1 to 4, and treat the rest as "the application".
 
-## Mengelompokkan hal sehari-hari ke layer
+## Sorting everyday things into layers
 
-Program berikut mengelompokkan beberapa istilah yang sering kamu temui ke layer OSI-nya:
+The program below sorts some terms you often meet into their OSI layers:
 
 ```js
 const layer = {
@@ -76,37 +76,37 @@ L6 Presentation expired TLS certificate
 L7 Application  HTTP 404 Not Found
 ```
 
-## Melacak masalah dari bawah
+## Tracking down problems from the bottom
 
-Model OSI paling berguna saat ada yang rusak. Misalnya sebuah situs nggak bisa dibuka. Cek dari layer bawah:
+The OSI model is most useful when something is broken. Say a website won't open. Check from the lower layers:
 
-1. Layer 1 dan 2: apakah Wi-Fi tersambung atau kabel terpasang?
-2. Layer 3: apakah laptop punya alamat IP, dan bisakah `ping` ke router?
-3. Layer 4: apakah port tujuan terbuka, atau koneksinya ditolak?
-4. Layer 7: kalau koneksi berhasil, apa isi response-nya? Error 500 berarti jaringannya sehat dan masalahnya ada di aplikasi.
+1. Layers 1 and 2: is the Wi-Fi connected or the cable plugged in?
+2. Layer 3: does the laptop have an IP address, and can it `ping` the router?
+3. Layer 4: is the destination port open, or is the connection refused?
+4. Layer 7: if the connection works, what is in the response? A 500 error means the network is healthy and the problem is in the application.
 
-Begitu satu layer terbukti sehat, semua layer di bawahnya juga pasti sehat. Kalau kamu dapat response HTTP 404, nggak ada gunanya mengecek kabel.
+Once one layer is proven healthy, every layer below it must be healthy too. If you get an HTTP 404 response, there is no point checking the cable.
 
 <Aside>
-Istilah "load balancer layer 4" berarti load balancer itu memutuskan tujuan cuma dari alamat IP dan port. "Load balancer layer 7" membaca isi request HTTP, misalnya path atau header, sebelum memutuskan.
+The term "layer 4 load balancer" means the load balancer decides the destination from the IP address and port only. A "layer 7 load balancer" reads the contents of the HTTP request, such as the path or headers, before deciding.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Petakan tiga masalah ke layer OSI: kabel putus, DNS gagal, port diblokir firewall.
-2. Di layer berapa router bekerja?
+1. Map three problems to OSI layers: a broken cable, a DNS failure, a port blocked by a firewall.
+2. At which layer does a router work?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Kabel putus di layer 1, DNS gagal di layer 7, port diblokir di layer 4. Router bekerja di layer 3.
+A broken cable is layer 1, a DNS failure is layer 7, and a blocked port is layer 4. A router works at layer 3.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Model OSI membagi pekerjaan jaringan ke tujuh layer, dari Physical (1) sampai Application (7).
-- Tiap layer cuma berbicara dengan layer tepat di atas dan di bawahnya, jadi satu layer bisa diganti tanpa mengubah yang lain.
-- Nama potongan data berubah per layer: segment, packet, frame, lalu bit.
-- Saat ada masalah, cek dari layer bawah ke atas; layer yang terbukti sehat berarti semua layer di bawahnya juga sehat.
-- Internet sehari-hari memakai model TCP/IP yang lebih ringkas, dibahas di bab [Model TCP/IP](../tcp-ip/).
+- The OSI model splits the work of networking into seven layers, from Physical (1) to Application (7).
+- Each layer only talks to the layer right above and below it, so one layer can be replaced without changing the others.
+- The name of a piece of data changes per layer: segment, packet, frame, then bits.
+- When there is a problem, check from the lower layers up; a layer proven healthy means every layer below it is healthy too.
+- The everyday internet uses the shorter TCP/IP model, covered in the chapter [The TCP/IP Model and Encapsulation](../tcp-ip/).

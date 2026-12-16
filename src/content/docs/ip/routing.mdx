@@ -1,17 +1,17 @@
 ---
-title: Routing
-description: Cara router dan host memilih jalan untuk sebuah paket, tabel routing, default gateway, longest prefix match, dan TTL.
+title: "Routing"
+description: "How routers and hosts pick a path for a packet: the routing table, the default gateway, longest prefix match, and TTL."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Paket dari laptopmu ke server di negara lain melewati belasan router. Tiap router nggak tahu jalur lengkapnya; ia cuma memutuskan ke mana paket diteruskan berikutnya. Keputusan itu diambil dari tabel routing.
+A packet from your laptop to a server in another country passes a dozen routers. No router knows the full path; each one only decides where to forward the packet next. That decision comes from the routing table.
 
-## Tabel routing
+## The routing table
 
-Setiap host dan router menyimpan tabel routing: daftar tujuan (dalam bentuk CIDR) beserta ke mana paket untuk tujuan itu harus dikirim. Laptop biasa punya tabel yang sangat pendek:
+Every host and router keeps a routing table: a list of destinations (in CIDR form) and where packets for that destination should be sent. An ordinary laptop has a very short table:
 
 ```bash title="Linux"
 ip route
@@ -22,13 +22,13 @@ default via 192.168.1.1 dev wlp2s0 proto dhcp metric 600
 192.168.1.0/24 dev wlp2s0 proto kernel scope link src 192.168.1.20 metric 600
 ```
 
-Baris kedua berbunyi: alamat di `192.168.1.0/24` ada di jaringan lokal, kirim langsung lewat `wlp2s0`. Baris pertama berbunyi: semua tujuan lain diserahkan ke `192.168.1.1`. Router yang menerima "semua tujuan lain" ini disebut default gateway, dan di rumah biasanya berupa router Wi-Fi.
+The second line says: addresses in `192.168.1.0/24` are on the local network, send directly through `wlp2s0`. The first line says: every other destination is handed to `192.168.1.1`. The router that receives "every other destination" is called the default gateway, and at home it is usually the Wi-Fi router.
 
-Router di internet punya tabel jauh lebih besar. Router inti penyedia internet menyimpan ratusan ribu rute, yang dipertukarkan antar jaringan lewat protokol BGP.
+Routers on the internet have much larger tables. The core routers of an internet provider hold hundreds of thousands of routes, which are exchanged between networks through the BGP protocol.
 
 ## Longest prefix match
 
-Sebuah alamat tujuan bisa cocok dengan beberapa baris sekaligus. Alamat `10.8.3.7` cocok dengan `10.0.0.0/8`, juga dengan `10.8.0.0/16`, juga dengan `default` (`0.0.0.0/0`). Aturannya: pilih baris dengan prefix terpanjang, karena baris itu paling spesifik.
+A destination address can match several lines at once. The address `10.8.3.7` matches `10.0.0.0/8`, and also `10.8.0.0/16`, and also `default` (`0.0.0.0/0`). The rule: choose the line with the longest prefix, because that line is the most specific.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -66,13 +66,13 @@ for (const destination of ['192.168.1.30', '10.8.3.7', '10.1.2.3', '142.250.4.10
 142.250.4.100  match 0.0.0.0/0       via 192.168.1.1 (default gateway)
 ```
 
-Aturan ini yang membuat VPN bisa mengambil alih sebagian lalu lintas saja. VPN menambahkan rute yang lebih spesifik untuk jaringan kantor, dan sisanya tetap lewat default gateway.
+This rule is what lets a VPN take over only part of the traffic. The VPN adds a more specific route for the office network, and everything else still goes through the default gateway.
 
-## TTL mencegah paket berputar selamanya
+## TTL keeps packets from looping forever
 
-Kalau dua router salah konfigurasi dan saling menunjuk, paket bisa berputar di antara keduanya tanpa henti. Untuk mencegahnya, header IP punya kolom TTL (Time To Live). Pengirim mengisinya, biasanya 64, dan tiap router menguranginya satu. Router yang membuat TTL jadi 0 membuang paket itu dan mengirim pesan ICMP "time exceeded" ke pengirim.
+If two routers are misconfigured and point at each other, a packet can loop between them without end. To prevent that, the IP header has a TTL (Time To Live) field. The sender sets it, usually to 64, and each router lowers it by one. A router that brings the TTL to 0 drops the packet and sends an ICMP "time exceeded" message to the sender.
 
-`traceroute` memanfaatkan perilaku ini. Ia mengirim paket dengan TTL 1, lalu 2, lalu 3, dan seterusnya. Tiap router yang membuang paket membalas dengan alamatnya, jadi kamu bisa melihat jalur yang dilewati:
+`traceroute` uses this behavior. It sends packets with TTL 1, then 2, then 3, and so on. Each router that drops a packet replies with its address, so you can see the path taken:
 
 ```bash title="Linux"
 traceroute -n 1.1.1.1
@@ -87,27 +87,27 @@ traceroute to 1.1.1.1 (1.1.1.1), 30 hops max, 60 byte packets
  5  1.1.1.1  13.270 ms  13.135 ms  13.219 ms
 ```
 
-Baris `* * *` berarti router di lompatan itu nggak membalas. Banyak router sengaja diatur begitu, jadi bintang di tengah jalur belum tentu tanda masalah selama lompatan berikutnya muncul.
+A line of `* * *` means the router at that hop didn't reply. Many routers are set up that way on purpose, so stars in the middle of a path aren't necessarily a sign of trouble as long as the next hops show up.
 
 <Aside>
-Di Windows, perintahnya `tracert`. Tanpa `-n`, `traceroute` mencoba mencari nama tiap alamat lewat DNS, yang membuat hasilnya lebih lambat muncul.
+On Windows, the command is `tracert`. Without `-n`, `traceroute` tries to look up the name of each address through DNS, which makes the result slower to appear.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Lihat tabel routing dengan `ip route` (Linux) atau `route print` (Windows) lalu temukan default route.
-2. Ke mana paket dikirim kalau alamat tujuannya di luar semua entri lain?
+1. Look at the routing table with `ip route` (Linux) or `route print` (Windows) and find the default route.
+2. Where is a packet sent if its destination is outside every other entry?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Paket dikirim ke default route, yaitu `0.0.0.0/0`, biasanya menuju gateway router.
+The packet is sent to the default route, `0.0.0.0/0`, usually heading for the router gateway.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Tiap host dan router memilih langkah berikutnya untuk sebuah paket berdasarkan tabel routing.
-- Default gateway (`0.0.0.0/0`) menangani semua tujuan yang nggak cocok dengan baris lain.
-- Kalau beberapa baris cocok, yang dipilih baris dengan prefix terpanjang.
-- TTL berkurang satu di tiap router, dan `traceroute` memanfaatkannya untuk memperlihatkan jalur paket.
+- Every host and router picks the next step for a packet from its routing table.
+- The default gateway (`0.0.0.0/0`) handles every destination that matches no other line.
+- When several lines match, the line with the longest prefix is chosen.
+- TTL drops by one at every router, and `traceroute` uses that to show the path of a packet.

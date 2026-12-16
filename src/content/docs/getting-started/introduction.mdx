@@ -1,73 +1,73 @@
 ---
-title: Pengenalan Jaringan
-description: Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.
+title: "Introduction to Networking"
+description: "What happens when two computers exchange data, basic terms like host, packet, and protocol, and a map of this course."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Setiap kali kamu membuka sebuah situs, mengirim pesan, atau menarik kode dari GitHub, laptopmu bertukar data dengan komputer lain yang bisa saja ada di benua berbeda. Materi ini membahas cara pertukaran itu bekerja, dari kabel dan sinyal Wi-Fi sampai nama domain.
+Every time you open a website, send a message, or pull code from GitHub, your laptop exchanges data with another computer that may be on a different continent. This course explains how that exchange works, from cables and Wi-Fi signals to domain names.
 
-## Host, link, dan jaringan
+## Hosts, links, and networks
 
-Perangkat yang mengirim atau menerima data disebut host: laptop, ponsel, server, bahkan printer. Host terhubung lewat link, yaitu media fisik seperti kabel tembaga, serat optik, atau gelombang radio Wi-Fi. Kumpulan host dan link yang bisa saling berbicara langsung membentuk jaringan.
+A device that sends or receives data is called a host: a laptop, a phone, a server, even a printer. Hosts are connected by links, which are physical media like copper cable, optical fiber, or Wi-Fi radio waves. A group of hosts and links that can talk to each other directly forms a network.
 
-Jaringan di rumah atau kantor biasanya disebut LAN (Local Area Network). Jaringan yang menghubungkan banyak lokasi berjauhan disebut WAN (Wide Area Network). Internet sendiri sebenarnya kumpulan ribuan jaringan milik banyak organisasi yang sepakat saling terhubung.
+A network at home or in an office is usually called a LAN (Local Area Network). A network that joins many distant locations is called a WAN (Wide Area Network). The internet itself is really a collection of thousands of networks owned by many organizations that agreed to connect to each other.
 
-Di antara host ada perangkat perantara. Switch menghubungkan host di satu LAN. Router menghubungkan jaringan yang berbeda, misalnya jaringan rumahmu dengan jaringan penyedia internet. Access point menjembatani perangkat Wi-Fi ke jaringan kabel.
+Between hosts there are devices in the middle. A switch connects hosts in one LAN. A router connects different networks, for example your home network and your internet provider's network. An access point bridges Wi-Fi devices to the wired network.
 
-## Data dikirim dalam potongan
+## Data is sent in pieces
 
-Data nggak dikirim sebagai satu aliran panjang tanpa jeda. File 5 MB dipecah jadi ribuan potongan kecil yang disebut paket. Tiap paket membawa alamat tujuan, jadi tiap paket bisa diteruskan sendiri-sendiri, dan banyak percakapan bisa berbagi kabel yang sama secara bergantian.
+Data isn't sent as one long stream with no breaks. A 5 MB file is cut into thousands of small pieces called packets. Each packet carries its destination address, so each one can be forwarded on its own, and many conversations can take turns sharing the same cable.
 
-Kalau satu paket hilang di jalan, cukup paket itu yang dikirim ulang. Cara ini jauh lebih efisien daripada mengulang seluruh file.
+If one packet is lost on the way, only that packet has to be sent again. This is far more efficient than repeating the whole file.
 
-## Protokol sebagai kesepakatan
+## Protocols are agreements
 
-Dua komputer cuma bisa saling paham kalau keduanya mengikuti aturan yang sama: format pesan, urutan pesan, dan cara menangani kesalahan. Aturan itu disebut protokol. Beberapa yang bakal sering kamu temui:
+Two computers can only understand each other if they follow the same rules: the format of messages, the order of messages, and how to handle errors. Those rules are called a protocol. A few you will meet often:
 
-| Protokol | Tugasnya |
+| Protocol | What it does |
 |---|---|
-| Ethernet, Wi-Fi | Mengirim data antar perangkat di satu jaringan lokal |
-| IP | Mengantar paket antar jaringan sampai ke host tujuan |
-| TCP, UDP | Mengantar data ke program yang tepat di host tujuan |
-| DNS | Menerjemahkan nama seperti `shop.example` jadi alamat IP |
-| HTTP | Meminta dan mengirim halaman web atau data API |
+| Ethernet, Wi-Fi | Sends data between devices on one local network |
+| IP | Carries packets between networks until they reach the destination host |
+| TCP, UDP | Delivers data to the right program on the destination host |
+| DNS | Translates a name like `shop.example` into an IP address |
+| HTTP | Asks for and sends web pages or API data |
 
-Tiap protokol mengurus satu masalah dan mengandalkan protokol di bawahnya untuk urusan lain. Susunan bertingkat ini dibahas di bab [Model OSI](../../model/osi-layer/).
+Each protocol handles one problem and relies on the protocol below it for the rest. This layered structure is covered in the chapter [The OSI Model](../../model/osi-layer/).
 
 <Aside>
-Jaringan sering terlihat seperti kotak hitam karena semua lapisannya bekerja otomatis. Begitu kamu paham lapisannya, pesan error seperti "connection refused" atau "no route to host" berubah jadi petunjuk yang jelas tentang lapisan mana yang bermasalah.
+Networks often look like a black box because all the layers work automatically. Once you understand the layers, error messages like "connection refused" or "no route to host" turn into clear clues about which layer has the problem.
 </Aside>
 
-## Peta materi
+## Map of the course
 
-Materi ini disusun dari bawah ke atas:
+This course is built from the bottom up:
 
-1. Model jaringan: cara membagi pekerjaan jaringan ke dalam layer.
-2. Link dan IP: alamat MAC, alamat IP, subnet, routing, NAT, dan IPv6.
-3. Transport: port, TCP, dan UDP.
-4. Layanan: DNS, DHCP, dan HTTP di atas TLS.
-5. Praktis: langkah troubleshooting, firewall, dan VPN.
+1. Network models: how to split the work of networking into layers.
+2. Link and IP: MAC addresses, IP addresses, subnets, routing, NAT, and IPv6.
+3. Transport: ports, TCP, and UDP.
+4. Services: DNS, DHCP, and HTTP on top of TLS.
+5. Practice: troubleshooting steps, firewalls, and VPNs.
 
-Banyak bab punya program Node.js kecil yang menjalankan server dan client sekaligus di komputermu, jadi kamu bisa melihat protokolnya bekerja tanpa butuh jaringan sungguhan. Cara menyiapkannya ada di bab [Persiapan](../setup/).
+Many chapters have a small Node.js program that runs a server and a client together on your computer, so you can watch a protocol at work without needing a real network. How to set it up is in the chapter [Setup](../setup/).
 
-## Coba sendiri
+## Try it yourself
 
-1. Sebutkan tiga perangkat di rumahmu yang terhubung ke jaringan, dan catat masing-masing memakai kabel atau Wi-Fi.
-2. Gambar jalur dari laptopmu sampai server sebuah situs. Perangkat apa saja yang dilewati?
+1. Name three devices at home that are connected to the network, and note whether each uses a cable or Wi-Fi.
+2. Draw the path from your laptop to the server of a website. Which devices does it pass through?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Jalurnya biasanya laptop, router rumah, jaringan ISP, internet, lalu server tujuan. Jumlah hop di tengah bisa berbeda, tapi urutan besarnya sama.
+The path is usually laptop, home router, ISP network, internet, then the destination server. The number of hops in the middle can differ, but the overall order is the same.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Host saling terhubung lewat link, dan perangkat seperti switch dan router menyambungkan link-link itu jadi jaringan.
-- Internet itu kumpulan banyak jaringan yang saling terhubung.
-- Data dikirim dalam potongan kecil bernama paket, masing-masing membawa alamat tujuan.
-- Protokol berisi kesepakatan format dan aturan komunikasi, dan tiap protokol mengurus satu masalah.
+- Hosts are connected by links, and devices like switches and routers join those links into a network.
+- The internet is a collection of many networks connected to each other.
+- Data is sent in small pieces called packets, each carrying its destination address.
+- A protocol is an agreement on format and communication rules, and each protocol handles one problem.

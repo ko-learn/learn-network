@@ -1,38 +1,38 @@
 ---
-title: Subnet dan CIDR
-description: Arti prefix seperti /24, cara menghitung alamat network, broadcast, dan rentang host, serta cara memecah satu jaringan jadi beberapa subnet.
+title: "Subnets and CIDR"
+description: "What a prefix like /24 means, how to work out the network address, broadcast address, and host range, and how to split one network into several subnets."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Notasi seperti `10.20.0.0/16` muncul di mana-mana: konfigurasi router, aturan firewall, VPC di cloud, sampai pengaturan Docker. Bab ini membahas cara membacanya dan cara menghitung isinya tanpa perlu kalkulator online.
+A notation like `10.20.0.0/16` shows up everywhere: router configs, firewall rules, cloud VPCs, even Docker settings. This chapter covers how to read it and how to work out what is inside, without an online calculator.
 
-## Prefix dan subnet mask
+## Prefix and subnet mask
 
-CIDR (Classless Inter-Domain Routing) menulis sebuah jaringan sebagai alamat diikuti garis miring dan panjang prefix. Prefix `/24` berarti 24 bit pertama jadi bagian network. Hal yang sama bisa ditulis sebagai subnet mask, yaitu angka 32 bit dengan bit 1 sebanyak panjang prefix:
+CIDR (Classless Inter-Domain Routing) writes a network as an address followed by a slash and the prefix length. A prefix of `/24` means the first 24 bits are the network part. The same thing can be written as a subnet mask, a 32-bit number with as many 1 bits as the prefix length:
 
-| Prefix | Subnet mask | Jumlah alamat |
+| Prefix | Subnet mask | Number of addresses |
 |---|---|---|
-| `/8` | `255.0.0.0` | 16.777.216 |
-| `/16` | `255.255.0.0` | 65.536 |
+| `/8` | `255.0.0.0` | 16,777,216 |
+| `/16` | `255.255.0.0` | 65,536 |
 | `/24` | `255.255.255.0` | 256 |
 | `/26` | `255.255.255.192` | 64 |
 | `/30` | `255.255.255.252` | 4 |
 | `/32` | `255.255.255.255` | 1 |
 
-Tiap tambahan satu angka prefix membagi jumlah alamat jadi dua. Jumlah alamat sama dengan 2 pangkat (32 dikurangi prefix).
+Each extra prefix number halves the number of addresses. The number of addresses equals 2 to the power of (32 minus the prefix).
 
-## Menghitung isi sebuah subnet
+## Working out what is inside a subnet
 
-Dari satu alamat dan prefix-nya, kamu bisa menghitung:
+From one address and its prefix, you can work out:
 
-- Alamat network: semua bit host diisi 0. Alamat ini menamai jaringannya.
-- Alamat broadcast: semua bit host diisi 1.
-- Rentang host: semua alamat di antara keduanya, yang boleh dipakai perangkat.
+- The network address: all host bits set to 0. This address names the network.
+- The broadcast address: all host bits set to 1.
+- The host range: every address in between, which devices may use.
 
-Program berikut menghitungnya dengan operasi bit:
+The program below works it out with bit operations:
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -77,17 +77,17 @@ console.log(subnet('10.20.37.130/26'));
 }
 ```
 
-Alamat `10.20.37.130/26` ternyata ada di subnet `10.20.37.128/26`. Dua alamat, network dan broadcast, nggak bisa dipakai host, makanya `/26` cuma punya 62 host dari 64 alamat.
+The address `10.20.37.130/26` turns out to be in the subnet `10.20.37.128/26`. Two addresses, the network and the broadcast, can't be used by hosts, which is why a `/26` has only 62 hosts out of 64 addresses.
 
-## Memecah jaringan jadi beberapa subnet
+## Splitting a network into subnets
 
-Gambar berikut memperlihatkan tiga subnet yang dihubungkan dua router, masing-masing dengan subnet mask dan nomor subnetnya.
+The picture below shows three subnets joined by two routers, each with its subnet mask and subnet number.
 
-![Contoh subnetting](../../../assets/diagrams/subnet-example.png)
+![Subnetting example](../../../assets/diagrams/subnet-example.png)
 
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Misalnya kantor punya `192.168.10.0/24` dan ingin memisahkan empat lantai. Menaikkan prefix dua angka, dari `/24` ke `/26`, menghasilkan empat subnet masing-masing 64 alamat:
+Say an office has `192.168.10.0/24` and wants to separate four floors. Raising the prefix by two, from `/24` to `/26`, gives four subnets of 64 addresses each:
 
 ```js
 const numberToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
@@ -107,31 +107,31 @@ floor 3: 192.168.10.128/26  hosts 192.168.10.129 - 192.168.10.190
 floor 4: 192.168.10.192/26  hosts 192.168.10.193 - 192.168.10.254
 ```
 
-Batas tiap subnet selalu kelipatan ukurannya: 0, 64, 128, 192. Pola ini berguna untuk mengecek cepat apakah sebuah CIDR ditulis dengan benar.
+The boundary of each subnet is always a multiple of its size: 0, 64, 128, 192. This pattern is handy for a quick check that a CIDR is written correctly.
 
 <Aside type="caution">
-Cloud provider biasanya menyisihkan beberapa alamat tambahan di tiap subnet untuk router dan DNS mereka. AWS misalnya memakai lima alamat per subnet, jadi `/28` di sana cuma menyisakan 11 alamat untuk server.
+Cloud providers usually set aside a few extra addresses in every subnet for their routers and DNS. AWS, for example, uses five addresses per subnet, so a `/28` there leaves only 11 addresses for servers.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent menulis CIDR untuk VPC, subnet, atau aturan firewall, hitung ulang tiap CIDR dengan program di atas. Pastikan alamat network-nya sama dengan alamat yang ditulis (misalnya `10.0.1.0/24`, bukan `10.0.1.5/24`) dan tiap subnet nggak tumpang tindih dengan subnet lain atau dengan jaringan kantor yang tersambung lewat VPN.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent writes CIDRs for a VPC, subnets, or firewall rules, recompute each CIDR with the program above. Make sure the network address matches the address written (for example `10.0.1.0/24`, not `10.0.1.5/24`) and that no subnet overlaps another subnet or an office network connected over a VPN.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Hitung jumlah host yang bisa dipakai di jaringan `/24` dan `/26`.
-2. Alamat `10.0.4.70/26` berada di jaringan yang mana?
+1. Work out the number of usable hosts in a `/24` and a `/26` network.
+2. Which network is the address `10.0.4.70/26` in?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Rumusnya 2 pangkat jumlah bit host dikurangi 2, jadi 254 dan 62. Blok `/26` berukuran 64, sehingga `10.0.4.70` ada di `10.0.4.64/26` dengan rentang host `.65` sampai `.126`.
+The formula is 2 to the power of the number of host bits, minus 2, so 254 and 62. A `/26` block is 64 in size, so `10.0.4.70` is in `10.0.4.64/26`, with a host range of `.65` to `.126`.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- `/n` berarti n bit pertama jadi bagian network, dan jumlah alamatnya 2 pangkat (32 dikurangi n).
-- Alamat network punya semua bit host bernilai 0, alamat broadcast punya semua bit host bernilai 1.
-- Host bisa memakai semua alamat di antara network dan broadcast.
-- Menaikkan prefix satu angka membagi jaringan jadi dua subnet yang sama besar.
+- `/n` means the first n bits are the network part, and the number of addresses is 2 to the power of (32 minus n).
+- The network address has all host bits set to 0, and the broadcast address has all host bits set to 1.
+- Hosts can use every address between the network and the broadcast address.
+- Raising the prefix by one splits a network into two subnets of equal size.

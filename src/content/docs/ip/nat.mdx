@@ -1,31 +1,31 @@
 ---
-title: Alamat Privat dan NAT
-description: Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.
+title: "Private Addresses and NAT"
+description: "The private IPv4 ranges, how NAT lets many devices share one public address, port forwarding, and CGNAT."
 sidebar:
   order: 5
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Alamat IPv4 cuma sekitar 4,3 miliar, padahal perangkat yang tersambung ke internet jauh lebih banyak. Salah satu cara dunia bertahan dengan jumlah itu: kebanyakan perangkat memakai alamat privat, lalu berbagi alamat publik lewat NAT.
+There are only about 4.3 billion IPv4 addresses, while the devices connected to the internet are far more numerous. One way the world copes with that number: most devices use private addresses, then share a public address through NAT.
 
-## Alamat privat
+## Private addresses
 
-Tiga rentang alamat disisihkan khusus untuk jaringan internal:
+Three address ranges are set aside for internal networks:
 
-| Rentang | Jumlah alamat | Biasa dipakai di |
+| Range | Number of addresses | Commonly used in |
 |---|---|---|
-| `10.0.0.0/8` | sekitar 16,7 juta | jaringan kantor, VPC di cloud |
-| `172.16.0.0/12` | sekitar 1 juta | jaringan Docker, sebagian VPC |
-| `192.168.0.0/16` | 65.536 | router rumah |
+| `10.0.0.0/8` | about 16.7 million | office networks, cloud VPCs |
+| `172.16.0.0/12` | about 1 million | Docker networks, some VPCs |
+| `192.168.0.0/16` | 65,536 | home routers |
 
-Alamat di rentang ini nggak pernah dirutekan di internet. Rumahmu dan rumah tetanggamu boleh sama-sama memakai `192.168.1.20` tanpa bentrok, karena kedua alamat itu nggak pernah terlihat dari luar.
+Addresses in these ranges are never routed on the internet. Your house and your neighbor's house can both use `192.168.1.20` without a clash, because neither address is ever seen from outside.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
 const privateRanges = [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16]];
 
-function isPrivateee(ip) {
+function isPrivate(ip) {
   return privateRanges.some(([network, prefix]) => {
     const mask = (0xffffffff << (32 - prefix)) >>> 0;
     return ((ipToNumber(ip) & mask) >>> 0) === ipToNumber(network);
@@ -33,7 +33,7 @@ function isPrivateee(ip) {
 }
 
 for (const ip of ['192.168.1.20', '172.20.5.1', '172.32.0.1', '10.99.0.4', '203.0.113.10']) {
-  console.log(ip.padEnd(13), isPrivateee(ip) ? 'private' : 'public');
+  console.log(ip.padEnd(13), isPrivate(ip) ? 'private' : 'public');
 }
 ```
 
@@ -45,19 +45,19 @@ for (const ip of ['192.168.1.20', '172.20.5.1', '172.32.0.1', '10.99.0.4', '203.
 203.0.113.10  public
 ```
 
-Perhatikan `172.32.0.1`: rentang `172.16.0.0/12` berakhir di `172.31.255.255`, jadi alamat itu sudah di luar rentang privat.
+Note `172.32.0.1`: the range `172.16.0.0/12` ends at `172.31.255.255`, so that address is already outside the private range.
 
-## Cara kerja NAT
+## How NAT works
 
-Router rumahmu punya dua sisi: sisi dalam dengan alamat privat (`192.168.1.1`) dan sisi luar dengan alamat publik dari penyedia internet, misalnya `203.0.113.10`. Saat laptop mengirim paket ke internet, router menukar alamat asal paket dengan alamat publiknya, dan biasanya juga menukar port asal. Pasangan asli dan pengganti dicatat di tabel NAT, supaya balasan dari internet bisa diteruskan ke perangkat yang benar.
+Your home router has two sides: an inside with a private address (`192.168.1.1`) and an outside with a public address from the internet provider, for example `203.0.113.10`. When a laptop sends a packet to the internet, the router swaps the source address of the packet for its own public address, and usually swaps the source port too. The original and replacement pair is recorded in the NAT table, so replies from the internet can be passed on to the right device.
 
-Gambar berikut memperlihatkan router mengganti alamat privat dengan alamat publik.
+The picture below shows a router replacing a private address with a public one.
 
-![NAT mengganti alamat privat dengan alamat publik router](../../../assets/diagrams/nat-flow.svg)
+![NAT replaces a private address with the router's public address](../../../assets/diagrams/nat-flow.svg)
 
-Gambar: [Michel Bakni](https://commons.wikimedia.org/wiki/File:NAT_Concept-en.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Image: [Michel Bakni](https://commons.wikimedia.org/wiki/File:NAT_Concept-en.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Program berikut meniru tabel NAT di router rumah:
+The program below imitates the NAT table in a home router:
 
 ```js
 const publicIp = '203.0.113.10';
@@ -88,35 +88,35 @@ inbound to 203.0.113.10:40001  forwarded to  192.168.1.31:51000
 inbound to 203.0.113.10:40050  forwarded to  (not in the table, dropped)
 ```
 
-Dua perangkat yang kebetulan memakai port asal sama tetap bisa dibedakan, karena router memberi masing-masing port luar yang berbeda. Paket masuk yang nggak cocok dengan entri mana pun dibuang. Efek sampingnya, perangkat di balik NAT nggak bisa dihubungi dari internet kecuali perangkat itu yang memulai koneksi.
+Two devices that happen to use the same source port can still be told apart, because the router gives each one a different outside port. An incoming packet that matches no entry is dropped. A side effect is that a device behind NAT can't be reached from the internet unless that device starts the connection.
 
 ## Port forwarding
 
-Kalau kamu ingin server di laptop bisa diakses dari luar, kamu perlu menambahkan entri tetap di router, misalnya "koneksi ke port 8080 di alamat publik diteruskan ke `192.168.1.20:3000`". Inilah port forwarding.
+If you want a server on your laptop to be reachable from outside, you need to add a fixed entry in the router, for example "connections to port 8080 on the public address are passed on to `192.168.1.20:3000`". This is port forwarding.
 
 <Aside type="caution">
-Port forwarding membuka perangkat di jaringan rumahmu ke seluruh internet. Pastikan layanan yang dibuka memang siap diakses publik, punya autentikasi, dan rutin diperbarui.
+Port forwarding opens a device on your home network to the whole internet. Make sure the service you open is really ready for public access, has authentication, and is updated regularly.
 </Aside>
 
 ## CGNAT
 
-Banyak penyedia internet, terutama jaringan seluler, sudah kehabisan alamat publik untuk dibagikan ke tiap pelanggan. Mereka menambahkan satu lapis NAT lagi di jaringan mereka sendiri, disebut CGNAT (Carrier-Grade NAT), dengan rentang khusus `100.64.0.0/10`. Kalau router rumahmu mendapat alamat luar di rentang itu, port forwarding di router rumah nggak akan bisa diakses dari internet.
+Many internet providers, especially mobile networks, have run out of public addresses to hand to each customer. They add one more layer of NAT inside their own network, called CGNAT (Carrier-Grade NAT), with the special range `100.64.0.0/10`. If your home router gets an outside address in that range, port forwarding on the home router won't be reachable from the internet.
 
-## Coba sendiri
+## Try it yourself
 
-1. Bandingkan IP privat laptopmu dengan IP publik yang ditampilkan situs penunjuk IP.
-2. Kenapa dua laptop di rumah yang sama tampak memakai IP publik yang sama di internet?
+1. Compare your laptop's private IP with the public IP shown by an IP lookup site.
+2. Why do two laptops in the same house appear to use the same public IP on the internet?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Router memakai satu IP publik dan membedakan koneksi lewat nomor port. Tabel NAT mencatat pasangan IP dan port privat untuk tiap koneksi.
+The router uses one public IP and tells connections apart by port number. The NAT table records the private IP and port pair for each connection.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- `10.0.0.0/8`, `172.16.0.0/12`, dan `192.168.0.0/16` disisihkan sebagai rentang privat yang nggak dirutekan di internet.
-- NAT menukar alamat dan port asal di router, lalu mencatatnya supaya balasan bisa diteruskan kembali.
-- Perangkat di balik NAT cuma bisa dihubungi dari luar lewat port forwarding.
-- CGNAT menambahkan lapis NAT di jaringan penyedia internet, memakai rentang `100.64.0.0/10`.
+- `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16` are set aside as private ranges that aren't routed on the internet.
+- NAT swaps the source address and port at the router, then records them so replies can be passed back.
+- A device behind NAT can only be reached from outside through port forwarding.
+- CGNAT adds a layer of NAT in the internet provider's network, using the range `100.64.0.0/10`.

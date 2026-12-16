@@ -1,21 +1,21 @@
 ---
-title: Dasar Load Balancer
-description: Membagi lalu lintas ke beberapa server dengan round robin dan least connections, memahami health check, sticky session, dan perbedaan load balancer lapisan 4 dan lapisan 7.
+title: "Load Balancer Basics"
+description: "Spread traffic across several servers with round robin and least connections, and understand health checks, sticky sessions, and the difference between layer 4 and layer 7 load balancers."
 sidebar:
   order: 5
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Satu server punya batas. Saat pengguna bertambah, kamu menjalankan beberapa server yang identik. Tapi pengguna hanya tahu satu alamat. Load balancer duduk di depan, menerima semua permintaan, dan membagikannya ke server di belakang.
+A single server has a limit. As users grow, you run several identical servers. But users only know one address. A load balancer sits in front, receives every request, and hands them out to the servers behind it.
 
-## Dua alasan memakainya
+## Two reasons to use one
 
-Pertama, kapasitas: beban dibagi sehingga total yang bisa dilayani lebih besar. Kedua, ketersediaan: kalau satu server mati, load balancer berhenti mengirim ke sana dan pengguna nggak merasakannya. Alasan kedua sering lebih penting daripada yang pertama.
+First, capacity: the load is shared, so the total that can be served is larger. Second, availability: if one server dies, the load balancer stops sending traffic there and users don't feel it. The second reason is often more important than the first.
 
-## Cara membagi
+## How it divides the work
 
-Algoritma paling sederhana ialah round robin: permintaan dibagikan bergiliran ke tiap server. Cocok saat server setara dan permintaan seimbang. Least connections mengirim ke server yang sedang melayani paling sedikit koneksi, cocok saat lama permintaan sangat bervariasi. Pembagian berbobot memberi server yang lebih kuat bagian lebih besar.
+The simplest algorithm is round robin: requests are handed out to each server in turn. It fits when the servers are equal and the requests are similar. Least connections sends to the server that is handling the fewest connections, which fits when request times vary a lot. Weighted distribution gives a stronger server a bigger share.
 
 ```js
 const servers = ['app-1', 'app-2', 'app-3'];
@@ -40,13 +40,13 @@ console.log(picks);
 ]
 ```
 
-Tujuh permintaan terbagi bergiliran, dan urutannya kembali ke awal setelah server terakhir. Pada sistem nyata, algoritmanya sama, hanya ditambah pengecekan kesehatan.
+Seven requests are shared out in turn, and the order returns to the start after the last server. In a real system the algorithm is the same, with health checking added on top.
 
-## Health check
+## Health checks
 
-Load balancer harus tahu server mana yang sehat. Ia memeriksa secara berkala, misalnya meminta `/health` tiap beberapa detik. Server yang gagal beberapa kali dikeluarkan dari putaran, dan dimasukkan lagi saat pulih.
+A load balancer must know which servers are healthy. It checks regularly, for example by requesting `/health` every few seconds. A server that fails a few times is taken out of the rotation, and put back when it recovers.
 
-![Alur load balancer dengan health check](../../../assets/diagrams/lb-flow.svg)
+![Load balancer flow with health checks](../../../assets/diagrams/lb-flow.svg)
 
 ```js
 const status = { 'app-1': true, 'app-2': false, 'app-3': true };
@@ -66,27 +66,27 @@ console.log(Array.from({ length: 6 }, pickHealthy));
 [ 'app-1', 'app-3', 'app-1', 'app-3', 'app-1', 'app-3' ]
 ```
 
-Server `app-2` yang mati nggak pernah dipilih, dan beban terbagi di antara dua yang sehat. Pengecekan yang bermakna memeriksa kemampuan melayani yang sebenarnya, misalnya koneksi ke database, bukan sekadar apakah proses hidup.
+The dead server `app-2` is never chosen, and the load is shared between the two healthy ones. A meaningful check tests the ability to really serve, such as a connection to the database, not just whether the process is alive.
 
-## Sticky session
+## Sticky sessions
 
-Kalau aplikasi menyimpan sesi di memori server, pengguna harus selalu diarahkan ke server yang sama. Itu disebut sticky session, biasanya dengan cookie atau hash alamat IP. Pendekatan yang lebih sehat ialah menyimpan sesi di penyimpanan bersama seperti Redis, sehingga server mana pun bisa melayani siapa pun.
+If an application keeps sessions in the memory of a server, users must always be sent to the same server. That is called a sticky session, usually done with a cookie or a hash of the IP address. A healthier approach is to keep sessions in shared storage such as Redis, so any server can serve anyone.
 
-## Lapisan 4 dan lapisan 7
+## Layer 4 and layer 7
 
-Load balancer lapisan 4 bekerja pada TCP: ia membagi koneksi tanpa melihat isinya, sehingga cepat dan sederhana. Lapisan 7 memahami HTTP: ia bisa mengarahkan berdasarkan jalur atau header, menghentikan TLS, dan menyimpan cache, dengan konsekuensi lebih banyak pekerjaan per permintaan. Banyak sistem memakai lapisan 4 di depan dan lapisan 7 di belakangnya.
+A layer 4 load balancer works on TCP: it divides connections without looking inside, so it is fast and simple. A layer 7 one understands HTTP: it can route by path or header, terminate TLS, and keep a cache, at the price of more work per request. Many systems use layer 4 in front and layer 7 behind it.
 
-## Titik tunggal
+## A single point
 
-Load balancer sendiri bisa jadi titik kegagalan tunggal. Karena itu, di produksi ia dijalankan berpasangan atau memakai layanan terkelola yang sudah redundan.
+The load balancer itself can become a single point of failure. That is why in production it is run as a pair or uses a managed service that is already redundant.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Periksa rancangan dari agent: apakah ada health check yang menguji dependensi penting, apakah sesi disimpan di luar memori server, dan apakah load balancer sendiri redundan.
+<Aside type="tip" title="If an AI agent does the work">
+Check the agent's design: is there a health check that tests the important dependencies, are sessions kept outside server memory, and is the load balancer itself redundant.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Load balancer membagi lalu lintas ke banyak server demi kapasitas dan ketersediaan.
-- Round robin bergiliran, least connections memilih yang paling longgar, dan pembobotan menyesuaikan kekuatan server.
-- Health check mengeluarkan server yang rusak dari putaran.
-- Hindari sticky session dengan menyimpan sesi bersama, dan jadikan load balancer sendiri redundan.
+- A load balancer spreads traffic across many servers for capacity and availability.
+- Round robin takes turns, least connections picks the least busy one, and weighting adjusts for server strength.
+- Health checks take broken servers out of the rotation.
+- Avoid sticky sessions by keeping sessions in shared storage, and make the load balancer itself redundant.

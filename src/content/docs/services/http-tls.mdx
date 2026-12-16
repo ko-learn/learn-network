@@ -1,19 +1,19 @@
 ---
-title: HTTP dan TLS
-description: HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.
+title: "HTTP and TLS"
+description: "HTTP as plain text over TCP, where TLS sits between the two, what TLS protects and what is still visible, and HTTP/3 over UDP."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Semua layer di bab-bab sebelumnya akhirnya bekerja untuk satu tujuan: mengantar data aplikasi. Protokol aplikasi yang paling sering kamu pakai jelas HTTP, dan hampir selalu dibungkus TLS. Bab ini melihat keduanya dari sudut pandang jaringan.
+All the layers in the earlier chapters end up working for one purpose: delivering application data. The application protocol you use most is clearly HTTP, and it is almost always wrapped in TLS. This chapter looks at both from a network point of view.
 
-## HTTP cuma teks di atas TCP
+## HTTP is just text over TCP
 
-HTTP/1.1 berupa teks biasa yang dikirim lewat koneksi TCP. Nggak ada yang ajaib: kalau kamu membuka koneksi TCP ke server web dan mengetik request-nya sendiri, server akan menjawab.
+HTTP/1.1 is plain text sent over a TCP connection. There is nothing magic: if you open a TCP connection to a web server and type the request yourself, the server will answer.
 
-Program berikut menjalankan server HTTP, lalu menghubunginya dengan socket TCP mentah, bukan dengan library HTTP:
+The program below runs an HTTP server, then connects to it with a raw TCP socket instead of an HTTP library:
 
 ```js
 import http from 'node:http';
@@ -44,18 +44,18 @@ first line: HTTP/1.1 200 OK
 body      : hello, you requested /product/7
 ```
 
-Request-nya cuma tiga baris teks diakhiri baris kosong. Karena teks biasa, siapa pun yang bisa melihat paket di jalan, misalnya pemilik Wi-Fi publik, juga bisa membaca dan mengubah isinya. Di sinilah TLS dibutuhkan.
+The request is just three lines of text ending in a blank line. Because it is plain text, anyone who can see packets on the way, for example the owner of a public Wi-Fi, can also read and change it. This is where TLS is needed.
 
-## TLS di antara TCP dan HTTP
+## TLS between TCP and HTTP
 
-HTTPS berarti HTTP yang dikirim lewat TLS (Transport Layer Security), dan TLS berjalan di atas TCP. Urutannya saat browser membuka `https://shop.example`:
+HTTPS means HTTP sent over TLS (Transport Layer Security), and TLS runs on top of TCP. The order when a browser opens `https://shop.example`:
 
-1. DNS mencari alamat IP `shop.example`.
-2. TCP handshake ke port 443.
-3. TLS handshake: server mengirim sertifikat, browser memeriksa sertifikat itu ditandatangani pihak yang dipercaya dan memang untuk `shop.example`, lalu keduanya menyepakati kunci enkripsi.
-4. Request dan response HTTP dikirim dalam bentuk terenkripsi.
+1. DNS looks up the IP address of `shop.example`.
+2. A TCP handshake to port 443.
+3. The TLS handshake: the server sends its certificate, the browser checks that it was signed by someone trusted and really is for `shop.example`, then the two agree on an encryption key.
+4. The HTTP request and response are sent encrypted.
 
-TLS 1.3 menyelesaikan handshake-nya dalam satu kali bolak-balik. Ditambah handshake TCP, koneksi HTTPS baru butuh dua kali bolak-balik sebelum request pertama bisa dikirim.
+TLS 1.3 finishes its handshake in one round trip. Add the TCP handshake, and a new HTTPS connection needs two round trips before the first request can be sent.
 
 ```bash title="Linux"
 openssl s_client -connect shop.example:443 -servername shop.example -brief </dev/null
@@ -69,42 +69,42 @@ Peer certificate: CN = shop.example
 Verification: OK
 ```
 
-## Yang dilindungi dan yang masih terlihat
+## What is protected and what is still visible
 
-TLS mengenkripsi seluruh isi HTTP: path, query string, header termasuk cookie, dan body. Tapi beberapa hal tetap terlihat oleh jaringan yang dilewati:
+TLS encrypts the whole content of HTTP: the path, the query string, the headers including cookies, and the body. But a few things are still visible to the networks it passes through:
 
-- Alamat IP dan port tujuan, karena router butuh keduanya untuk mengantar paket.
-- Nama domain, karena biasanya dikirim terbuka di awal handshake TLS (bagian bernama SNI) supaya server tahu sertifikat mana yang harus dipakai.
-- Pertanyaan DNS, kecuali kamu memakai DNS terenkripsi.
-- Ukuran dan waktu paket.
+- The destination IP address and port, because routers need both to deliver packets.
+- The domain name, because it is usually sent in the clear at the start of the TLS handshake (a part called SNI) so the server knows which certificate to use.
+- DNS questions, unless you use encrypted DNS.
+- The size and timing of packets.
 
-Jadi penyedia internet bisa tahu kamu membuka `shop.example`, tapi nggak bisa tahu halaman mana yang kamu buka atau apa yang kamu ketik di sana.
+So an internet provider can know you opened `shop.example`, but can't know which page you opened or what you typed there.
 
 <Aside type="caution">
-Gembok di browser cuma berarti koneksi ke server itu terenkripsi dan sertifikatnya cocok dengan nama domain. Gembok nggak menjamin situsnya jujur. Situs phishing juga bisa punya sertifikat yang sah untuk domain miliknya sendiri.
+The padlock in a browser only means the connection to that server is encrypted and the certificate matches the domain name. The padlock doesn't promise the site is honest. A phishing site can also have a valid certificate for its own domain.
 </Aside>
 
-## HTTP/3 pindah ke UDP
+## HTTP/3 moves to UDP
 
-HTTP/2 tetap berjalan di atas TCP dan TLS. HTTP/3 memakai QUIC, protokol yang berjalan di atas UDP dan menggabungkan pekerjaan TCP dan TLS dalam satu handshake. Hasilnya, koneksi baru cuma butuh satu kali bolak-balik, dan satu paket hilang nggak menahan semua data lain di koneksi yang sama.
+HTTP/2 still runs on TCP and TLS. HTTP/3 uses QUIC, a protocol that runs over UDP and combines the work of TCP and TLS in one handshake. As a result, a new connection needs only one round trip, and one lost packet doesn't hold up all the other data on the same connection.
 
-Karena memakai UDP port 443, HTTP/3 bisa terblokir oleh firewall yang cuma mengizinkan TCP 443. Browser menanganinya dengan kembali ke HTTP/2 lewat TCP secara otomatis.
+Because it uses UDP port 443, HTTP/3 can be blocked by a firewall that only allows TCP 443. Browsers handle that by falling back to HTTP/2 over TCP automatically.
 
-## Coba sendiri
+## Try it yourself
 
-1. Buka situs HTTPS, lihat sertifikatnya di browser, lalu catat siapa penerbitnya.
-2. Apa yang dilindungi TLS, dan apa yang masih terlihat oleh pihak di tengah jalan?
+1. Open an HTTPS site, look at its certificate in the browser, and note who issued it.
+2. What does TLS protect, and what is still visible to someone in the middle?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Isi request dan response terenkripsi. Alamat IP tujuan dan biasanya nama host (lewat SNI) masih terlihat.
+The contents of the request and response are encrypted. The destination IP address and usually the host name (through SNI) are still visible.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- HTTP/1.1 berupa teks biasa di atas koneksi TCP, jadi bisa dibaca siapa pun di jalur yang sama tanpa TLS.
-- TLS berjalan di atas TCP, memeriksa sertifikat server, lalu mengenkripsi seluruh isi HTTP.
-- Alamat IP, port, nama domain lewat SNI, dan ukuran paket tetap terlihat walaupun memakai HTTPS.
-- HTTP/3 memakai QUIC di atas UDP, dengan handshake yang lebih singkat.
+- HTTP/1.1 is plain text over a TCP connection, so without TLS anyone on the same path can read it.
+- TLS runs on top of TCP, checks the server's certificate, then encrypts the whole content of HTTP.
+- The IP address, port, domain name through SNI, and packet sizes are still visible even with HTTPS.
+- HTTP/3 uses QUIC over UDP, with a shorter handshake.

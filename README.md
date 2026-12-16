@@ -22,12 +22,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Introduction, setup |
-| `model/` | The OSI model, the TCP/IP model and encapsulation |
-| `ip/` | Ethernet, MAC addresses and ARP, IPv4, subnets and CIDR, routing, NAT, IPv6 |
-| `transport/` | Ports and sockets, TCP, UDP |
-| `services/` | DNS, DHCP, HTTP and TLS |
-| `practical/` | Troubleshooting, firewalls and VPNs |
+| `getting-started/` | Introduction to Networking, Setup |
+| `model/` | The OSI Model, The TCP/IP Model and Encapsulation |
+| `ip/` | Ethernet, MAC, and ARP, IPv4 Addresses, Subnets and CIDR, Routing, Private Addresses and NAT, IPv6 |
+| `transport/` | Ports and Sockets, TCP, UDP |
+| `services/` | DNS, DHCP, HTTP and TLS, Load Balancer Basics |
+| `practical/` | Network Troubleshooting, Firewalls and VPNs, Ping and Traceroute |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

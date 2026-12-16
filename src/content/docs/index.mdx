@@ -1,17 +1,17 @@
 ---
 title: Learn Network
-description: "Materi jaringan komputer dalam bahasa Indonesia, dari model OSI dan TCP/IP sampai alamat IP, subnet, routing, TCP, UDP, DNS, dan troubleshooting."
+description: "Learn computer networking from the OSI and TCP/IP models to IP addresses, subnets, routing, TCP, UDP, DNS, and troubleshooting."
 template: splash
 hero:
-  tagline: "Belajar jaringan komputer dari lapisan paling bawah sampai aplikasi. Banyak konsep dicoba langsung lewat program Node.js kecil."
+  tagline: "Learn computer networking from the lowest layer up to the application. Many ideas are tried out with small Node.js programs."
   image:
     file: ../../assets/hero.svg
     alt: ""
   actions:
-    - text: Mulai belajar
+    - text: Start learning
       link: getting-started/introduction/
       icon: right-arrow
-    - text: Langsung ke Model OSI
+    - text: Jump to The OSI Model
       link: model/osi-layer/
       variant: minimal
 ---
@@ -19,31 +19,31 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>20</strong><span>bab pendek</span></div>
-	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>40</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>20</strong><span>short chapters</span></div>
+	<div><strong>6</strong><span>sections</span></div>
+	<div><strong>40</strong><span>code blocks to try</span></div>
 </div>
 
-## Isi materi
+## What is inside
 
 <div class="home-chapters">
 
 <section class="chap" data-section="getting-started" data-total="2">
 <img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mulai
+### Getting started
 
-<p class="chap__desc">Gambaran besar jaringan komputer, lalu alat yang dipakai di materi ini: Node.js dan perintah jaringan bawaan sistem operasi.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">The big picture of computer networks, then the tools used in this course: Node.js and the network commands built into your operating system.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
-<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Getting started chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Getting started</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Apa yang terjadi saat dua komputer bertukar data, istilah dasar seperti host, paket, dan protokol, serta peta materi ini.">Pengenalan Jaringan</a><small>3 mnt</small></li>
-<li><a href="getting-started/setup/" title="Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.">Persiapan</a><small>2 mnt</small></li>
+<li><a href="getting-started/introduction/" title="What happens when two computers exchange data, basic terms like host, packet, and protocol, and a map of this course.">Introduction to Networking</a><small>3 min</small></li>
+<li><a href="getting-started/setup/" title="Set up Node.js to run the examples, get to know the network commands built into your operating system, and try a first server and client program.">Setup</a><small>2 min</small></li>
 </ol>
 
 </dialog>
@@ -53,19 +53,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="model" data-total="2">
 <img class="chap__art" src="sections/model.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Model Jaringan
+### Network models
 
-<p class="chap__desc">Model OSI tujuh layer, model TCP/IP yang dipakai sehari-hari, dan cara data dibungkus dari layer ke layer.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">The seven-layer OSI model, the TCP/IP model used every day, and how data is wrapped from layer to layer.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Model Jaringan">
-<form method="dialog" class="chap__dialog-head"><strong>Model Jaringan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Network models chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Network models</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="model/osi-layer/" title="Tujuh layer model OSI, tugas tiap layer, contoh protokol dan perangkatnya, serta cara memakai model ini untuk melacak masalah jaringan.">Model OSI</a><small>3 mnt</small></li>
-<li><a href="model/tcp-ip/" title="Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.">Model TCP/IP dan Enkapsulasi</a><small>3 mnt</small></li>
+<li><a href="model/osi-layer/" title="The seven layers of the OSI model, what each layer does, example protocols and devices, and how to use the model to track down network problems.">The OSI Model</a><small>3 min</small></li>
+<li><a href="model/tcp-ip/" title="The four layers of the TCP/IP model, how they relate to the OSI model, and how data is wrapped in one header after another before it is sent.">The TCP/IP Model and Encapsulation</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -75,23 +75,23 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="ip" data-total="6">
 <img class="chap__art" src="sections/ip.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Link dan IP
+### Link and IP
 
-<p class="chap__desc">Ethernet dan alamat MAC, ARP, IPv4, subnet dan CIDR, routing, NAT, dan IPv6.</p>
-<p class="chap__meta">6 bab · sekitar 15 menit<em data-progress></em></p>
+<p class="chap__desc">Ethernet and MAC addresses, ARP, IPv4, subnets and CIDR, routing, NAT, and IPv6.</p>
+<p class="chap__meta">6 chapters · about 15 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 6 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 6 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Link dan IP">
-<form method="dialog" class="chap__dialog-head"><strong>Link dan IP</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Link and IP chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Link and IP</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="ip/ethernet-arp/" title="Alamat MAC, cara switch mempelajari letak tiap perangkat, dan ARP yang menghubungkan alamat IP dengan alamat MAC.">Ethernet, MAC, dan ARP</a><small>3 mnt</small></li>
-<li><a href="ip/ipv4/" title="Bentuk alamat IPv4, cara membacanya dalam biner, bagian network dan host, serta alamat-alamat khusus yang perlu kamu kenali.">Alamat IPv4</a><small>3 mnt</small></li>
-<li><a href="ip/subnet-cidr/" title="Arti prefix seperti /24, cara menghitung alamat network, broadcast, dan rentang host, serta cara memecah satu jaringan jadi beberapa subnet.">Subnet dan CIDR</a><small>2 mnt</small></li>
-<li><a href="ip/routing/" title="Cara router dan host memilih jalan untuk sebuah paket, tabel routing, default gateway, longest prefix match, dan TTL.">Routing</a><small>2 mnt</small></li>
-<li><a href="ip/nat/" title="Rentang alamat IPv4 privat, cara NAT membuat banyak perangkat berbagi satu alamat publik, port forwarding, dan CGNAT.">Alamat Privat dan NAT</a><small>2 mnt</small></li>
-<li><a href="ip/ipv6/" title="Bentuk alamat IPv6, aturan menyingkatnya, jenis alamat yang sering muncul, cara perangkat mendapat alamat, dan dual stack.">IPv6</a><small>3 mnt</small></li>
+<li><a href="ip/ethernet-arp/" title="MAC addresses, how a switch learns where each device is, and ARP, which links IP addresses to MAC addresses.">Ethernet, MAC, and ARP</a><small>3 min</small></li>
+<li><a href="ip/ipv4/" title="The shape of an IPv4 address, how to read it in binary, the network and host parts, and the special addresses you should recognize.">IPv4 Addresses</a><small>3 min</small></li>
+<li><a href="ip/subnet-cidr/" title="What a prefix like /24 means, how to work out the network address, broadcast address, and host range, and how to split one network into several subnets.">Subnets and CIDR</a><small>2 min</small></li>
+<li><a href="ip/routing/" title="How routers and hosts pick a path for a packet: the routing table, the default gateway, longest prefix match, and TTL.">Routing</a><small>2 min</small></li>
+<li><a href="ip/nat/" title="The private IPv4 ranges, how NAT lets many devices share one public address, port forwarding, and CGNAT.">Private Addresses and NAT</a><small>2 min</small></li>
+<li><a href="ip/ipv6/" title="The shape of an IPv6 address, the rules for shortening it, the types of address you will see often, how devices get an address, and dual stack.">IPv6</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -103,18 +103,18 @@ import { Icon } from '@astrojs/starlight/components';
 
 ### Transport
 
-<p class="chap__desc">Port dan socket, cara TCP menjamin data sampai utuh, dan kapan UDP lebih cocok.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Ports and sockets, how TCP makes sure data arrives whole, and when UDP is a better fit.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Transport">
-<form method="dialog" class="chap__dialog-head"><strong>Transport</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Transport chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Transport</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="transport/port-socket/" title="Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.">Port dan Socket</a><small>3 mnt</small></li>
-<li><a href="transport/tcp/" title="Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.">TCP</a><small>3 mnt</small></li>
-<li><a href="transport/udp/" title="UDP sebagai protokol tanpa koneksi dan tanpa jaminan, batas pesan yang tetap terjaga, dan kapan UDP justru lebih cocok daripada TCP.">UDP</a><small>2 mnt</small></li>
+<li><a href="transport/port-socket/" title="Why an IP address alone isn't enough, the range of port numbers, the four values that tell each connection apart, and how to see which ports are in use.">Ports and Sockets</a><small>3 min</small></li>
+<li><a href="transport/tcp/" title="The three-way handshake, sequence numbers and acknowledgments, TCP as a stream of bytes, how a connection is closed, and what connection refused and timeout mean.">TCP</a><small>3 min</small></li>
+<li><a href="transport/udp/" title="UDP as a protocol with no connection and no guarantees, message boundaries that are kept, and when UDP is actually a better fit than TCP.">UDP</a><small>2 min</small></li>
 </ol>
 
 </dialog>
@@ -124,21 +124,21 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="services" data-total="4">
 <img class="chap__art" src="sections/services.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Layanan
+### Services
 
-<p class="chap__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</p>
-<p class="chap__meta">4 bab · sekitar 13 menit<em data-progress></em></p>
+<p class="chap__desc">DNS, which translates names, DHCP, which hands out addresses, and HTTP and TLS on top of it all.</p>
+<p class="chap__meta">4 chapters · about 13 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 4 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Layanan">
-<form method="dialog" class="chap__dialog-head"><strong>Layanan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Services chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Services</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="services/dns/" title="Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.">DNS</a><small>3 mnt</small></li>
-<li><a href="services/dhcp/" title="Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.">DHCP</a><small>3 mnt</small></li>
-<li><a href="services/http-tls/" title="HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.">HTTP dan TLS</a><small>3 mnt</small></li>
-<li><a href="services/load-balancer-basics/" title="Membagi lalu lintas ke beberapa server dengan round robin dan least connections, memahami health check, sticky session, dan perbedaan load balancer lapisan 4 dan lapisan 7.">Dasar Load Balancer</a><small>3 mnt</small></li>
+<li><a href="services/dns/" title="How domain names are translated into IP addresses, the DNS hierarchy, the record types used most, TTL, and a mini DNS server you can run yourself.">DNS</a><small>3 min</small></li>
+<li><a href="services/dhcp/" title="How a device gets an IP address, gateway, and DNS server automatically through the four steps of DHCP, and what leases and reservations mean.">DHCP</a><small>3 min</small></li>
+<li><a href="services/http-tls/" title="HTTP as plain text over TCP, where TLS sits between the two, what TLS protects and what is still visible, and HTTP/3 over UDP.">HTTP and TLS</a><small>3 min</small></li>
+<li><a href="services/load-balancer-basics/" title="Spread traffic across several servers with round robin and least connections, and understand health checks, sticky sessions, and the difference between layer 4 and layer 7 load balancers.">Load Balancer Basics</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -148,20 +148,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="practical" data-total="3">
 <img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Praktis
+### Practice
 
-<p class="chap__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</p>
-<p class="chap__meta">3 bab · sekitar 8 menit<em data-progress></em></p>
+<p class="chap__desc">Troubleshooting steps when a connection has problems, firewalls, and VPNs.</p>
+<p class="chap__meta">3 chapters · about 8 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Praktis">
-<form method="dialog" class="chap__dialog-head"><strong>Praktis</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Practice chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Practice</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="practical/troubleshooting/" title="Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.">Troubleshooting Jaringan</a><small>3 mnt</small></li>
-<li><a href="practical/firewall-vpn/" title="Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.">Firewall dan VPN</a><small>3 mnt</small></li>
-<li><a href="practical/ping-traceroute/" title="Memakai ping untuk mengecek keterjangkauan dan latensi, traceroute untuk melihat jalur dan titik lambat, serta membaca hasilnya tanpa salah paham soal paket yang hilang.">Ping dan Traceroute</a><small>3 mnt</small></li>
+<li><a href="practical/troubleshooting/" title="Ordered steps to find out why a connection fails, from the interface and IP address to DNS, ports, and the application, with a command for each step.">Network Troubleshooting</a><small>3 min</small></li>
+<li><a href="practical/firewall-vpn/" title="How a firewall decides which packets may pass, stateful firewalls, example rules with ufw, and how a VPN builds an encrypted tunnel between networks.">Firewalls and VPNs</a><small>3 min</small></li>
+<li><a href="practical/ping-traceroute/" title="Use ping to check reachability and latency, traceroute to see the path and slow points, and read the results without misunderstanding lost packets.">Ping and Traceroute</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -174,11 +174,11 @@ import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-sample__text">
 
-## Seperti ini isi babnya
+## What a chapter looks like
 
-Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+Every chapter has examples you can run, with their output.
 
-<a class="sample-link" href="transport/tcp/">Dari bab TCP</a>
+<a class="sample-link" href="transport/tcp/">From the chapter TCP</a>
 
 </div>
 
@@ -186,51 +186,51 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 </div>
 
-## Cocok untuk siapa
+## Who this is for
 
 <div class="fit">
-<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Pemula tanpa latar belakang IT</li><li>Developer yang sering ketemu timeout atau error DNS</li><li>Yang menyiapkan diri untuk sertifikasi</li></ul></div>
-<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Terminal dasar</li><li>Node.js untuk program contoh</li><li>Satu komputer cukup</li></ul></div>
-<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Menjelaskan model OSI dan TCP/IP</li><li>Menghitung subnet dan CIDR</li><li>Mendiagnosis koneksi bermasalah</li></ul></div>
+<div><Icon name="open-book" /><strong>Good for</strong><ul><li>Beginners with no IT background</li><li>Developers who often run into timeouts or DNS errors</li><li>Anyone preparing for a certification</li></ul></div>
+<div><Icon name="setting" /><strong>What you need</strong><ul><li>Basic terminal skills</li><li>Node.js for the example programs</li><li>One computer is enough</li></ul></div>
+<div><Icon name="approve-check" /><strong>When you finish</strong><ul><li>Explain the OSI and TCP/IP models</li><li>Work out subnets and CIDR</li><li>Diagnose a connection that has problems</li></ul></div>
 </div>
 
-## Jalur belajar
+## Learning path
 
 <ol class="path">
-<li><strong>Mulai</strong><span><a href="getting-started/introduction/">Pengenalan Jaringan</a><a href="model/osi-layer/">Model OSI</a><a href="model/tcp-ip/">Model TCP/IP</a></span></li>
-<li><strong>Link dan IP</strong><span><a href="ip/ethernet-arp/">Ethernet, MAC, dan ARP</a><a href="ip/ipv4/">IPv4</a><a href="ip/subnet-cidr/">Subnet dan CIDR</a></span></li>
-<li><strong>Link dan IP</strong><span><a href="ip/routing/">Routing</a><a href="ip/nat/">NAT</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/introduction/">Introduction to Networking</a><a href="model/osi-layer/">The OSI Model</a><a href="model/tcp-ip/">The TCP/IP Model and Encapsulation</a></span></li>
+<li><strong>Link and IP</strong><span><a href="ip/ethernet-arp/">Ethernet, MAC, and ARP</a><a href="ip/ipv4/">IPv4 Addresses</a><a href="ip/subnet-cidr/">Subnets and CIDR</a></span></li>
+<li><strong>Link and IP</strong><span><a href="ip/routing/">Routing</a><a href="ip/nat/">Private Addresses and NAT</a></span></li>
 <li><strong>Transport</strong><span><a href="transport/tcp/">TCP</a><a href="transport/udp/">UDP</a></span></li>
-<li><strong>Layanan</strong><span><a href="services/dns/">DNS</a><a href="practical/troubleshooting/">Troubleshooting</a></span></li>
+<li><strong>Services</strong><span><a href="services/dns/">DNS</a><a href="practical/troubleshooting/">Network Troubleshooting</a></span></li>
 </ol>
 
-## Cara belajar di sini
+## How learning works here
 
 <div class="how">
-<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
-<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
-<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
-<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+<div><Icon name="document" /><strong>Short chapters</strong><span>About 3 minutes each</span></div>
+<div><Icon name="laptop" /><strong>Runnable</strong><span>Examples run on your computer</span></div>
+<div><Icon name="approve-check" /><strong>Output checked</strong><span>Compare results line by line</span></div>
+<div><Icon name="star" /><strong>Progress saved</strong><span>Finished chapters get a tick in your browser</span></div>
 </div>
 
-## Pertanyaan umum
+## FAQ
 
 <div class="faq">
 <details>
-<summary>Perlu perangkat jaringan?</summary>
-<p>Belum perlu. Satu komputer cukup.</p>
+<summary>Do I need network hardware?</summary>
+<p>No. One computer is enough.</p>
 </details>
 <details>
-<summary>Harus hafal semua layer OSI?</summary>
-<p>Yang penting paham tugas tiap layer.</p>
+<summary>Do I have to memorize every OSI layer?</summary>
+<p>What matters is understanding what each layer does.</p>
 </details>
 <details>
-<summary>Cocok untuk sertifikasi?</summary>
-<p>Ini pondasi konsep. Silabus resminya tetap perlu dipelajari.</p>
+<summary>Is it good for certifications?</summary>
+<p>It covers the concepts underneath. You still need to study the official syllabus.</p>
 </details>
 </div>
 
 <div class="cta">
-<div><strong>Mulai dari bab 1</strong><span>Pengenalan Jaringan</span></div>
-<a href="getting-started/introduction/">Buka bab</a>
+<div><strong>Start with chapter 1</strong><span>Introduction to Networking</span></div>
+<a href="getting-started/introduction/">Open chapter</a>
 </div>

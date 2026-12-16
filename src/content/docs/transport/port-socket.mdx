@@ -1,35 +1,35 @@
 ---
-title: Port dan Socket
-description: Kenapa alamat IP saja belum cukup, rentang nomor port, pasangan empat nilai yang membedakan tiap koneksi, dan cara melihat port yang sedang dipakai.
+title: "Ports and Sockets"
+description: "Why an IP address alone isn't enough, the range of port numbers, the four values that tell each connection apart, and how to see which ports are in use."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Alamat IP mengantar paket sampai ke komputer yang benar. Tapi di komputer itu ada banyak program yang memakai jaringan sekaligus: browser, aplikasi chat, database, server web. Nomor port menentukan program mana yang menerima data.
+An IP address delivers a packet to the right computer. But on that computer, many programs use the network at once: a browser, a chat app, a database, a web server. The port number decides which program receives the data.
 
-## Nomor port
+## Port numbers
 
-Port berupa angka 16 bit, jadi nilainya 0 sampai 65535. Rentangnya dibagi tiga:
+A port is a 16-bit number, so its value is 0 to 65535. The range is split into three:
 
-| Rentang | Nama | Contoh |
+| Range | Name | Examples |
 |---|---|---|
-| 0 sampai 1023 | Well-known | 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS |
-| 1024 sampai 49151 | Registered | 3306 MySQL, 5432 PostgreSQL, 6379 Redis |
-| 49152 sampai 65535 | Dynamic | dipakai sementara oleh client |
+| 0 to 1023 | Well-known | 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS |
+| 1024 to 49151 | Registered | 3306 MySQL, 5432 PostgreSQL, 6379 Redis |
+| 49152 to 65535 | Dynamic | used temporarily by clients |
 
-Server memakai port tetap supaya client tahu harus menghubungi ke mana. Client sendiri nggak peduli port asalnya; sistem operasi memilihkan port acak yang sedang kosong, disebut ephemeral port. Linux secara bawaan memakai rentang 32768 sampai 60999 untuk keperluan ini.
+A server uses a fixed port so clients know where to connect. The client itself doesn't care about its source port; the operating system picks a random free port, called an ephemeral port. By default Linux uses the range 32768 to 60999 for this.
 
 <Aside>
-Di Linux dan macOS, program biasa nggak boleh listen di port di bawah 1024 tanpa hak khusus. Itu sebabnya server pengembangan sering memakai 3000, 5173, atau 8080.
+On Linux and macOS, an ordinary program isn't allowed to listen on a port below 1024 without special rights. That is why development servers often use 3000, 5173, or 8080.
 </Aside>
 
-## Socket dan empat nilai pembeda
+## Sockets and the four distinguishing values
 
-Socket itu ujung komunikasi yang dibuka program: kombinasi alamat IP dan port. Server membuka listening socket, misalnya di `0.0.0.0:443`. Tiap koneksi yang masuk lalu dibedakan dengan empat nilai: IP asal, port asal, IP tujuan, dan port tujuan. Selama salah satu nilai beda, koneksinya dianggap berbeda.
+A socket is the end of a communication that a program opens: a combination of an IP address and a port. A server opens a listening socket, for example on `0.0.0.0:443`. Each incoming connection is then told apart by four values: the source IP, the source port, the destination IP, and the destination port. As long as one value differs, the connection counts as different.
 
-Itu sebabnya satu server di port 443 bisa melayani ribuan client sekaligus, bahkan dua tab browser dari laptop yang sama: keduanya memakai port asal yang berbeda.
+That is why one server on port 443 can serve thousands of clients at once, even two browser tabs from the same laptop: they use different source ports.
 
 ```js
 import net from 'node:net';
@@ -64,11 +64,11 @@ same destination port: true
 same source port     : false
 ```
 
-Nomor port asal yang persis berbeda tiap kali program dijalankan, karena dipilih acak oleh sistem operasi. Isi array `koneksi` bisa kamu cetak sendiri untuk melihatnya.
+The exact source port number is different every time the program runs, because the operating system picks it at random. You can print the contents of the `connections` array yourself to see it.
 
-## Satu port, satu pemilik
+## One port, one owner
 
-Dua program nggak bisa listen di alamat dan port yang sama. Program kedua bakal gagal dengan `EADDRINUSE`:
+Two programs can't listen on the same address and port. The second program will fail with `EADDRINUSE`:
 
 ```js
 import net from 'node:net';
@@ -87,9 +87,9 @@ const first = net.createServer().listen(7002, '127.0.0.1', () => {
 second server failed: EADDRINUSE
 ```
 
-## Melihat port yang sedang dipakai
+## Seeing which ports are in use
 
-Saat `EADDRINUSE` muncul, kamu perlu tahu program mana pemilik port itu. Di Linux, `ss` menampilkan semua socket yang sedang listen:
+When `EADDRINUSE` shows up, you need to know which program owns that port. On Linux, `ss` shows every socket that is listening:
 
 ```bash title="Linux"
 sudo ss -tlnp
@@ -102,27 +102,27 @@ LISTEN  0       4096          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pi
 LISTEN  0       244         127.0.0.1:5432       0.0.0.0:*     users:(("postgres",pid=1150,fd=7))
 ```
 
-Opsi `-t` untuk TCP, `-l` cuma yang listen, `-n` menampilkan angka tanpa diterjemahkan ke nama, dan `-p` menampilkan program pemiliknya. Kolom `Local Address` juga memperlihatkan apakah server cuma menerima koneksi lokal (`127.0.0.1`) atau dari semua interface (`0.0.0.0`).
+The option `-t` is for TCP, `-l` only listening sockets, `-n` shows numbers without translating them to names, and `-p` shows the owning program. The `Local Address` column also shows whether the server only accepts local connections (`127.0.0.1`) or connections from all interfaces (`0.0.0.0`).
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent mematikan proses karena port bentrok, minta ia menunjukkan dulu output `sudo ss -tlnp` atau `lsof -i :3000` untuk port itu, lalu cek nama program di kolom `Process`. Pastikan yang dimatikan memang server pengembangan lamamu, bukan database atau layanan lain.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent kills a process because of a port clash, ask it to first show the output of `sudo ss -tlnp` or `lsof -i :3000` for that port, then check the program name in the `Process` column. Make sure what gets killed really is your old development server, not a database or another service.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Jalankan `ss -tln` (Linux) atau `netstat -an` (Windows) dan temukan satu port yang sedang listen.
-2. Satu koneksi TCP dikenali dari kombinasi apa saja?
+1. Run `ss -tln` (Linux) or `netstat -an` (Windows) and find one port that is listening.
+2. What combination identifies one TCP connection?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Kombinasi lima nilai: protokol, IP dan port sumber, serta IP dan port tujuan.
+A combination of five values: the protocol, the source IP and port, and the destination IP and port.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Port berupa angka 0 sampai 65535 yang menentukan program penerima di sebuah host.
-- Server memakai port tetap, client memakai ephemeral port yang dipilih sistem operasi.
-- Tiap koneksi dibedakan oleh IP asal, port asal, IP tujuan, dan port tujuan.
-- `EADDRINUSE` berarti port sudah dipakai program lain, dan `ss -tlnp` menunjukkan pemiliknya.
+- A port is a number from 0 to 65535 that decides which program on a host receives the data.
+- A server uses a fixed port, and a client uses an ephemeral port chosen by the operating system.
+- Each connection is told apart by the source IP, source port, destination IP, and destination port.
+- `EADDRINUSE` means the port is already used by another program, and `ss -tlnp` shows its owner.

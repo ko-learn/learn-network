@@ -1,47 +1,47 @@
 ---
-title: Model TCP/IP dan Enkapsulasi
-description: Empat layer model TCP/IP, hubungannya dengan model OSI, dan cara data dibungkus header demi header sebelum dikirim.
+title: "The TCP/IP Model and Encapsulation"
+description: "The four layers of the TCP/IP model, how they relate to the OSI model, and how data is wrapped in one header after another before it is sent."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Model OSI enak untuk belajar, tapi protokol yang benar-benar menjalankan internet dirancang mengikuti model yang lebih ringkas: model TCP/IP. Bab ini membahas keempat layer-nya, lalu memperlihatkan proses enkapsulasi lewat program kecil.
+The OSI model is nice for learning, but the protocols that really run the internet were designed around a shorter model: the TCP/IP model. This chapter covers its four layers, then shows encapsulation with a small program.
 
-## Empat layer
+## Four layers
 
-Gambar berikut memperlihatkan keempat layer bertumpuk, dengan beberapa protokol di tiap layer.
+The picture below shows the four layers stacked up, with some protocols at each layer.
 
-![Arsitektur Internet empat lapisan](../../../assets/diagrams/tcp-ip-layers.png)
+![The four-layer Internet architecture](../../../assets/diagrams/tcp-ip-layers.png)
 
-Gambar: [Larry Peterson dan Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-| Layer TCP/IP | Setara layer OSI | Contoh |
+| TCP/IP layer | Matches OSI layer | Examples |
 |---|---|---|
 | Application | 5, 6, 7 | HTTP, DNS, TLS, SSH |
 | Transport | 4 | TCP, UDP |
 | Internet | 3 | IP, ICMP |
 | Link | 1, 2 | Ethernet, Wi-Fi |
 
-Model TCP/IP menggabungkan tiga layer atas OSI jadi satu, karena dalam praktik aplikasi sendiri yang mengurus format data dan sesi. Dua layer paling bawah juga digabung, karena kartu jaringan dan driver-nya mengurus keduanya sekaligus.
+The TCP/IP model merges the top three OSI layers into one, because in practice the application itself handles data format and sessions. The bottom two layers are merged as well, because the network card and its driver handle both together.
 
-Saat orang menyebut "layer 3" atau "layer 7", mereka tetap memakai nomor OSI, walaupun protokol yang dibicarakan berasal dari keluarga TCP/IP.
+When people say "layer 3" or "layer 7", they still use the OSI numbers, even though the protocol they are talking about comes from the TCP/IP family.
 
-## Enkapsulasi
+## Encapsulation
 
-Saat aplikasi mengirim data, tiap layer menambahkan header miliknya di depan data dari layer atas, kayak memasukkan surat ke amplop, lalu amplop itu ke amplop lain:
+When an application sends data, each layer adds its own header in front of the data from the layer above, like putting a letter in an envelope, then that envelope in another envelope:
 
-1. Aplikasi menyiapkan data, misalnya request HTTP.
-2. Layer transport menambahkan header TCP berisi port asal dan port tujuan.
-3. Layer internet menambahkan header IP berisi alamat IP asal dan tujuan.
-4. Layer link menambahkan header Ethernet berisi alamat MAC asal dan tujuan.
+1. The application prepares the data, for example an HTTP request.
+2. The transport layer adds a TCP header with the source and destination ports.
+3. The internet layer adds an IP header with the source and destination IP addresses.
+4. The link layer adds an Ethernet header with the source and destination MAC addresses.
 
-Di penerima, prosesnya dibalik. Tiap layer membaca header-nya, membuangnya, lalu menyerahkan sisanya ke layer di atas. Proses ini disebut dekapsulasi.
+At the receiver, the process runs in reverse. Each layer reads its header, throws it away, and hands the rest to the layer above. This is called decapsulation.
 
-## Mencoba enkapsulasi dengan Buffer
+## Trying encapsulation with a Buffer
 
-Program berikut membungkus sebuah request HTTP dengan header yang disederhanakan tapi ukurannya sama dengan aslinya: TCP 20 byte, IP 20 byte, dan Ethernet 14 byte. Setelah itu frame-nya dibuka lagi layer demi layer.
+The program below wraps an HTTP request in simplified headers that have the same sizes as the real ones: TCP 20 bytes, IP 20 bytes, and Ethernet 14 bytes. After that the frame is opened up again, layer by layer.
 
 ```js
 const data = Buffer.from('GET / HTTP/1.1\r\nHost: shop.lab\r\n\r\n');
@@ -90,31 +90,31 @@ to port  : 80
 payload  : "GET / HTTP/1.1"
 ```
 
-Request 34 byte jadi 88 byte di kabel. Header itulah ongkos supaya data bisa diantar dengan benar.
+A 34-byte request becomes 88 bytes on the wire. Those headers are the cost of getting data delivered correctly.
 
-## MTU dan overhead
+## MTU and overhead
 
-Ethernet membatasi isi satu frame sampai 1500 byte, angka yang disebut MTU (Maximum Transmission Unit). Dari 1500 byte itu, 20 byte terpakai header IP dan 20 byte header TCP, jadi data aplikasi per paket paling banyak 1460 byte. File 1 MB dikirim dalam ratusan paket.
+Ethernet limits the contents of one frame to 1500 bytes, a number called the MTU (Maximum Transmission Unit). Of those 1500 bytes, 20 are used by the IP header and 20 by the TCP header, so application data per packet is at most 1460 bytes. A 1 MB file is sent in hundreds of packets.
 
 <Aside>
-VPN dan tunnel menambahkan header lagi di dalam 1500 byte itu. Gejala klasiknya: halaman kecil terbuka normal, tapi transfer besar macet di tengah jalan. Biasanya penyebabnya MTU yang terlalu besar untuk tunnel, dan solusinya menurunkan MTU di interface VPN.
+VPNs and tunnels add yet another header inside those 1500 bytes. The classic symptom: small pages open normally, but a large transfer stalls halfway. The cause is usually an MTU that is too big for the tunnel, and the fix is to lower the MTU on the VPN interface.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Urutkan bentuk data dari yang dibuat aplikasi sampai yang dikirim ke kabel.
-2. Header mana yang berubah di setiap hop?
+1. Put the forms of data in order, from what the application makes to what is sent on the cable.
+2. Which header changes at every hop?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Urutannya data, segment, packet, lalu frame. Header Ethernet (frame) berubah di setiap hop. Header IP tetap sama kecuali ada NAT.
+The order is data, segment, packet, then frame. The Ethernet header (the frame) changes at every hop. The IP header stays the same unless NAT is involved.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Model TCP/IP punya empat layer: Application, Transport, Internet, dan Link.
-- Nomor layer yang sering disebut orang tetap mengikuti model OSI.
-- Enkapsulasi menambahkan header di tiap layer saat mengirim; dekapsulasi membuangnya satu per satu saat menerima.
-- Ethernet membawa paling banyak 1500 byte per frame (MTU), dan sebagian terpakai oleh header IP dan TCP.
+- The TCP/IP model has four layers: Application, Transport, Internet, and Link.
+- The layer numbers people often mention still follow the OSI model.
+- Encapsulation adds a header at each layer when sending; decapsulation throws them away one by one when receiving.
+- Ethernet carries at most 1500 bytes per frame (MTU), and part of that is used by the IP and TCP headers.

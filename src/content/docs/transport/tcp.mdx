@@ -1,41 +1,41 @@
 ---
-title: TCP
-description: Three-way handshake, nomor urut dan acknowledgment, TCP sebagai aliran byte, cara koneksi ditutup, dan arti connection refused serta timeout.
+title: "TCP"
+description: "The three-way handshake, sequence numbers and acknowledgments, TCP as a stream of bytes, how a connection is closed, and what connection refused and timeout mean."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-TCP (Transmission Control Protocol) membuat jaringan yang bisa kehilangan, menduplikasi, dan mengacak urutan paket terasa seperti pipa yang rapi: byte yang dikirim pasti sampai, utuh, dan urut. HTTP, SSH, database, dan kebanyakan protokol aplikasi berjalan di atasnya.
+TCP (Transmission Control Protocol) makes a network that can lose, duplicate, and shuffle packets feel like a tidy pipe: the bytes you send arrive for sure, whole, and in order. HTTP, SSH, databases, and most application protocols run on top of it.
 
-## Three-way handshake
+## The three-way handshake
 
-Gambar berikut memperlihatkan pertukaran pesan saat koneksi TCP dibuka.
+The picture below shows the exchange of messages when a TCP connection is opened.
 
-![Three-way handshake TCP sebelum data dikirim](../../../assets/diagrams/tcp-handshake.svg)
+![The TCP three-way handshake before data is sent](../../../assets/diagrams/tcp-handshake.svg)
 
-Gambar: [Snubcube](https://commons.wikimedia.org/wiki/File:Tcp-handshake.svg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Image: [Snubcube](https://commons.wikimedia.org/wiki/File:Tcp-handshake.svg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
-Sebelum data dikirim, client dan server membuka koneksi dengan tiga pesan:
+Before data is sent, the client and server open the connection with three messages:
 
-1. Client mengirim `SYN` beserta nomor urut awal miliknya.
-2. Server membalas `SYN-ACK`: menyetujui nomor urut client dan mengirim nomor urut awal miliknya.
-3. Client mengirim `ACK`, dan koneksi resmi terbuka.
+1. The client sends `SYN` with its starting sequence number.
+2. The server replies `SYN-ACK`: it agrees to the client's sequence number and sends its own starting sequence number.
+3. The client sends `ACK`, and the connection is officially open.
 
-Artinya, setiap koneksi TCP baru butuh satu kali bolak-balik ke server sebelum data pertama bisa dikirim. Ke server yang jauh dengan jeda 150 ms, itu berarti 150 ms tambahan, dan alasan aplikasi memakai ulang koneksi yang sudah terbuka.
+This means every new TCP connection needs one round trip to the server before the first data can be sent. To a distant server with a 150 ms delay, that means an extra 150 ms, and it is the reason applications reuse connections that are already open.
 
-## Nomor urut dan acknowledgment
+## Sequence numbers and acknowledgments
 
-Tiap byte yang dikirim punya nomor urut. Penerima membalas dengan `ACK` yang berisi nomor byte berikutnya yang ia tunggu. Kalau pengirim nggak menerima `ACK` dalam batas waktu tertentu, data itu dikirim ulang. Kalau paket datang tak berurutan, penerima menyusunnya lagi sebelum diserahkan ke aplikasi.
+Every byte sent has a sequence number. The receiver replies with an `ACK` holding the number of the next byte it is waiting for. If the sender doesn't get an `ACK` within a certain time, the data is sent again. If packets arrive out of order, the receiver puts them back in order before handing them to the application.
 
-TCP juga mengatur kecepatan. Penerima memberi tahu berapa banyak data yang sanggup ia tampung (flow control), dan pengirim menurunkan kecepatan saat ada tanda jaringan macet (congestion control).
+TCP also controls the speed. The receiver says how much data it can hold (flow control), and the sender slows down when there are signs of network congestion (congestion control).
 
-## Aliran byte, bukan pesan
+## A stream of bytes, not messages
 
-TCP menjamin urutan byte, tapi nggak menjaga batas pesan. Dua kali `write` di pengirim bisa tiba sebagai satu kali `data` di penerima, atau satu `write` besar bisa tiba dalam beberapa potongan. Protokol di atas TCP harus menandai sendiri batas pesannya, misalnya dengan baris baru atau dengan menulis panjang pesan di depannya.
+TCP guarantees the order of bytes, but doesn't keep message boundaries. Two `write` calls on the sender can arrive as a single `data` event at the receiver, or one big `write` can arrive in several pieces. A protocol on top of TCP has to mark message boundaries itself, for example with a newline or by writing the length of the message in front.
 
-Program berikut membuat protokol sederhana: satu pesan per baris.
+The program below makes a simple protocol: one message per line.
 
 ```js
 import net from 'node:net';
@@ -77,15 +77,15 @@ received: MESSAGE TWO
 server: client closed the connection
 ```
 
-Kata "message two" sengaja dipecah ke dua `write`. Server tetap memprosesnya dengan benar karena ia menyimpan potongan yang belum lengkap di `rest` sampai baris barunya datang.
+The words "message two" are deliberately split across two `write` calls. The server still handles them correctly because it keeps the incomplete piece in `rest` until the newline arrives.
 
-## Menutup koneksi
+## Closing the connection
 
-Koneksi ditutup dengan `FIN`. Tiap sisi menutup arah kirimnya sendiri-sendiri. Di program di atas, `client.end()` mengirim `FIN`, server menerima event `end`, lalu server juga menutup arahnya. Sisi yang menutup lebih dulu menyimpan koneksi itu sebentar di status `TIME_WAIT`, supaya paket terlambat dari koneksi lama nggak tercampur dengan koneksi baru.
+A connection is closed with `FIN`. Each side closes its own sending direction separately. In the program above, `client.end()` sends `FIN`, the server receives the `end` event, then the server also closes its direction. The side that closes first keeps the connection for a short while in the `TIME_WAIT` state, so late packets from the old connection don't get mixed up with a new connection.
 
-## Refused dan timeout
+## Refused and timeout
 
-Dua error ini terdengar mirip tapi artinya berbeda:
+These two errors sound similar but mean different things:
 
 ```js
 import net from 'node:net';
@@ -98,29 +98,29 @@ c.on('error', (err) => console.log('error:', err.code));
 error: ECONNREFUSED
 ```
 
-`ECONNREFUSED` berarti paket sampai ke host tujuan, tapi nggak ada program yang listen di port itu, jadi host membalas dengan `RST`. Biasanya server belum jalan atau listen di port lain.
+`ECONNREFUSED` means the packet reached the destination host, but no program is listening on that port, so the host replied with `RST`. Usually the server hasn't started or is listening on another port.
 
-Timeout (`ETIMEDOUT`) berarti nggak ada balasan sama sekali. Paketnya hilang di jalan atau dibuang diam-diam, sering karena firewall atau alamat tujuan yang salah.
+A timeout (`ETIMEDOUT`) means there was no reply at all. The packet was lost on the way or quietly dropped, often because of a firewall or a wrong destination address.
 
 <Aside>
-Status koneksi TCP bisa dilihat dengan `ss -tan` di Linux. Status yang sering muncul: `LISTEN` (menunggu koneksi), `ESTAB` (koneksi aktif), dan `TIME-WAIT` (baru ditutup). Ratusan koneksi `SYN-SENT` yang menumpuk biasanya tanda tujuan nggak bisa dijangkau.
+The state of TCP connections can be seen with `ss -tan` on Linux. States you will see often: `LISTEN` (waiting for connections), `ESTAB` (an active connection), and `TIME-WAIT` (just closed). Hundreds of `SYN-SENT` connections piling up are usually a sign the destination can't be reached.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Kenapa handshake TCP butuh tiga pesan, bukan dua?
-2. Jelaskan beda connection refused dan timeout.
+1. Why does the TCP handshake need three messages, not two?
+2. Explain the difference between connection refused and timeout.
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Tiga pesan dibutuhkan agar kedua sisi yakin nomor urut pihak lain sudah diterima. Refused berarti server menolak aktif (RST), timeout berarti tak ada jawaban sama sekali, misalnya diblokir firewall.
+Three messages are needed so both sides are sure the other's sequence number was received. Refused means the server actively refused (RST), and timeout means there was no answer at all, for example because a firewall blocked it.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- TCP membuka koneksi dengan three-way handshake: `SYN`, `SYN-ACK`, `ACK`.
-- Nomor urut dan `ACK` membuat TCP bisa mengirim ulang data yang hilang dan menyusun data yang datang tak berurutan.
-- TCP berupa aliran byte, jadi aplikasi harus menandai sendiri batas tiap pesan.
-- `ECONNREFUSED` berarti nggak ada program di port tujuan, timeout berarti paketnya nggak mendapat balasan sama sekali.
+- TCP opens a connection with a three-way handshake: `SYN`, `SYN-ACK`, `ACK`.
+- Sequence numbers and `ACK` let TCP resend lost data and put out-of-order data back in order.
+- TCP is a stream of bytes, so the application has to mark the boundary of each message itself.
+- `ECONNREFUSED` means no program is on the destination port, and a timeout means the packet got no reply at all.

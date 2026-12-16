@@ -1,17 +1,17 @@
 ---
-title: Persiapan
-description: Menyiapkan Node.js untuk menjalankan contoh, mengenal perintah jaringan bawaan sistem operasi, dan mencoba program server dan client pertama.
+title: "Setup"
+description: "Set up Node.js to run the examples, get to know the network commands built into your operating system, and try a first server and client program."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Materi ini memakai dua jenis alat: program Node.js kecil yang bisa kamu jalankan di laptop mana pun, dan perintah jaringan bawaan sistem operasi untuk mengintip kondisi jaringan sungguhan.
+This course uses two kinds of tools: small Node.js programs you can run on any laptop, and the network commands built into your operating system for peeking at a real network.
 
 ## Node.js
 
-Pasang Node.js versi 22.13 atau lebih baru dari [halaman unduhan resmi](https://nodejs.org/en/download). Setelah terpasang, cek versinya:
+Install Node.js version 22.13 or newer from the [official download page](https://nodejs.org/en/download). Once installed, check the version:
 
 ```bash title="Terminal"
 node --version
@@ -21,11 +21,11 @@ node --version
 v24.11.1
 ```
 
-Angka versimu boleh beda, asal minimal 22.13. Semua contoh ditulis sebagai ES module, jadi simpan tiap contoh ke file berakhiran `.mjs`, misalnya `cek-lab.mjs`, lalu jalankan dengan `node cek-lab.mjs`.
+Your version number may differ, as long as it is at least 22.13. All the examples are written as ES modules, so save each example in a file ending in `.mjs`, for example `check-lab.mjs`, then run it with `node check-lab.mjs`.
 
-## Program pertama: server dan client sekaligus
+## First program: a server and a client together
 
-Contoh di materi ini sengaja dibuat mandiri. Satu program menyalakan server di `127.0.0.1`, mengirim data ke server itu sebagai client, mencetak hasilnya, lalu mematikan server lagi. Alamat `127.0.0.1` selalu menunjuk ke komputermu sendiri, jadi contoh ini jalan tanpa koneksi internet.
+The examples in this course are deliberately self-contained. One program starts a server on `127.0.0.1`, sends data to that server as a client, prints the result, then shuts the server down again. The address `127.0.0.1` always points to your own computer, so this example works without an internet connection.
 
 ```js
 import net from 'node:net';
@@ -52,46 +52,46 @@ server ready on 127.0.0.1:7000
 server received: hello from client
 ```
 
-Kalau output-mu sama, lab-mu siap. Kalau muncul `EADDRINUSE`, ada program lain yang sedang memakai port 7000; tutup program itu atau ganti angka port di kedua tempat.
+If your output is the same, your lab is ready. If you see `EADDRINUSE`, another program is using port 7000; close that program or change the port number in both places.
 
-## Perintah jaringan bawaan
+## Built-in network commands
 
-Beberapa bab menampilkan perintah yang membaca kondisi jaringan sungguhan. Outputnya pasti beda di komputermu, jadi anggap output di materi ini sebagai contoh bentuknya.
+Some chapters show commands that read the state of a real network. The output will certainly differ on your computer, so treat the output in this course as an example of its shape.
 
-| Keperluan | Linux | macOS | Windows |
+| What for | Linux | macOS | Windows |
 |---|---|---|---|
-| Melihat alamat IP | `ip addr` | `ifconfig` | `ipconfig` |
-| Melihat tabel routing | `ip route` | `netstat -rn` | `route print` |
-| Mengetes host tujuan | `ping` | `ping` | `ping` |
-| Melacak jalur paket | `traceroute` | `traceroute` | `tracert` |
-| Melihat koneksi dan port | `ss -tulpn` | `lsof -i -P` | `netstat -ano` |
-| Bertanya ke DNS | `dig` | `dig` | `nslookup` |
+| See IP addresses | `ip addr` | `ifconfig` | `ipconfig` |
+| See the routing table | `ip route` | `netstat -rn` | `route print` |
+| Test a destination host | `ping` | `ping` | `ping` |
+| Trace the path of packets | `traceroute` | `traceroute` | `tracert` |
+| See connections and ports | `ss -tulpn` | `lsof -i -P` | `netstat -ano` |
+| Ask DNS | `dig` | `dig` | `nslookup` |
 
-Di Ubuntu atau Debian, sebagian perintah itu belum terpasang. Pasang sekaligus:
+On Ubuntu or Debian, some of those commands aren't installed yet. Install them all at once:
 
 ```bash title="Ubuntu"
 sudo apt install iproute2 iputils-ping traceroute dnsutils curl
 ```
 
 <Aside>
-Kalau kamu memakai Windows, WSL memberimu perintah Linux di atas lengkap. Perlu diingat, WSL berjalan di jaringan virtualnya sendiri, jadi alamat IP yang terlihat dari dalam WSL bisa beda dengan alamat yang terlihat dari Windows.
+If you use Windows, WSL gives you all the Linux commands above. Keep in mind that WSL runs on its own virtual network, so the IP address you see from inside WSL can differ from the one you see from Windows.
 </Aside>
 
-## Coba sendiri
+## Try it yourself
 
-1. Jalankan `ip addr` (Linux) atau `ipconfig` (Windows) lalu catat alamat IPv4 laptopmu.
-2. Cari alamat gateway milikmu. Alamat itu milik perangkat apa?
+1. Run `ip addr` (Linux) or `ipconfig` (Windows) and write down your laptop's IPv4 address.
+2. Find your gateway address. Which device does that address belong to?
 
 <details>
-<summary>Lihat jawaban</summary>
+<summary>Show answer</summary>
 
-Gateway itu alamat router, biasanya berakhiran `.1` atau `.254`. Semua paket ke luar jaringan lokal dikirim ke sana lebih dulu.
+The gateway is the address of the router, usually ending in `.1` or `.254`. Every packet going outside the local network is sent there first.
 
 </details>
 
-## Ringkasan
+## Summary
 
-- Contoh program butuh Node.js 22.13 atau lebih baru, disimpan sebagai file `.mjs`.
-- Tiap program contoh menjalankan server dan client sekaligus di `127.0.0.1`, jadi nggak butuh internet.
-- Perintah seperti `ip`, `ping`, `traceroute`, `ss`, dan `dig` membaca jaringan sungguhan, dan outputnya pasti beda di tiap komputer.
-- `EADDRINUSE` artinya port yang dipilih sedang dipakai program lain.
+- The example programs need Node.js 22.13 or newer, saved as `.mjs` files.
+- Each example program runs a server and a client together on `127.0.0.1`, so no internet is needed.
+- Commands like `ip`, `ping`, `traceroute`, `ss`, and `dig` read a real network, and their output will differ on every computer.
+- `EADDRINUSE` means the chosen port is already in use by another program.
