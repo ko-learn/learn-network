@@ -1,0 +1,64 @@
+---
+title: Ping dan Traceroute
+description: Memakai ping untuk mengecek keterjangkauan dan latensi, traceroute untuk melihat jalur dan titik lambat, serta membaca hasilnya tanpa salah paham soal paket yang hilang.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat sebuah situs nggak bisa dibuka, pertanyaan pertama ialah: masalahnya di mana? Di komputermu, di jaringan rumah, di penyedia internet, atau di server tujuan? Dua alat sederhana membantu mempersempit: `ping` dan `traceroute`.
+
+## Ping: apakah terjangkau
+
+`ping` mengirim paket kecil ke tujuan dan menunggu balasan, lalu melaporkan waktu pulang-perginya. Itu menjawab dua hal: apakah tujuan terjangkau, dan seberapa cepat.
+
+```text title="ping -c 4 example.com"
+PING example.com (93.184.216.34): 56 data bytes
+64 bytes from 93.184.216.34: icmp_seq=0 ttl=56 time=18.4 ms
+64 bytes from 93.184.216.34: icmp_seq=1 ttl=56 time=17.9 ms
+64 bytes from 93.184.216.34: icmp_seq=2 ttl=56 time=19.1 ms
+64 bytes from 93.184.216.34: icmp_seq=3 ttl=56 time=18.2 ms
+
+4 packets transmitted, 4 received, 0% packet loss
+round-trip min/avg/max = 17.9/18.4/19.1 ms
+```
+
+Angka `time` ialah latensi. Nilai di bawah sekitar 50 ms untuk tujuan di negara yang sama tergolong baik. Baris `0% packet loss` menunjukkan semua paket kembali. Hasil di atas ialah contoh bentuk, dan angka di jaringanmu akan berbeda.
+
+## Membaca hasil ping
+
+Beberapa pola punya arti tertentu. Semua paket hilang bisa berarti tujuan mati, jalur putus, atau, sering sekali, firewall yang memblokir ICMP, jadi ping gagal belum tentu berarti situs mati. Latensi yang melonjak-lonjak menunjukkan jaringan nggak stabil, misalnya Wi-Fi yang buruk. Kehilangan paket sebagian, misalnya 20 persen, merusak koneksi nyata walau ping tetap menjawab.
+
+## Cara memakainya berurutan
+
+Untuk memisahkan masalah, ping dari dekat ke jauh. Ping alamat gateway rumahmu, misalnya `192.168.1.1`, untuk memeriksa jaringan lokal. Lalu ping alamat publik seperti `1.1.1.1` untuk memeriksa internet tanpa DNS. Terakhir ping nama domain. Kalau ping ke `1.1.1.1` berhasil tapi ke nama domain gagal, masalahnya DNS, bukan koneksi.
+
+## Traceroute: lewat mana
+
+`traceroute` menunjukkan setiap lompatan (hop) router yang dilalui paket menuju tujuan, beserta waktu tiap lompatan. Di Windows perintahnya `tracert`.
+
+```text title="traceroute example.com"
+ 1  192.168.1.1      1.2 ms
+ 2  10.20.0.1        6.8 ms
+ 3  203.0.113.45    12.1 ms
+ 4  198.51.100.9    14.0 ms
+ 5  93.184.216.34   18.5 ms
+```
+
+Setiap baris ialah satu router. Waktu yang naik bertahap itu normal. Lonjakan besar di satu lompatan yang berlanjut ke lompatan berikutnya menunjukkan titik lambat di sana. Tapi baris berisi tanda bintang di tengah jalur sering cuma router yang menolak menjawab, dan itu bukan masalah selama lompatan sesudahnya tetap menjawab.
+
+## Mencari tahu siapa yang bertanggung jawab
+
+Kalau titik lambat ada di jaringan rumahmu, perbaiki di sana. Kalau ada di jaringan penyedia internet, bawa hasil traceroute sebagai bukti saat menghubungi mereka. Kalau lambat hanya di lompatan terakhir, kemungkinan server tujuannya yang sibuk.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent mendiagnosis masalah jaringan, minta keluaran ping dan traceroute yang sebenarnya, bukan kesimpulan. Ingatkan bahwa ping yang gagal belum tentu berarti server mati, karena ICMP sering diblokir.
+</Aside>
+
+## Ringkasan
+
+- `ping` mengecek keterjangkauan dan latensi, dan kehilangan paket sebagian merusak koneksi nyata.
+- Ping gagal belum tentu berarti tujuan mati, karena firewall sering memblokir ICMP.
+- Ping dari dekat ke jauh: gateway, alamat IP publik, lalu nama domain, untuk memisahkan masalah.
+- `traceroute` menunjukkan jalur dan titik lambat, dan bintang di tengah jalur biasanya bukan masalah.

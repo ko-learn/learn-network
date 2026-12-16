@@ -19,7 +19,7 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>18</strong><span>bab pendek</span></div>
+	<div><strong>20</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
 	<div><strong>40</strong><span>blok kode untuk dicoba</span></div>
 </div>
@@ -121,15 +121,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="services" data-total="3">
+<section class="chap" data-section="services" data-total="4">
 <img class="chap__art" src="sections/services.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Layanan
 
 <p class="chap__desc">DNS yang menerjemahkan nama, DHCP yang membagikan alamat, serta HTTP dan TLS di atas semuanya.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">4 bab · sekitar 13 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Layanan">
 <form method="dialog" class="chap__dialog-head"><strong>Layanan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -138,21 +138,22 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="services/dns/" title="Cara nama domain diterjemahkan jadi alamat IP, hierarki DNS, jenis record yang paling sering dipakai, TTL, dan server DNS mini yang bisa kamu jalankan sendiri.">DNS</a><small>3 mnt</small></li>
 <li><a href="services/dhcp/" title="Cara perangkat mendapat alamat IP, gateway, dan server DNS secara otomatis lewat empat langkah DHCP, serta arti lease dan reservasi alamat.">DHCP</a><small>3 mnt</small></li>
 <li><a href="services/http-tls/" title="HTTP sebagai teks biasa di atas TCP, posisi TLS di antara keduanya, apa yang dilindungi TLS dan apa yang masih terlihat, serta HTTP/3 di atas UDP.">HTTP dan TLS</a><small>3 mnt</small></li>
+<li><a href="services/load-balancer-basics/" title="Membagi lalu lintas ke beberapa server dengan round robin dan least connections, memahami health check, sticky session, dan perbedaan load balancer lapisan 4 dan lapisan 7.">Dasar Load Balancer</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="practical" data-total="2">
+<section class="chap" data-section="practical" data-total="3">
 <img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Praktis
 
 <p class="chap__desc">Langkah troubleshooting saat koneksi bermasalah, firewall, dan VPN.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 8 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Praktis">
 <form method="dialog" class="chap__dialog-head"><strong>Praktis</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -160,6 +161,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="practical/troubleshooting/" title="Langkah urut untuk mencari tahu kenapa koneksi gagal, dari interface dan alamat IP sampai DNS, port, dan aplikasi, beserta perintah untuk tiap langkah.">Troubleshooting Jaringan</a><small>3 mnt</small></li>
 <li><a href="practical/firewall-vpn/" title="Cara firewall memutuskan paket mana yang boleh lewat, firewall stateful, contoh aturan dengan ufw, serta cara VPN membuat terowongan terenkripsi antar jaringan.">Firewall dan VPN</a><small>3 mnt</small></li>
+<li><a href="practical/ping-traceroute/" title="Memakai ping untuk mengecek keterjangkauan dan latensi, traceroute untuk melihat jalur dan titik lambat, serta membaca hasilnya tanpa salah paham soal paket yang hilang.">Ping dan Traceroute</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>

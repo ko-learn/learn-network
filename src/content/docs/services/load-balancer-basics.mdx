@@ -1,0 +1,90 @@
+---
+title: Dasar Load Balancer
+description: Membagi lalu lintas ke beberapa server dengan round robin dan least connections, memahami health check, sticky session, dan perbedaan load balancer lapisan 4 dan lapisan 7.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Satu server punya batas. Saat pengguna bertambah, kamu menjalankan beberapa server yang identik. Tapi pengguna hanya tahu satu alamat. Load balancer duduk di depan, menerima semua permintaan, dan membagikannya ke server di belakang.
+
+## Dua alasan memakainya
+
+Pertama, kapasitas: beban dibagi sehingga total yang bisa dilayani lebih besar. Kedua, ketersediaan: kalau satu server mati, load balancer berhenti mengirim ke sana dan pengguna nggak merasakannya. Alasan kedua sering lebih penting daripada yang pertama.
+
+## Cara membagi
+
+Algoritma paling sederhana ialah round robin: permintaan dibagikan bergiliran ke tiap server. Cocok saat server setara dan permintaan seimbang. Least connections mengirim ke server yang sedang melayani paling sedikit koneksi, cocok saat lama permintaan sangat bervariasi. Pembagian berbobot memberi server yang lebih kuat bagian lebih besar.
+
+```js
+const servers = ['app-1', 'app-2', 'app-3'];
+let next = 0;
+
+function roundRobin() {
+  const server = servers[next];
+  next = (next + 1) % servers.length;
+  return server;
+}
+
+const picks = Array.from({ length: 7 }, roundRobin);
+console.log(picks);
+```
+
+```text
+[
+  'app-1', 'app-2',
+  'app-3', 'app-1',
+  'app-2', 'app-3',
+  'app-1'
+]
+```
+
+Tujuh permintaan terbagi bergiliran, dan urutannya kembali ke awal setelah server terakhir. Pada sistem nyata, algoritmanya sama, hanya ditambah pengecekan kesehatan.
+
+## Health check
+
+Load balancer harus tahu server mana yang sehat. Ia memeriksa secara berkala, misalnya meminta `/health` tiap beberapa detik. Server yang gagal beberapa kali dikeluarkan dari putaran, dan dimasukkan lagi saat pulih.
+
+```js
+const status = { 'app-1': true, 'app-2': false, 'app-3': true };
+let next = 0;
+
+function pickHealthy() {
+  const healthy = Object.keys(status).filter((name) => status[name]);
+  const server = healthy[next % healthy.length];
+  next++;
+  return server;
+}
+
+console.log(Array.from({ length: 6 }, pickHealthy));
+```
+
+```text
+[ 'app-1', 'app-3', 'app-1', 'app-3', 'app-1', 'app-3' ]
+```
+
+Server `app-2` yang mati nggak pernah dipilih, dan beban terbagi di antara dua yang sehat. Pengecekan yang bermakna memeriksa kemampuan melayani yang sebenarnya, misalnya koneksi ke database, bukan sekadar apakah proses hidup.
+
+## Sticky session
+
+Kalau aplikasi menyimpan sesi di memori server, pengguna harus selalu diarahkan ke server yang sama. Itu disebut sticky session, biasanya dengan cookie atau hash alamat IP. Pendekatan yang lebih sehat ialah menyimpan sesi di penyimpanan bersama seperti Redis, sehingga server mana pun bisa melayani siapa pun.
+
+## Lapisan 4 dan lapisan 7
+
+Load balancer lapisan 4 bekerja pada TCP: ia membagi koneksi tanpa melihat isinya, sehingga cepat dan sederhana. Lapisan 7 memahami HTTP: ia bisa mengarahkan berdasarkan jalur atau header, menghentikan TLS, dan menyimpan cache, dengan konsekuensi lebih banyak pekerjaan per permintaan. Banyak sistem memakai lapisan 4 di depan dan lapisan 7 di belakangnya.
+
+## Titik tunggal
+
+Load balancer sendiri bisa jadi titik kegagalan tunggal. Karena itu, di produksi ia dijalankan berpasangan atau memakai layanan terkelola yang sudah redundan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Periksa rancangan dari agent: apakah ada health check yang menguji dependensi penting, apakah sesi disimpan di luar memori server, dan apakah load balancer sendiri redundan.
+</Aside>
+
+## Ringkasan
+
+- Load balancer membagi lalu lintas ke banyak server demi kapasitas dan ketersediaan.
+- Round robin bergiliran, least connections memilih yang paling longgar, dan pembobotan menyesuaikan kekuatan server.
+- Health check mengeluarkan server yang rusak dari putaran.
+- Hindari sticky session dengan menyimpan sesi bersama, dan jadikan load balancer sendiri redundan.
