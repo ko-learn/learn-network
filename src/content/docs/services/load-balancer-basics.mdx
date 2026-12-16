@@ -46,6 +46,8 @@ Tujuh permintaan terbagi bergiliran, dan urutannya kembali ke awal setelah serve
 
 Load balancer harus tahu server mana yang sehat. Ia memeriksa secara berkala, misalnya meminta `/health` tiap beberapa detik. Server yang gagal beberapa kali dikeluarkan dari putaran, dan dimasukkan lagi saat pulih.
 
+![Alur load balancer dengan health check](../../../assets/diagrams/lb-flow.svg)
+
 ```js
 const status = { 'app-1': true, 'app-2': false, 'app-3': true };
 let next = 0;
