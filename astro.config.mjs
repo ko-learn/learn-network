@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn Network',
-			description: 'Belajar dasar jaringan komputer: model OSI dan TCP/IP, alamat IP, subnet, routing, TCP, UDP, DNS, dan troubleshooting.',
+			description: 'Learn the basics of computer networking: the OSI and TCP/IP models, IP addresses, subnets, routing, TCP, UDP, DNS, and troubleshooting.',
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,
