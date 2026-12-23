@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-You put a letter in an envelope, the envelope in a mailbag, and the mailbag in a truck. Your data travels in the same kind of layers. The OSI model is nice for learning, but the protocols that really run the internet follow a shorter one: the TCP/IP model. This chapter covers its four layers. Then a small program shows you encapsulation, which is the envelope inside the bag inside the truck.
+A product goes into a box, the box onto a pallet, and the pallet into a truck. Your data gets packed in layers too. The OSI model is nice for learning, but the protocols that really run the internet follow a shorter one: the TCP/IP model. This chapter covers its four layers. Then a small program shows you encapsulation, which is the box on the pallet in the truck.
 
 ## Four layers
 
@@ -30,7 +30,7 @@ When people say "layer 3" or "layer 7", they still use the OSI numbers, even whe
 
 ## Encapsulation
 
-When an application sends data, each layer puts its own header in front of what it got from the layer above. It's like a letter in an envelope, and then that envelope in another envelope:
+When an application sends data, each layer puts its own header in front of what it got from the layer above. Each package goes into a bigger one that has its own label:
 
 1. The application prepares the data, for example an HTTP request.
 2. The transport layer adds a TCP header with the source and destination ports.
