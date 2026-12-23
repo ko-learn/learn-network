@@ -7,15 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A single server has a limit. As users grow, you run several identical servers. But users only know one address. A load balancer sits in front, receives every request, and hands them out to the servers behind it.
+In a supermarket with one cash register, the line gets long. So the shop opens more registers, and someone at the front sends you to a free one. That person is the load balancer. One server has a limit. When you get more users, you run several identical servers. But your users only know one address. A load balancer stands in front, takes every request, and passes it on to one of the servers behind it.
 
 ## Two reasons to use one
 
-First, capacity: the load is shared, so the total that can be served is larger. Second, availability: if one server dies, the load balancer stops sending traffic there and users don't feel it. The second reason is often more important than the first.
+There are two reasons to use one. The first is capacity: the servers share the load, so together they can serve more. The second is availability: if one server dies, the load balancer stops sending traffic there, and users don't notice. Often, the second reason matters more than the first.
 
 ## How it divides the work
 
-The simplest algorithm is round robin: requests are handed out to each server in turn. It fits when the servers are equal and the requests are similar. Least connections sends to the server that is handling the fewest connections, which fits when request times vary a lot. Weighted distribution gives a stronger server a bigger share.
+The simplest algorithm is round robin: each server gets a request in turn. That works well when the servers are equally strong and the requests are similar. Least connections sends a request to the server that has the fewest open connections, which is better when some requests take much longer than others. With weights, a stronger server gets a bigger share.
 
 ```js
 const servers = ['app-1', 'app-2', 'app-3'];
@@ -40,11 +40,11 @@ console.log(picks);
 ]
 ```
 
-Seven requests are shared out in turn, and the order returns to the start after the last server. In a real system the algorithm is the same, with health checking added on top.
+The servers share seven requests in turn, and after the last server, it starts again with the first. A real system uses the same algorithm and adds a health check.
 
 ## Health checks
 
-A load balancer must know which servers are healthy. It checks regularly, for example by requesting `/health` every few seconds. A server that fails a few times is taken out of the rotation, and put back when it recovers.
+A load balancer must know which servers are healthy. So it checks them regularly, for example with a request to `/health` every few seconds. If a server fails a few times, it gets no more traffic. When it's healthy again, it comes back.
 
 ![Load balancer flow with health checks](../../../assets/diagrams/lb-flow.svg)
 
@@ -66,27 +66,30 @@ console.log(Array.from({ length: 6 }, pickHealthy));
 [ 'app-1', 'app-3', 'app-1', 'app-3', 'app-1', 'app-3' ]
 ```
 
-The dead server `app-2` is never chosen, and the load is shared between the two healthy ones. A meaningful check tests the ability to really serve, such as a connection to the database, not just whether the process is alive.
+Nobody chooses the dead server `app-2`, and the two healthy ones share the load. A good check tests whether the server can really do its work, for example whether it reaches the database. It's not enough to see that the process is alive.
 
 ## Sticky sessions
 
-If an application keeps sessions in the memory of a server, users must always be sent to the same server. That is called a sticky session, usually done with a cookie or a hash of the IP address. A healthier approach is to keep sessions in shared storage such as Redis, so any server can serve anyone.
+If an application keeps sessions in the memory of a server, each user must always go to the same server. That's called a sticky session, and it usually works with a cookie or a hash of the IP address. It's better to keep sessions in shared storage such as Redis. Then any server can serve anyone.
 
 ## Layer 4 and layer 7
 
-A layer 4 load balancer works on TCP: it divides connections without looking inside, so it is fast and simple. A layer 7 one understands HTTP: it can route by path or header, terminate TLS, and keep a cache, at the price of more work per request. Many systems use layer 4 in front and layer 7 behind it.
+A layer 4 load balancer works on TCP. It shares out the connections without looking inside, so it's fast and simple. A layer 7 load balancer understands HTTP. It can choose a server by path or header, take care of TLS, and keep a cache, but it has more work with each request. Many systems use layer 4 in front and layer 7 behind it.
 
 ## A single point
 
-The load balancer itself can become a single point of failure. That is why in production it is run as a pair or uses a managed service that is already redundant.
+What if the load balancer itself dies? Then everything is down, because it's a single point of failure. So in production, you run two of them, or you use a managed service that already has a spare one.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check the agent's design: is there a health check that tests the important dependencies, are sessions kept outside server memory, and is the load balancer itself redundant.
+Check the agent's design with three questions. Is there a health check that tests the important dependencies? Are the sessions outside the memory of the servers? And is there more than one load balancer?
 </Aside>
 
 ## Summary
 
-- A load balancer spreads traffic across many servers for capacity and availability.
-- Round robin takes turns, least connections picks the least busy one, and weighting adjusts for server strength.
-- Health checks take broken servers out of the rotation.
-- Avoid sticky sessions by keeping sessions in shared storage, and make the load balancer itself redundant.
+A load balancer spreads traffic across many servers, so you can serve more users and stay online when one server dies. Round robin takes turns, least connections picks the server with the fewest connections, and weights give stronger servers more work. Health checks make sure that broken servers get no traffic.
+
+Keep sessions in shared storage, so you don't need sticky sessions. And don't let the load balancer itself be the one thing that takes everything down.
+
+---
+
+**Reviewer's Note:** Be careful with health checks that test the database. If the database is slow for a moment, all the servers fail the check at once, and the load balancer has nobody left to send traffic to. Many teams only test what belongs to the server itself, or tell the load balancer to keep using all servers when all of them fail. The code has the same gap: if no server is healthy, `pickHealthy` returns `undefined`.

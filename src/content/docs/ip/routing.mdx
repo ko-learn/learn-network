@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A packet from your laptop to a server in another country passes a dozen routers. No router knows the full path; each one only decides where to forward the packet next. That decision comes from the routing table.
+You ask for the way in a strange city. Nobody knows the whole route, but each person points you to the next corner. Routers work like that. A packet from your laptop to a server in another country passes about a dozen of them. No router knows the full path. Each one only decides where the packet goes next, and it finds the answer in its routing table.
 
 ## The routing table
 
-Every host and router keeps a routing table: a list of destinations (in CIDR form) and where packets for that destination should be sent. An ordinary laptop has a very short table:
+Every host and every router has a routing table. It's a list of destinations (in CIDR form), and for each one it says where to send the packets. An ordinary laptop has a very short table:
 
 ```bash title="Linux"
 ip route
@@ -22,13 +22,13 @@ default via 192.168.1.1 dev wlp2s0 proto dhcp metric 600
 192.168.1.0/24 dev wlp2s0 proto kernel scope link src 192.168.1.20 metric 600
 ```
 
-The second line says: addresses in `192.168.1.0/24` are on the local network, send directly through `wlp2s0`. The first line says: every other destination is handed to `192.168.1.1`. The router that receives "every other destination" is called the default gateway, and at home it is usually the Wi-Fi router.
+The second line says: addresses in `192.168.1.0/24` are on the local network, so send directly through `wlp2s0`. The first line says: give everything else to `192.168.1.1`. The router that gets "everything else" is called the default gateway. At home, that's usually the Wi-Fi router.
 
-Routers on the internet have much larger tables. The core routers of an internet provider hold hundreds of thousands of routes, which are exchanged between networks through the BGP protocol.
+Routers on the internet have much bigger tables. The core routers of an internet provider hold hundreds of thousands of routes. Networks tell each other about these routes with the BGP protocol.
 
 ## Longest prefix match
 
-A destination address can match several lines at once. The address `10.8.3.7` matches `10.0.0.0/8`, and also `10.8.0.0/16`, and also `default` (`0.0.0.0/0`). The rule: choose the line with the longest prefix, because that line is the most specific.
+One address can match several lines at once. The address `10.8.3.7` matches `10.0.0.0/8`, and also `10.8.0.0/16`, and also `default` (`0.0.0.0/0`). The rule is: take the line with the longest prefix, because that line is the most specific.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -66,13 +66,13 @@ for (const destination of ['192.168.1.30', '10.8.3.7', '10.1.2.3', '142.250.4.10
 142.250.4.100  match 0.0.0.0/0       via 192.168.1.1 (default gateway)
 ```
 
-This rule is what lets a VPN take over only part of the traffic. The VPN adds a more specific route for the office network, and everything else still goes through the default gateway.
+Because of this rule, a VPN can take over just a part of the traffic. The VPN adds a more specific route for the office network, and everything else still goes through the default gateway.
 
 ## TTL keeps packets from looping forever
 
-If two routers are misconfigured and point at each other, a packet can loop between them without end. To prevent that, the IP header has a TTL (Time To Live) field. The sender sets it, usually to 64, and each router lowers it by one. A router that brings the TTL to 0 drops the packet and sends an ICMP "time exceeded" message to the sender.
+What if two routers have a wrong config and point at each other? Then a packet could go back and forth between them forever. To stop that, the IP header has a TTL (Time To Live) field. The sender sets it, usually to 64, and each router lowers it by one. When a router brings the TTL to 0, it drops the packet and sends an ICMP "time exceeded" message to the sender.
 
-`traceroute` uses this behavior. It sends packets with TTL 1, then 2, then 3, and so on. Each router that drops a packet replies with its address, so you can see the path taken:
+`traceroute` makes clever use of this. It sends packets with TTL 1, then 2, then 3, and so on. Each router that drops a packet replies with its own address, so you can see the path:
 
 ```bash title="Linux"
 traceroute -n 1.1.1.1
@@ -87,10 +87,10 @@ traceroute to 1.1.1.1 (1.1.1.1), 30 hops max, 60 byte packets
  5  1.1.1.1  13.270 ms  13.135 ms  13.219 ms
 ```
 
-A line of `* * *` means the router at that hop didn't reply. Many routers are set up that way on purpose, so stars in the middle of a path aren't necessarily a sign of trouble as long as the next hops show up.
+If you see `* * *`, the router at that hop didn't reply. Many routers are set up like that on purpose. So stars in the middle of a path don't have to mean trouble, as long as you see the next hops.
 
 <Aside>
-On Windows, the command is `tracert`. Without `-n`, `traceroute` tries to look up the name of each address through DNS, which makes the result slower to appear.
+On Windows, the command is `tracert`. Without `-n`, `traceroute` asks DNS for the name of each address, so it takes longer until you see the result.
 </Aside>
 
 ## Try it yourself
@@ -101,13 +101,16 @@ On Windows, the command is `tracert`. Without `-n`, `traceroute` tries to look u
 <details>
 <summary>Show answer</summary>
 
-The packet is sent to the default route, `0.0.0.0/0`, usually heading for the router gateway.
+The packet goes to the default route, `0.0.0.0/0`, usually to the router that's your gateway.
 
 </details>
 
 ## Summary
 
-- Every host and router picks the next step for a packet from its routing table.
-- The default gateway (`0.0.0.0/0`) handles every destination that matches no other line.
-- When several lines match, the line with the longest prefix is chosen.
-- TTL drops by one at every router, and `traceroute` uses that to show the path of a packet.
+Every host and router uses its routing table to choose the next step for a packet. If several lines match, the one with the longest prefix wins. The default gateway (`0.0.0.0/0`) takes everything that matches no other line.
+
+Every router lowers the TTL by one, and `traceroute` uses that to show you the path of a packet.
+
+---
+
+**Reviewer's Note:** The number of routes keeps growing. A full table of the IPv4 internet now has around one million routes. Also remember that the way back can be different from the way there, and `traceroute` only shows you one direction.

@@ -7,23 +7,23 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-People remember `shop.example`, but IP packets need an address like `203.0.113.10`. DNS (Domain Name System) bridges the two. Almost every connection you open starts with a DNS question.
+You know your friends by name, and your phone knows their numbers. DNS (Domain Name System) is the contact list of the internet. People remember `shop.example`, but IP packets need an address like `203.0.113.10`. Almost every connection that you open starts with a question to DNS.
 
 ## The hierarchy and the journey of a question
 
-A domain name is read from right to left. `api.shop.example` sits under `shop.example`, which sits under `example`, which sits under the root. Each level is run by different servers.
+You read a domain name from right to left. `api.shop.example` sits under `shop.example`, that sits under `example`, and that sits under the root. Different servers take care of each level.
 
-When your laptop wants the address of `api.shop.example`:
+When your laptop wants the address of `api.shop.example`, this happens:
 
-1. The laptop asks a resolver, usually one run by the internet provider, the home router, or a public service like `1.1.1.1`.
-2. If the answer isn't stored yet, the resolver asks a root server, which points to the servers for `example`.
+1. The laptop asks a resolver. Usually that's the one of the internet provider, the home router, or a public service like `1.1.1.1`.
+2. If the resolver doesn't have the answer yet, it asks a root server, which points to the servers for `example`.
 3. The `example` server points to the name server of `shop.example`.
 4. The `shop.example` name server gives the final answer, for example `203.0.113.10`.
-5. The resolver stores that answer and sends it to the laptop.
+5. The resolver keeps that answer and sends it to the laptop.
 
-The server in step 4 is called authoritative, because it is the official source of that domain's data. A resolver is only a go-between that is diligent about remembering.
+The server in step 4 is called authoritative, because it's the official source for that domain. A resolver only asks for you, and it has a good memory.
 
-The picture below shows the journey of that question, from the program to the resolver in the operating system, then to the resolver of the internet provider.
+The picture below shows the way of that question, from the program to the resolver in the operating system, then to the resolver of the internet provider.
 
 ![DNS lookup](../../../assets/diagrams/dns-lookup.svg)
 
@@ -49,17 +49,17 @@ www.shop.example.	3600	IN	CNAME	shop.example.
 shop.example.		300	IN	A	203.0.113.10
 ```
 
-The numbers `3600` and `300` are the TTL in seconds: how long that answer may be kept in a cache.
+The numbers `3600` and `300` are the TTL in seconds. They say how long a cache may keep that answer.
 
 ## TTL and caching
 
-Because answers are stored in many places (browsers, operating systems, resolvers), a change to a DNS record isn't seen by everyone right away. Someone who has just stored the old answer keeps using it until its TTL runs out.
+Many places keep these answers: browsers, operating systems, resolvers. So when you change a DNS record, not everyone sees it right away. Someone who has just stored the old answer keeps using it until its TTL runs out.
 
-If you plan to move a server, lower the TTL of its record, for example to 300, a day before the move. Once you have moved and everything is stable, raise it again.
+Do you plan to move a server? Lower the TTL of its record a day before the move, for example to 300. When you have moved and everything is stable, raise it again.
 
 ## A mini DNS server
 
-The DNS protocol usually runs over UDP port 53. Its messages are binary but simple: a 12-byte header, then the question, then the answer. The program below runs a small DNS server that knows two names in the domain `shop.lab`, then asks it using the resolver built into Node.js:
+DNS usually runs over UDP port 53. Its messages are binary, but simple: a 12-byte header, then the question, then the answer. The program below runs a small DNS server that knows two names in the domain `shop.lab`. Then it asks that server with the resolver that's built into Node.js:
 
 ```js
 import dgram from 'node:dgram';
@@ -128,14 +128,14 @@ server.bind(7007, '127.0.0.1', async () => {
 cashier.shop.lab: ENOTFOUND
 ```
 
-A name that isn't in the zone is answered with the code NXDOMAIN, which Node.js reports as `ENOTFOUND`. The same error code appears when you mistype a domain name in an application.
+If a name isn't in the zone, the server answers with the code NXDOMAIN, and Node.js reports that as `ENOTFOUND`. You get the same error code when you mistype a domain name in an application.
 
 ## The hosts file
 
-Before asking DNS, the operating system checks the hosts file: `/etc/hosts` on Linux and macOS, `C:\Windows\System32\drivers\etc\hosts` on Windows. A line like `127.0.0.1 shop.lab` makes that name point to your own computer without touching DNS, a quick way to try a domain in a development environment.
+Before the operating system asks DNS, it looks in the hosts file: `/etc/hosts` on Linux and macOS, `C:\Windows\System32\drivers\etc\hosts` on Windows. If you add a line like `127.0.0.1 shop.lab`, that name points to your own computer, and DNS has nothing to do with it. That's a quick way to try a domain while you develop.
 
 <Aside type="caution">
-`dig` and `nslookup` ask the DNS server directly and don't read the hosts file. If `dig` and the browser give different results, check the hosts file and the browser's DNS cache first.
+`dig` and `nslookup` ask the DNS server directly and don't read the hosts file. If `dig` and the browser give you different results, first check the hosts file and the DNS cache of the browser.
 </Aside>
 
 ## Try it yourself
@@ -146,14 +146,16 @@ Before asking DNS, the operating system checks the hosts file: `/etc/hosts` on L
 <details>
 <summary>Show answer</summary>
 
-An A record points a name to an IPv4 address, and a CNAME points one name to another name, which is then looked up again.
+An A record points a name to an IPv4 address. A CNAME points one name to another name, and then that name has to be looked up too.
 
 </details>
 
 ## Summary
 
-- DNS translates names into addresses through a hierarchy: the root, the top-level domain, then the authoritative server of the domain.
-- A resolver asks on your behalf and keeps the answer for its TTL.
-- The records used most: `A`, `AAAA`, `CNAME`, `MX`, `TXT`, and `NS`.
-- A name that doesn't exist is answered with NXDOMAIN, which shows up as `ENOTFOUND` in Node.js.
-- The hosts file is checked before DNS and can override DNS answers on your own computer.
+DNS turns names into addresses, level by level: the root, the top-level domain, then the authoritative server of the domain. A resolver asks for you and keeps the answer for its TTL. The records that you'll see most are `A`, `AAAA`, `CNAME`, `MX`, `TXT`, and `NS`.
+
+If a name doesn't exist, the answer is NXDOMAIN, and in Node.js you see `ENOTFOUND`. The system reads the hosts file before it asks DNS, so an entry there wins on your own computer.
+
+---
+
+**Reviewer's Note:** Two additions. DNS also uses TCP port 53, when an answer is too big for UDP, so don't block that port in a firewall. And you can't put a normal CNAME on the main name of a domain (like `shop.example` itself), because that name also needs its NS and SOA records. Many DNS providers offer a special ALIAS record or something similar for this.

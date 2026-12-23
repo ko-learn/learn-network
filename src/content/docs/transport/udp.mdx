@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-UDP (User Datagram Protocol) is much simpler than TCP. No handshake, no resending, no guarantee of order. It sounds like a lack, but that simplicity is exactly what DNS, online games, video calls, and HTTP/3 are looking for.
+TCP is like a phone call, and UDP is like a postcard. You write it, drop it in the box, and that's it. UDP (User Datagram Protocol) has no handshake, doesn't send anything again, and doesn't promise any order. That sounds bad, but it's simple and fast. DNS, online games, video calls, and HTTP/3 want exactly that.
 
 ## Send and forget
 
-The UDP header is only 8 bytes: source port, destination port, length, and checksum. The sender just sends a datagram without opening a connection, and never knows whether it arrived. If the application needs certainty, the application itself has to wait for a reply and send again.
+The UDP header is only 8 bytes: source port, destination port, length, and checksum. The sender just sends a datagram without opening a connection, and it never finds out whether the datagram arrived. If the application needs to be sure, it has to wait for a reply itself and send again.
 
-The program below makes a UDP server that replies to every message, then a client sends three messages one by one:
+The program below makes a UDP server that replies to every message. Then a client sends three messages, one by one:
 
 ```js
 import dgram from 'node:dgram';
@@ -49,11 +49,11 @@ client received: pong ping two
 client received: pong ping three
 ```
 
-Notice the difference from TCP: there is no `connect` and no `end` event. The server only needs the address and port of the sender from each incoming datagram, then replies there.
+See the difference from TCP? There's no `connect` and no `end` event. The server takes the sender's address and port from each datagram that comes in, and sends its reply there.
 
 ## Message boundaries are kept
 
-Unlike TCP, which is a stream of bytes, UDP sends whole messages. One `send` on the sender always becomes exactly one `message` event at the receiver, if the datagram arrives. A datagram is never merged or cut by UDP.
+TCP is a stream of bytes, but UDP sends whole messages. One `send` on the sender always becomes exactly one `message` event at the receiver, if the datagram arrives. UDP never puts two datagrams together, and never cuts one in pieces.
 
 ```js
 import dgram from 'node:dgram';
@@ -81,11 +81,11 @@ server.bind(7006, '127.0.0.1', () => {
 [ 'short message', 'second message' ]
 ```
 
-The size of a datagram is limited. A datagram larger than the MTU of the network has to be split at the IP layer, and if one fragment is lost, the whole datagram is lost. That is why protocols built on UDP usually keep their messages under about 1200 bytes.
+There's a limit to the size of a datagram. If it's bigger than the MTU of the network, the IP layer has to split it. And if one of those fragments gets lost, the whole datagram is lost. That's why protocols on top of UDP usually keep their messages under about 1200 bytes.
 
 ## When to use UDP
 
-UDP fits when late data is worse than lost data, or when the application wants to control how loss is handled:
+UDP is a good choice when late data is worse than lost data, or when the application wants to decide itself what to do about lost data:
 
 | Use | Why UDP |
 |---|---|
@@ -96,7 +96,7 @@ UDP fits when late data is worse than lost data, or when the application wants t
 | DHCP | A device that has no IP address yet can't open a TCP connection. |
 
 <Aside type="caution">
-Firewalls and NAT treat UDP differently from TCP. Because there is no connection, NAT only remembers a UDP "session" while there is traffic, usually 30 seconds to a few minutes. An application that stays quiet for a long time can lose its path, which is why UDP-based VPNs like WireGuard have a keepalive option.
+Firewalls and NAT don't treat UDP like TCP. There's no connection, so NAT only remembers a UDP "session" while there's traffic, usually for 30 seconds to a few minutes. If an application stays quiet for too long, it can lose its path. That's why VPNs on top of UDP, like WireGuard, have a keepalive option.
 </Aside>
 
 ## Try it yourself
@@ -107,13 +107,16 @@ Firewalls and NAT treat UDP differently from TCP. Because there is no connection
 <details>
 <summary>Show answer</summary>
 
-Examples are DNS, online games, and video calls, because speed matters more than completeness. The application has to handle ordering, lost packets, and resending itself.
+Examples are DNS, online games, and video calls, because it matters more that data comes fast than that all of it comes. The application has to take care of the order, lost packets, and sending again.
 
 </details>
 
 ## Summary
 
-- UDP sends datagrams with no connection, no resending, and no guarantee of order.
-- One `send` becomes exactly one message at the receiver; message boundaries are always kept.
-- An application on top of UDP handles lost datagrams itself, for example by resending.
-- DNS, video calls, games, DHCP, and HTTP/3 use UDP for its speed and control.
+UDP sends datagrams without a connection. It doesn't send anything again and doesn't promise any order. But one `send` always becomes exactly one message at the receiver, if it arrives.
+
+An application on top of UDP has to deal with lost datagrams itself, for example by sending them again. DNS, video calls, games, DHCP, and HTTP/3 use UDP because it's fast and leaves them in control.
+
+---
+
+**Reviewer's Note:** UDP has a security problem that the text doesn't mention. There's no handshake, so an attacker can put a fake source address on a datagram, and the server sends its reply to a victim. If the reply is much bigger than the question, this becomes an amplification attack. A public UDP service should keep its first reply small and limit how often it answers.

@@ -7,24 +7,24 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-IPv6 was made to solve the running out of IPv4 addresses. Most phones and many home networks in many countries already use it without you noticing, so addresses like `2001:db8::1` will show up more and more.
+When a city runs out of phone numbers, it makes the numbers longer. IPv6 does that for the internet, because IPv4 addresses ran out. Most phones and many home networks in many countries already use it, and you don't even notice. So you'll see addresses like `2001:db8::1` more and more.
 
 ## 128 bits in hexadecimal
 
-An IPv6 address is 128 bits long, four times IPv4. The number of addresses is about 3.4 x 10^38, enough to give every device a public address without NAT.
+An IPv6 address is 128 bits long, four times as long as IPv4. There are about 3.4 x 10^38 addresses. That's enough to give every device a public address, without NAT.
 
-An address is written as eight groups of hexadecimal digits, each group 16 bits, separated by colons:
+You write an address as eight groups of hexadecimal digits with colons in between. Each group is 16 bits:
 
 ```text
 2001:0db8:0000:0000:0000:ff00:0042:8329
 ```
 
-To make it shorter, there are two shortening rules:
+Two rules make it shorter:
 
-1. Leading zeros in each group may be dropped: `0db8` becomes `db8`, `0042` becomes `42`.
-2. One run of groups that are all zeros may be replaced by `::`, but only once in an address.
+1. You may drop zeros at the start of each group: `0db8` becomes `db8`, `0042` becomes `42`.
+2. You may replace one run of groups that are all zeros with `::`, but only once in an address.
 
-The result is `2001:db8::ff00:42:8329`. The `URL` class in Node.js uses this standard rule when it normalizes addresses, so you can use it to check the correct short form:
+The result is `2001:db8::ff00:42:8329`. The `URL` class in Node.js follows this standard rule, so you can use it to check the correct short form:
 
 ```js
 const addresses = [
@@ -46,9 +46,9 @@ for (const a of addresses) {
 [::1]
 ```
 
-The second example shows an extra rule: when there are two runs of zeros, the longer run is the one shortened to `::`, or the first one if they are the same length.
+The second example shows one more rule. If there are two runs of zeros, the longer one becomes `::`. If they're the same length, it's the first one.
 
-In a URL, an IPv6 address must be wrapped in square brackets, because the colons inside could be confused with the port separator: `http://[2001:db8::1]:8080/`.
+In a URL, you have to put an IPv6 address in square brackets. Otherwise, nobody could tell the colons in the address from the one before the port: `http://[2001:db8::1]:8080/`.
 
 ## Types of address you will see often
 
@@ -60,7 +60,7 @@ In a URL, an IPv6 address must be wrapped in square brackets, because the colons
 | `fc00::/7` | Unique local | Similar to IPv4 private addresses |
 | `2001:db8::/32` | Documentation | Reserved for examples, not used on the internet |
 
-IPv6 networks almost always use the prefix `/64`, so the last 64 bits are reserved for the host. An internet provider usually gives a home a `/56` or `/48`, enough for hundreds up to tens of thousands of `/64` subnets.
+IPv6 networks almost always use the prefix `/64`, so the last 64 bits are for the host. An internet provider usually gives a home a `/56` or `/48`. That's enough for hundreds or even tens of thousands of `/64` subnets.
 
 ```bash title="Linux"
 ip -6 addr show wlp2s0
@@ -76,16 +76,16 @@ ip -6 addr show wlp2s0
 
 ## How devices get an address
 
-In IPv6, the router announces the network prefix regularly through Router Advertisement messages. The device then builds the remaining 64 bits itself. This is called SLAAC (Stateless Address Autoconfiguration). For privacy, modern operating systems use a random host part that is changed regularly, so your global address changes over time. DHCPv6 exists too, but is used less on home networks.
+In IPv6, the router regularly tells everyone the prefix of the network with Router Advertisement messages. Then each device makes up the other 64 bits itself. This is called SLAAC (Stateless Address Autoconfiguration). For privacy, modern operating systems use a random host part and change it regularly, so your global address changes over time. There's also DHCPv6, but home networks don't use it as much.
 
-IPv6 doesn't use ARP either. Its job is taken over by the Neighbor Discovery protocol, which runs on top of ICMPv6.
+IPv6 doesn't use ARP. The Neighbor Discovery protocol, which runs on top of ICMPv6, does that job.
 
 ## Dual stack
 
-During the transition, most devices run IPv4 and IPv6 at the same time. When a domain name has addresses for both, modern applications try IPv6 and IPv4 almost together, then use whichever connects first. This technique is called Happy Eyeballs.
+While the world moves to IPv6, most devices run IPv4 and IPv6 at the same time. If a domain name has addresses for both, modern applications try IPv6 and IPv4 almost together, and use the one that connects first. This is called Happy Eyeballs.
 
 <Aside type="caution">
-An IPv4 firewall doesn't automatically apply to IPv6. If your server has a public IPv6 address, make sure the firewall rules cover IPv6 too, for example by checking `sudo ip6tables -L` or the output of `sudo ufw status` that shows lines marked `(v6)`.
+An IPv4 firewall doesn't automatically protect IPv6. If your server has a public IPv6 address, make sure that your firewall rules cover IPv6 too. You can check with `sudo ip6tables -L`, or look for lines with `(v6)` in the output of `sudo ufw status`.
 </Aside>
 
 ## Try it yourself
@@ -96,14 +96,12 @@ An IPv4 firewall doesn't automatically apply to IPv6. If your server has a publi
 <details>
 <summary>Show answer</summary>
 
-The result is `2001:db8::1`. An `fe80` address is link-local, created automatically and only valid on one local network.
+The result is `2001:db8::1`. An `fe80` address is link-local. Your computer creates it automatically, and it only works on one local network.
 
 </details>
 
 ## Summary
 
-- An IPv6 address is 128 bits long, written as eight groups of hexadecimal digits.
-- Leading zeros in a group may be dropped, and one run of zero groups may be replaced by `::`.
-- `::1` is loopback, `fe80::/10` is link-local, and `2000::/3` is public.
-- A device usually builds its own address from the prefix announced by the router (SLAAC).
-- The IPv4 and IPv6 firewalls are set up separately, so both need checking.
+An IPv6 address is 128 bits long, and you write it as eight groups of hexadecimal digits. You may drop zeros at the start of a group, and replace one run of zero groups with `::`. `::1` is loopback, `fe80::/10` is link-local, and `2000::/3` is public. A device usually builds its own address from the prefix that the router tells it (SLAAC).
+
+You set up the firewalls for IPv4 and IPv6 separately, so check both.

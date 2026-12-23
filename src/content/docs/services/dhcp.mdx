@@ -7,20 +7,20 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When your laptop connects to a cafe's Wi-Fi, within a few seconds it already has an IP address, knows which router is the gateway, and knows which DNS server to use. All of that is handled by DHCP (Dynamic Host Configuration Protocol).
+At a hotel desk, you get a room number, a key, and a note with the breakfast times. DHCP (Dynamic Host Configuration Protocol) is that desk. When your laptop joins the Wi-Fi of a cafe, it takes only a few seconds until it has an IP address. It also knows which router is the gateway, and which DNS server to use. DHCP takes care of all that.
 
 ## Four steps: DORA
 
-A device that has just connected doesn't have an IP address yet, so it can't send ordinary packets to a particular address. DHCP solves that with UDP broadcasts, port 67 for the server and 68 for the client:
+A device that has just connected doesn't have an IP address yet, so it can't send normal packets to one particular address. DHCP solves that with UDP broadcasts, on port 67 for the server and 68 for the client:
 
 1. Discover: the device shouts to the whole network, "is there a DHCP server?"
 2. Offer: a DHCP server offers an address, for example `192.168.1.57`.
-3. Request: the device says it accepts the offer. This message is also broadcast, so other DHCP servers (if any) know their offer was turned down.
-4. Acknowledge: the server confirms, and the device starts using its address.
+3. Request: the device says that it takes the offer. This message is also a broadcast, so other DHCP servers (if there are any) know that the device didn't take theirs.
+4. Acknowledge: the server confirms, and the device starts to use its address.
 
-On a home network, the DHCP server usually runs on the same Wi-Fi router.
+At home, the DHCP server usually runs on the Wi-Fi router itself.
 
-A Discover broadcast doesn't cross a router. On a large network, a DHCP relay catches it and passes it on to the DHCP server as unicast, as in the picture below.
+A Discover broadcast doesn't get past a router. In a large network, a DHCP relay catches it and passes it on to the DHCP server as unicast, as in the picture below.
 
 ![DHCP relay](../../../assets/diagrams/dhcp-relay.png)
 
@@ -28,7 +28,7 @@ Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book)
 
 ## What an offer contains
 
-Besides the IP address, a DHCP server sends a few other settings, called options:
+A DHCP server sends more than the IP address. It also sends a few other settings, called options:
 
 | Option | Example value |
 |---|---|
@@ -38,13 +38,13 @@ Besides the IP address, a DHCP server sends a few other settings, called options
 | Lease time | 86400 seconds |
 | Local domain name | `home.lan` |
 
-That is why a laptop that joins a different network immediately knows the right gateway and DNS without you setting anything.
+That's why your laptop knows the right gateway and DNS as soon as it joins another network. You don't have to set anything.
 
 ## Lease
 
-An address from DHCP is lent, not given forever. The loan period is called a lease. When half of the lease time has passed, the device asks the server directly for a renewal. A device that has left doesn't renew, so its address goes back to the pool for another device to use.
+DHCP lends you an address. It doesn't give it to you forever. The time that you may keep it is called a lease. When half of that time has passed, the device asks the server directly to renew it. A device that has left doesn't ask, so its address goes back to the pool and another device can use it.
 
-The program below imitates the address pool of a small DHCP server:
+The program below acts like the address pool of a small DHCP server:
 
 ```js
 const pool = ['192.168.1.50', '192.168.1.51', '192.168.1.52'];
@@ -85,19 +85,19 @@ a4:b1:c2:00:00:99 gets 192.168.1.10 (reservation)
 9a:44:0b:c1:65:23 gets 192.168.1.51 until hour 58
 ```
 
-The fourth device is turned down because the pool has only three addresses. At time 34, the second device's lease ran out without being renewed, so its address was given to the fourth device.
+The fourth device gets nothing, because the pool has only three addresses. At hour 34, the lease of the second device has run out and nobody has renewed it. So the fourth device gets that address.
 
 ## Reservations
 
-A printer, NAS, or home server should always have the same address. The way to do it is to make a reservation on the DHCP server: a certain MAC address always gets a certain IP address, like `a4:b1:c2:00:00:99` in the example above. This is tidier than setting a static address on the device, because all the settings stay recorded in one place.
+A printer, a NAS, or a home server should always have the same address. For that, you make a reservation on the DHCP server: a certain MAC address always gets a certain IP address, like `a4:b1:c2:00:00:99` in the example above. That's better than a static address on the device itself, because all the settings are in one place.
 
 <Aside type="caution">
-If you give a static address by hand, choose an address outside the DHCP pool. A static address inside the pool will one day be lent to another device, and two devices with the same address will disturb each other.
+If you set a static address by hand, choose one outside the DHCP pool. Otherwise, the server will one day lend it to another device, and two devices with the same address get in each other's way.
 </Aside>
 
 ## When DHCP fails
 
-If no DHCP server answers, the device gives itself a link-local address in the range `169.254.0.0/16`. That address can only be used to talk to other devices on the same cable, with no access to the internet. So if you see an address `169.254.x.x` on your laptop, it means the laptop got no answer from DHCP.
+If no DHCP server answers, the device gives itself a link-local address from the range `169.254.0.0/16`. With that address, it can only talk to other devices on the same local network, and it can't reach the internet. So when you see `169.254.x.x` on your laptop, you know that it got no answer from DHCP.
 
 ## Try it yourself
 
@@ -107,14 +107,16 @@ If no DHCP server answers, the device gives itself a link-local address in the r
 <details>
 <summary>Show answer</summary>
 
-An address conflict happens: both connections drop in and out because their ARP entries overwrite each other. A DHCP server prevents it by recording the addresses it has already lent.
+You get an address conflict. Both connections come and go, because their ARP entries keep replacing each other. A DHCP server prevents that, because it writes down which addresses it has already lent.
 
 </details>
 
 ## Summary
 
-- DHCP gives an IP address, subnet mask, gateway, and DNS server automatically.
-- The process has four steps: Discover, Offer, Request, Acknowledge.
-- Addresses are lent as leases that must be renewed regularly.
-- A reservation makes a certain device always get the same address.
-- An address `169.254.x.x` is a sign the device got no answer from DHCP.
+DHCP automatically gives a device its IP address, subnet mask, gateway, and DNS server. It takes four steps: Discover, Offer, Request, Acknowledge. The addresses are only lent, as leases that the device has to renew regularly. With a reservation, a certain device always gets the same address.
+
+If you see an address `169.254.x.x`, the device got no answer from DHCP.
+
+---
+
+**Reviewer's Note:** DHCP has no check for who the server is. Any device on the local network can answer a Discover first and hand out its own address as the gateway or the DNS server (a rogue DHCP server). In an office network, turn on DHCP snooping on the switches, so only the port of the real server may send offers.

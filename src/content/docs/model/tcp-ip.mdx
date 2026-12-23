@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The OSI model is nice for learning, but the protocols that really run the internet were designed around a shorter model: the TCP/IP model. This chapter covers its four layers, then shows encapsulation with a small program.
+You put a letter in an envelope, the envelope in a mailbag, and the mailbag in a truck. Your data travels in the same kind of layers. The OSI model is nice for learning, but the protocols that really run the internet follow a shorter one: the TCP/IP model. This chapter covers its four layers. Then a small program shows you encapsulation, which is the envelope inside the bag inside the truck.
 
 ## Four layers
 
-The picture below shows the four layers stacked up, with some protocols at each layer.
+The picture below shows the four layers on top of each other, with some protocols at each layer.
 
 ![The four-layer Internet architecture](../../../assets/diagrams/tcp-ip-layers.png)
 
@@ -24,24 +24,24 @@ Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book)
 | Internet | 3 | IP, ICMP |
 | Link | 1, 2 | Ethernet, Wi-Fi |
 
-The TCP/IP model merges the top three OSI layers into one, because in practice the application itself handles data format and sessions. The bottom two layers are merged as well, because the network card and its driver handle both together.
+The TCP/IP model puts the top three OSI layers together into one, because in real life the application itself takes care of the format of the data and the sessions. The bottom two layers are one as well, because the network card and its driver do both jobs together.
 
-When people say "layer 3" or "layer 7", they still use the OSI numbers, even though the protocol they are talking about comes from the TCP/IP family.
+When people say "layer 3" or "layer 7", they still use the OSI numbers, even when they talk about a protocol from the TCP/IP family.
 
 ## Encapsulation
 
-When an application sends data, each layer adds its own header in front of the data from the layer above, like putting a letter in an envelope, then that envelope in another envelope:
+When an application sends data, each layer puts its own header in front of what it got from the layer above. It's like a letter in an envelope, and then that envelope in another envelope:
 
 1. The application prepares the data, for example an HTTP request.
 2. The transport layer adds a TCP header with the source and destination ports.
 3. The internet layer adds an IP header with the source and destination IP addresses.
 4. The link layer adds an Ethernet header with the source and destination MAC addresses.
 
-At the receiver, the process runs in reverse. Each layer reads its header, throws it away, and hands the rest to the layer above. This is called decapsulation.
+At the receiver, everything goes the other way. Each layer reads its header, throws it away, and gives the rest to the layer above. This is called decapsulation.
 
 ## Trying encapsulation with a Buffer
 
-The program below wraps an HTTP request in simplified headers that have the same sizes as the real ones: TCP 20 bytes, IP 20 bytes, and Ethernet 14 bytes. After that the frame is opened up again, layer by layer.
+The program below puts an HTTP request into simplified headers. They have the same sizes as the real ones: TCP 20 bytes, IP 20 bytes, and Ethernet 14 bytes. Then it opens the frame again, layer by layer.
 
 ```js
 const data = Buffer.from('GET / HTTP/1.1\r\nHost: shop.lab\r\n\r\n');
@@ -90,14 +90,14 @@ to port  : 80
 payload  : "GET / HTTP/1.1"
 ```
 
-A 34-byte request becomes 88 bytes on the wire. Those headers are the cost of getting data delivered correctly.
+A request of 34 bytes becomes 88 bytes on the wire. That's the price for getting the data to the right place.
 
 ## MTU and overhead
 
-Ethernet limits the contents of one frame to 1500 bytes, a number called the MTU (Maximum Transmission Unit). Of those 1500 bytes, 20 are used by the IP header and 20 by the TCP header, so application data per packet is at most 1460 bytes. A 1 MB file is sent in hundreds of packets.
+Ethernet only allows 1500 bytes of contents in one frame. This number is called the MTU (Maximum Transmission Unit). The IP header takes 20 of those bytes, and the TCP header takes another 20. So one packet can carry at most 1460 bytes of application data. A file of 1 MB needs hundreds of packets.
 
 <Aside>
-VPNs and tunnels add yet another header inside those 1500 bytes. The classic symptom: small pages open normally, but a large transfer stalls halfway. The cause is usually an MTU that is too big for the tunnel, and the fix is to lower the MTU on the VPN interface.
+VPNs and tunnels put yet another header inside those 1500 bytes. You often notice a problem with this in the same way: small pages open normally, but a large transfer stops halfway. Usually the MTU is too big for the tunnel, and you fix it with a lower MTU on the VPN interface.
 </Aside>
 
 ## Try it yourself
@@ -114,7 +114,10 @@ The order is data, segment, packet, then frame. The Ethernet header (the frame) 
 
 ## Summary
 
-- The TCP/IP model has four layers: Application, Transport, Internet, and Link.
-- The layer numbers people often mention still follow the OSI model.
-- Encapsulation adds a header at each layer when sending; decapsulation throws them away one by one when receiving.
-- Ethernet carries at most 1500 bytes per frame (MTU), and part of that is used by the IP and TCP headers.
+The TCP/IP model has four layers: Application, Transport, Internet, and Link. But when people mention layer numbers, they usually mean the OSI model. Encapsulation adds a header at each layer when you send, and decapsulation takes them off one by one when you receive.
+
+Ethernet carries at most 1500 bytes per frame (MTU), and the IP and TCP headers use a part of that.
+
+---
+
+**Reviewer's Note:** The answer to question 2 is a little too simple. The IP addresses stay the same on the way (without NAT), but each router lowers the TTL field in the IP header by one and updates the checksum. TTL is what stops a packet from going around in circles forever.

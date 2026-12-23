@@ -7,9 +7,9 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A firewall chooses which packets may pass, and a VPN builds a safe path over a network you don't trust. Both use every concept from the earlier chapters: IP addresses, CIDR, ports, TCP, and UDP.
+A firewall is like the guard at a door with a list: this one may come in, that one may not. A VPN is like a private tunnel through a city that you don't trust. Both use everything from the earlier chapters: IP addresses, CIDR, ports, TCP, and UDP.
 
-The picture below shows a firewall at the entrance of an office network, where packets from the internet are checked.
+The picture below shows a firewall at the entrance of an office network. It checks the packets that come from the internet.
 
 ![A firewall between a site and the internet](../../../assets/diagrams/firewall.png)
 
@@ -17,9 +17,9 @@ Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book)
 
 ## Rules are checked from the top
 
-A firewall keeps a list of rules. Each rule has conditions (direction, protocol, source address, destination port) and an action (allow or deny). A packet is matched against the rules from top to bottom, and the first rule that matches decides its fate. A packet that matches no rule follows the default policy.
+A firewall has a list of rules. Each rule has conditions (direction, protocol, source address, destination port) and an action (allow or deny). The firewall compares a packet with the rules from top to bottom, and the first rule that matches decides. If no rule matches, the default policy decides.
 
-A safe policy for a server: deny everything coming in, then allow only what is needed.
+A safe policy for a server is to deny everything that comes in, then allow only what you need.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -57,13 +57,13 @@ tcp 203.0.113.7 -> 5432: deny (default policy)
 
 ## Stateful
 
-If all incoming packets are denied, how can the replies to requests the server sent itself come in? Modern firewalls are stateful: they record connections started from the inside, then automatically allow reply packets for those connections. So rules only need to be written for new connections, and the replies take care of themselves.
+If the firewall denies all incoming packets, how do the replies to the server's own requests get in? Modern firewalls are stateful. They remember the connections that started from the inside, and they automatically let the replies in. So you only write rules for new connections.
 
-Security groups in AWS, firewall rules in Google Cloud, and `ufw` on Ubuntu all work statefully.
+Security groups in AWS, firewall rules in Google Cloud, and `ufw` on Ubuntu are all stateful.
 
 ## An example with ufw
 
-`ufw` on Ubuntu turns simple rules into kernel firewall rules:
+On Ubuntu, `ufw` takes simple rules and turns them into firewall rules for the kernel:
 
 ```bash title="Ubuntu"
 sudo ufw default deny incoming
@@ -84,17 +84,17 @@ Status: active
 [ 3] 443 (v6)                   ALLOW IN    Anywhere (v6)
 ```
 
-`allow 443` without a protocol allows both TCP and UDP, and `ufw` automatically makes the same rule for IPv6.
+If you write `allow 443` without a protocol, you allow both TCP and UDP. And `ufw` automatically makes the same rule for IPv6.
 
 <Aside type="danger">
-When setting up a server firewall over SSH, add a rule that allows SSH before running `sudo ufw enable`. If you do it the other way around, your own connection will be cut and you will have to log in through the console from the server provider.
+Do you set up the firewall of a server over SSH? Then add the rule that allows SSH before you run `sudo ufw enable`. If you do it the other way around, you cut your own connection. Then you can only log in through the console of the server provider.
 </Aside>
 
 ## VPN
 
-A VPN (Virtual Private Network) wraps packets from one network inside other, encrypted packets, then sends them over the internet to the VPN endpoint on the other side. There the wrapping is removed and the original packet is passed on as if it had been sent from that network. The result is that your laptop at home can reach the server `10.20.4.15` at the office as if it were directly connected.
+A VPN (Virtual Private Network) puts the packets of one network inside other, encrypted packets. It sends them over the internet to the VPN endpoint on the other side. That endpoint takes the original packet out and passes it on as if someone had sent it from that network. So your laptop at home can reach the server `10.20.4.15` at the office as if you were sitting there.
 
-From a routing point of view, a VPN adds a new interface (for example `wg0`) and a route for the office network pointing at that interface. That route is more specific than the default gateway, so only traffic to the office goes through the VPN. An example WireGuard config on the laptop side:
+For routing, a VPN adds a new interface (for example `wg0`) and a route for the office network that points to it. That route is more specific than the default gateway, so only traffic to the office goes through the VPN. Here's an example of a WireGuard config on the laptop:
 
 ```ini title="WireGuard"
 [Interface]
@@ -108,10 +108,10 @@ AllowedIPs = 10.20.0.0/16
 PersistentKeepalive = 25
 ```
 
-`AllowedIPs` decides which destination addresses are sent through the tunnel. Setting it to `0.0.0.0/0` sends all traffic through the VPN, which is how VPNs are used for privacy on public Wi-Fi.
+`AllowedIPs` decides which destinations go through the tunnel. If you set it to `0.0.0.0/0`, all your traffic goes through the VPN. That's how people use VPNs for privacy on public Wi-Fi.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent changes firewall rules, ask for the output of `sudo ufw status numbered` (or the list of security groups) before and after the change. Check every `ALLOW IN` line from `Anywhere`: ports like 22, 3306, 5432, and 6379 almost never need to be open to all addresses.
+If an agent changes firewall rules, ask for the output of `sudo ufw status numbered` (or the list of security groups) from before and after the change. Check every `ALLOW IN` line from `Anywhere`. Ports like 22, 3306, 5432, and 6379 almost never need to be open to everyone.
 </Aside>
 
 ## Try it yourself
@@ -122,13 +122,16 @@ If an agent changes firewall rules, ask for the output of `sudo ufw status numbe
 <details>
 <summary>Show answer</summary>
 
-Your traffic leaves through the VPN server, so the website sees the public IP of that server, not your home IP.
+Your traffic leaves through the VPN server, so the website sees the public IP of that server and not the one of your home.
 
 </details>
 
 ## Summary
 
-- A firewall matches packets against rules from the top, and the first rule that matches decides.
-- A safe policy for a server: deny all incoming connections, then allow only the ports that are needed.
-- A stateful firewall automatically allows reply packets for connections that were already allowed.
-- A VPN wraps packets in an encrypted tunnel, and `AllowedIPs` or routes decide which traffic goes into the tunnel.
+A firewall compares packets with its rules from the top, and the first rule that matches decides. On a server, deny all incoming connections, then allow only the ports that you need. A stateful firewall automatically lets in the replies for connections that it has already allowed.
+
+A VPN sends packets through an encrypted tunnel. `AllowedIPs` or the routes decide which traffic goes into it.
+
+---
+
+**Reviewer's Note:** Two things to watch. Not every cloud rule list works "first match wins". An AWS security group, for example, only has allow rules, and one match is enough, so the order doesn't matter there. And `AllowedIPs = 0.0.0.0/0` only covers IPv4. Add `::/0` too, or your IPv6 traffic goes around the VPN. A VPN also doesn't make you invisible: the owner of the VPN server can now see what your internet provider saw before.

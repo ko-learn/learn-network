@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-"The internet isn't working" can mean dozens of things. The key is to check from the lowest layer and stop at the first step that fails. This chapter puts those steps into an order you can follow every time something goes wrong.
+When a lamp doesn't work, you first check the plug, then the switch, then the bulb. You don't start by opening the wall. A broken network needs the same patience, because "The internet isn't working" can mean dozens of things. Start with the lowest layer, and stop at the first step that fails. This chapter gives you the steps in an order that you can follow every time.
 
 ## 1. Interface and IP address
 
-First make sure the laptop is connected and has a sensible address:
+First, make sure that the laptop is connected and has a normal address:
 
 ```bash title="Linux"
 ip -br addr
@@ -22,11 +22,11 @@ lo               UNKNOWN        127.0.0.1/8 ::1/128
 wlp2s0           UP             192.168.1.20/24 fe80::a1b:2cff:fe3d:4e5f/64
 ```
 
-The status must be `UP`, and the address must not be `169.254.x.x`. That link-local address is a sign DHCP failed, so the problem is in the Wi-Fi or the router, not on the internet.
+The status must be `UP`, and the address must not be `169.254.x.x`. If you see that link-local address, DHCP failed. Then the problem is in the Wi-Fi or the router, and not on the internet.
 
 ## 2. Gateway
 
-Check whether the router can be reached:
+Check whether you can reach the router:
 
 ```bash title="Linux"
 ip route | grep default
@@ -44,17 +44,17 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 ```
 
-If the gateway doesn't answer, the problem is on the local network: the Wi-Fi signal, the cable, or the router itself.
+If the gateway doesn't answer, the problem is in the local network: the Wi-Fi signal, the cable, or the router itself.
 
 ## 3. Internet without DNS
 
-Ping a well-known public IP address, so DNS isn't involved yet:
+Ping a public IP address that everyone knows, so you don't need DNS yet:
 
 ```bash title="Linux"
 ping -c 3 1.1.1.1
 ```
 
-If this works but opening a site fails, the problem is most likely DNS. If this fails even though the gateway answers, the problem is between the router and the internet provider. `traceroute -n 1.1.1.1` can show at which hop the packets stop.
+If this works but you can't open a site, the problem is most likely DNS. If this fails and the gateway does answer, the problem is somewhere between the router and the internet provider. `traceroute -n 1.1.1.1` can show you at which hop the packets stop.
 
 ## 4. DNS
 
@@ -63,11 +63,11 @@ dig +short shop.example
 dig +short shop.example @1.1.1.1
 ```
 
-Compare the answer from the default resolver with the answer from another resolver. If the default resolver gives no answer but `@1.1.1.1` does, your resolver is the problem. If both are empty, the record really doesn't exist or the domain is misspelled.
+Compare the answer of your default resolver with the answer of another one. If the default resolver gives no answer but `@1.1.1.1` does, the problem is your resolver. If both are empty, the record really doesn't exist, or you mistyped the domain.
 
 ## 5. Destination port
 
-A host being reachable doesn't mean its port is open. The program below tests a TCP port and tells three possible results apart, similar to `nc -zv`:
+Even if you can reach a host, its port may still be closed. The program below tests a TCP port, a bit like `nc -zv`, and it can tell you which of three results you have:
 
 ```js
 import net from 'node:net';
@@ -103,11 +103,11 @@ const server = net.createServer((s) => s.end()).listen(7009, '127.0.0.1', async 
 127.0.0.1:7004 ECONNREFUSED
 ```
 
-`ECONNREFUSED` means the host answered but no program is on that port. A timeout means there was no answer at all, usually because of a firewall. On a real server, check from both sides: `ss -tlnp` on the server to make sure the program listens on the right address, then test from the client.
+`ECONNREFUSED` means that the host answered, but no program listens on that port. A timeout means that you got no answer at all, usually because of a firewall. On a real server, check from both sides. Run `ss -tlnp` on the server to see whether the program listens on the right address, then test from the client.
 
 ## 6. Application
 
-If the port is open, the network is fine and the problem is in the application layer. Try a request directly and read the response:
+If the port is open, the network is fine, and the problem is in the application layer. Send a request yourself and read the response:
 
 ```bash title="Linux"
 curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://shop.example/
@@ -117,14 +117,14 @@ curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' https://shop.example/
 502 0.183412s
 ```
 
-A 502 status means the network to the server is fine, but that server failed to reach the application behind it. Time to read the application log, not to fiddle with the network.
+A 502 status means that the network to the server is fine, but the server couldn't reach the application behind it. Now it's time to read the log of the application. Leave the network alone.
 
 <Aside>
-Many servers deliberately don't reply to `ping`. If `ping` to a server fails but `curl` to its site works, there is no problem. Don't make `ping` your only measure.
+Many servers don't reply to `ping`, and that's on purpose. If `ping` fails but `curl` to the site works, there's no problem. So don't use `ping` as your only test.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent concludes the cause of a network problem, ask it to name which step failed first along with the command output, for example the result of `ping -c 3 192.168.1.1` or `dig +short shop.example`. A conclusion with no command output behind it is still a guess.
+If an agent says that it found the cause of a network problem, ask which step failed first, and ask for the output of the command. For example, it can show you the result of `ping -c 3 192.168.1.1` or `dig +short shop.example`. Without that output, it's still a guess.
 </Aside>
 
 ## Try it yourself
@@ -135,14 +135,16 @@ If an agent concludes the cause of a network problem, ask it to name which step 
 <details>
 <summary>Show answer</summary>
 
-Start from the bottom: local IP, ping the gateway, ping a public IP, then `nslookup`. If ping to an IP works but the name fails, the problem is DNS.
+Start at the bottom: local IP, ping the gateway, ping a public IP, then `nslookup`. If ping to an IP works but the name fails, the problem is DNS.
 
 </details>
 
 ## Summary
 
-- Check from the bottom up: interface and IP address, gateway, internet without DNS, DNS, port, then application.
-- An address of `169.254.x.x` is a sign DHCP failed; a gateway that doesn't answer is a sign of a local network problem.
-- Ping to an IP address works but a domain name fails usually means a DNS problem.
-- `ECONNREFUSED` means the port is closed, and a timeout means the packet was dropped or not answered.
-- Any HTTP response, including a 5xx error, means the network is healthy all the way to that server.
+Check from the bottom up: interface and IP address, gateway, internet without DNS, DNS, port, then application. If you see an address like `169.254.x.x`, DHCP failed. If the gateway doesn't answer, look at your local network. And if ping to an IP address works but a domain name fails, it's usually DNS.
+
+`ECONNREFUSED` means that the port is closed, and a timeout means that something dropped the packet or nobody answered. If you get any HTTP response at all, even a 5xx error, the network works all the way to that server.
+
+---
+
+**Reviewer's Note:** A refused connection usually comes from the host itself, but not always. Some firewalls are set to reject packets, and then they send back the same refusal. So if you're sure that the program runs and listens on the right address, look at the firewall too.

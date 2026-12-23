@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-There are only about 4.3 billion IPv4 addresses, while the devices connected to the internet are far more numerous. One way the world copes with that number: most devices use private addresses, then share a public address through NAT.
+In a big office, everyone has an internal phone number, but the outside world only knows the one number of the company. NAT works like that. There are only about 4.3 billion IPv4 addresses, and far more devices on the internet. So most devices use private addresses, and they share a public address through NAT.
 
 ## Private addresses
 
-Three address ranges are set aside for internal networks:
+Three ranges of addresses are only for internal networks:
 
 | Range | Number of addresses | Commonly used in |
 |---|---|---|
@@ -19,7 +19,7 @@ Three address ranges are set aside for internal networks:
 | `172.16.0.0/12` | about 1 million | Docker networks, some VPCs |
 | `192.168.0.0/16` | 65,536 | home routers |
 
-Addresses in these ranges are never routed on the internet. Your house and your neighbor's house can both use `192.168.1.20` without a clash, because neither address is ever seen from outside.
+The internet never routes addresses in these ranges. Your house and your neighbor's house can both use `192.168.1.20` without a problem, because nobody outside ever sees either address.
 
 ```js
 const ipToNumber = (ip) => ip.split('.').reduce((t, b) => t * 256 + Number(b), 0);
@@ -45,19 +45,19 @@ for (const ip of ['192.168.1.20', '172.20.5.1', '172.32.0.1', '10.99.0.4', '203.
 203.0.113.10  public
 ```
 
-Note `172.32.0.1`: the range `172.16.0.0/12` ends at `172.31.255.255`, so that address is already outside the private range.
+Look at `172.32.0.1`. The range `172.16.0.0/12` ends at `172.31.255.255`, so that address isn't private anymore.
 
 ## How NAT works
 
-Your home router has two sides: an inside with a private address (`192.168.1.1`) and an outside with a public address from the internet provider, for example `203.0.113.10`. When a laptop sends a packet to the internet, the router swaps the source address of the packet for its own public address, and usually swaps the source port too. The original and replacement pair is recorded in the NAT table, so replies from the internet can be passed on to the right device.
+Your home router has two sides. Inside, it has a private address (`192.168.1.1`). Outside, it has a public address from the internet provider, for example `203.0.113.10`. When a laptop sends a packet to the internet, the router replaces the source address with its own public address, and usually it changes the source port too. It writes the old pair and the new pair in the NAT table. So when a reply comes back, the router knows which device it belongs to.
 
-The picture below shows a router replacing a private address with a public one.
+The picture below shows a router that replaces a private address with a public one.
 
 ![NAT replaces a private address with the router's public address](../../../assets/diagrams/nat-flow.svg)
 
 Image: [Michel Bakni](https://commons.wikimedia.org/wiki/File:NAT_Concept-en.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-The program below imitates the NAT table in a home router:
+The program below acts like the NAT table in a home router:
 
 ```js
 const publicIp = '203.0.113.10';
@@ -88,19 +88,19 @@ inbound to 203.0.113.10:40001  forwarded to  192.168.1.31:51000
 inbound to 203.0.113.10:40050  forwarded to  (not in the table, dropped)
 ```
 
-Two devices that happen to use the same source port can still be told apart, because the router gives each one a different outside port. An incoming packet that matches no entry is dropped. A side effect is that a device behind NAT can't be reached from the internet unless that device starts the connection.
+Two devices may use the same source port by chance. The router can still tell them apart, because it gives each one a different port on the outside. If an incoming packet matches no entry, the router drops it. This has a side effect: nobody on the internet can reach a device behind NAT, unless that device starts the connection.
 
 ## Port forwarding
 
-If you want a server on your laptop to be reachable from outside, you need to add a fixed entry in the router, for example "connections to port 8080 on the public address are passed on to `192.168.1.20:3000`". This is port forwarding.
+Do you want people outside to reach a server on your laptop? Then you need a fixed entry in the router, for example "pass connections to port 8080 on the public address on to `192.168.1.20:3000`". This is called port forwarding.
 
 <Aside type="caution">
-Port forwarding opens a device on your home network to the whole internet. Make sure the service you open is really ready for public access, has authentication, and is updated regularly.
+Port forwarding opens a device in your home network to the whole internet. Make sure that the service is really ready for that, that people have to log in, and that you update it regularly.
 </Aside>
 
 ## CGNAT
 
-Many internet providers, especially mobile networks, have run out of public addresses to hand to each customer. They add one more layer of NAT inside their own network, called CGNAT (Carrier-Grade NAT), with the special range `100.64.0.0/10`. If your home router gets an outside address in that range, port forwarding on the home router won't be reachable from the internet.
+Many internet providers, especially mobile networks, don't have enough public addresses to give one to each customer. So they add one more layer of NAT inside their own network. It's called CGNAT (Carrier-Grade NAT), and it uses the special range `100.64.0.0/10`. If the outside address of your home router is in that range, port forwarding on that router won't work from the internet.
 
 ## Try it yourself
 
@@ -110,13 +110,16 @@ Many internet providers, especially mobile networks, have run out of public addr
 <details>
 <summary>Show answer</summary>
 
-The router uses one public IP and tells connections apart by port number. The NAT table records the private IP and port pair for each connection.
+The router uses one public IP and tells the connections apart by their port number. For each connection, the NAT table holds the private IP and port.
 
 </details>
 
 ## Summary
 
-- `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16` are set aside as private ranges that aren't routed on the internet.
-- NAT swaps the source address and port at the router, then records them so replies can be passed back.
-- A device behind NAT can only be reached from outside through port forwarding.
-- CGNAT adds a layer of NAT in the internet provider's network, using the range `100.64.0.0/10`.
+`10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16` are private ranges, and the internet doesn't route them. NAT changes the source address and port at the router, and it writes them down so replies find their way back. From outside, you can only reach a device behind NAT with port forwarding.
+
+CGNAT is one more layer of NAT in the network of the internet provider, with the range `100.64.0.0/10`.
+
+---
+
+**Reviewer's Note:** Don't use NAT as your firewall. Port forwarding isn't the only way in. Many home routers let programs open ports by themselves (UPnP), and video call apps get through NAT on purpose with a technique called hole punching. And with IPv6, there's usually no NAT at all, so you need real firewall rules.

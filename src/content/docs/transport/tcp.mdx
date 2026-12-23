@@ -7,35 +7,35 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-TCP (Transmission Control Protocol) makes a network that can lose, duplicate, and shuffle packets feel like a tidy pipe: the bytes you send arrive for sure, whole, and in order. HTTP, SSH, databases, and most application protocols run on top of it.
+When you read a long number to someone on the phone, they repeat it, and you say it again if they missed a part. TCP (Transmission Control Protocol) does that for your data. The network can lose packets, send them twice, or mix up their order. TCP makes it feel like a clean pipe: the bytes that you send arrive, all of them, in the right order. HTTP, SSH, databases, and most application protocols run on top of it.
 
 ## The three-way handshake
 
-The picture below shows the exchange of messages when a TCP connection is opened.
+The picture below shows the messages that open a TCP connection.
 
 ![The TCP three-way handshake before data is sent](../../../assets/diagrams/tcp-handshake.svg)
 
 Image: [Snubcube](https://commons.wikimedia.org/wiki/File:Tcp-handshake.svg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
-Before data is sent, the client and server open the connection with three messages:
+Before any data goes out, the client and the server open the connection with three messages:
 
 1. The client sends `SYN` with its starting sequence number.
-2. The server replies `SYN-ACK`: it agrees to the client's sequence number and sends its own starting sequence number.
-3. The client sends `ACK`, and the connection is officially open.
+2. The server replies `SYN-ACK`: it accepts the client's sequence number and sends its own starting sequence number.
+3. The client sends `ACK`, and the connection is open.
 
-This means every new TCP connection needs one round trip to the server before the first data can be sent. To a distant server with a 150 ms delay, that means an extra 150 ms, and it is the reason applications reuse connections that are already open.
+So every new TCP connection needs one round trip to the server before you can send the first data. If the server is far away and the delay is 150 ms, you wait an extra 150 ms. That's why applications like to use a connection again when it's already open.
 
 ## Sequence numbers and acknowledgments
 
-Every byte sent has a sequence number. The receiver replies with an `ACK` holding the number of the next byte it is waiting for. If the sender doesn't get an `ACK` within a certain time, the data is sent again. If packets arrive out of order, the receiver puts them back in order before handing them to the application.
+Every byte has a sequence number. The receiver replies with an `ACK` that holds the number of the next byte it's waiting for. If the sender doesn't get an `ACK` within a certain time, it sends the data again. If packets arrive in the wrong order, the receiver first puts them in the right order and then gives them to the application.
 
-TCP also controls the speed. The receiver says how much data it can hold (flow control), and the sender slows down when there are signs of network congestion (congestion control).
+TCP also controls the speed. The receiver says how much data it can take (flow control). And the sender slows down when it sees signs that the network is too busy (congestion control).
 
 ## A stream of bytes, not messages
 
-TCP guarantees the order of bytes, but doesn't keep message boundaries. Two `write` calls on the sender can arrive as a single `data` event at the receiver, or one big `write` can arrive in several pieces. A protocol on top of TCP has to mark message boundaries itself, for example with a newline or by writing the length of the message in front.
+TCP promises you the order of the bytes, but it doesn't know where one message ends and the next begins. Two `write` calls on the sender can arrive as a single `data` event at the receiver. One big `write` can also arrive in several pieces. So a protocol on top of TCP has to mark the end of each message itself, for example with a newline, or it writes the length of the message in front.
 
-The program below makes a simple protocol: one message per line.
+The program below uses a simple protocol: one message per line.
 
 ```js
 import net from 'node:net';
@@ -77,15 +77,15 @@ received: MESSAGE TWO
 server: client closed the connection
 ```
 
-The words "message two" are deliberately split across two `write` calls. The server still handles them correctly because it keeps the incomplete piece in `rest` until the newline arrives.
+We split the words "message two" across two `write` calls on purpose. The server still gets it right, because it keeps the unfinished piece in `rest` until the newline arrives.
 
 ## Closing the connection
 
-A connection is closed with `FIN`. Each side closes its own sending direction separately. In the program above, `client.end()` sends `FIN`, the server receives the `end` event, then the server also closes its direction. The side that closes first keeps the connection for a short while in the `TIME_WAIT` state, so late packets from the old connection don't get mixed up with a new connection.
+A connection closes with `FIN`. Each side closes its own direction. In the program above, `client.end()` sends `FIN`, the server gets the `end` event, and then the server closes its direction too. The side that closes first keeps the connection for a short while in the `TIME_WAIT` state. That way, late packets from the old connection don't get mixed up with a new one.
 
 ## Refused and timeout
 
-These two errors sound similar but mean different things:
+These two errors sound similar, but they mean different things:
 
 ```js
 import net from 'node:net';
@@ -98,12 +98,12 @@ c.on('error', (err) => console.log('error:', err.code));
 error: ECONNREFUSED
 ```
 
-`ECONNREFUSED` means the packet reached the destination host, but no program is listening on that port, so the host replied with `RST`. Usually the server hasn't started or is listening on another port.
+`ECONNREFUSED` means that the packet reached the host, but no program listens on that port, so the host replied with `RST`. Usually the server isn't running yet, or it listens on another port.
 
-A timeout (`ETIMEDOUT`) means there was no reply at all. The packet was lost on the way or quietly dropped, often because of a firewall or a wrong destination address.
+A timeout (`ETIMEDOUT`) means that nobody replied at all. The packet got lost on the way, or something dropped it without a word. Often that's a firewall, or the address is wrong.
 
 <Aside>
-The state of TCP connections can be seen with `ss -tan` on Linux. States you will see often: `LISTEN` (waiting for connections), `ESTAB` (an active connection), and `TIME-WAIT` (just closed). Hundreds of `SYN-SENT` connections piling up are usually a sign the destination can't be reached.
+On Linux, `ss -tan` shows the state of your TCP connections. You'll often see `LISTEN` (it waits for connections), `ESTAB` (an active connection), and `TIME-WAIT` (it was just closed). If you see hundreds of connections in `SYN-SENT`, your computer probably can't reach the other side.
 </Aside>
 
 ## Try it yourself
@@ -114,13 +114,16 @@ The state of TCP connections can be seen with `ss -tan` on Linux. States you wil
 <details>
 <summary>Show answer</summary>
 
-Three messages are needed so both sides are sure the other's sequence number was received. Refused means the server actively refused (RST), and timeout means there was no answer at all, for example because a firewall blocked it.
+With three messages, both sides know for sure that the other one received their sequence number. Refused means that the server actively said no (RST). Timeout means that there was no answer at all, for example because a firewall blocked it.
 
 </details>
 
 ## Summary
 
-- TCP opens a connection with a three-way handshake: `SYN`, `SYN-ACK`, `ACK`.
-- Sequence numbers and `ACK` let TCP resend lost data and put out-of-order data back in order.
-- TCP is a stream of bytes, so the application has to mark the boundary of each message itself.
-- `ECONNREFUSED` means no program is on the destination port, and a timeout means the packet got no reply at all.
+TCP opens a connection with a three-way handshake: `SYN`, `SYN-ACK`, `ACK`. With sequence numbers and `ACK`, TCP can send lost data again and put everything back in the right order. TCP is a stream of bytes, so your application has to mark where each message ends.
+
+`ECONNREFUSED` means that no program listens on that port. A timeout means that the packet got no reply at all.
+
+---
+
+**Reviewer's Note:** The program turns each `data` chunk into text with `data.toString()`. A character like `é` takes more than one byte, and TCP can cut it in half between two chunks. Then you get broken characters. In real code, call `socket.setEncoding('utf8')` first, so Node.js waits for the missing bytes. Also set a maximum length for `rest`, or a client that never sends a newline can fill the memory of the server.

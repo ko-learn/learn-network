@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-All the layers in the earlier chapters end up working for one purpose: delivering application data. The application protocol you use most is clearly HTTP, and it is almost always wrapped in TLS. This chapter looks at both from a network point of view.
+HTTP is like a postcard: everyone who carries it can read it. TLS is the sealed envelope around it. All the layers in the earlier chapters work for one goal, to bring the data of your application to the other side. The application protocol that you use most is HTTP, and it's almost always inside TLS. In this chapter, we look at both from the side of the network.
 
 ## HTTP is just text over TCP
 
-HTTP/1.1 is plain text sent over a TCP connection. There is nothing magic: if you open a TCP connection to a web server and type the request yourself, the server will answer.
+HTTP/1.1 is plain text over a TCP connection. There's no magic. If you open a TCP connection to a web server and type the request yourself, the server answers.
 
-The program below runs an HTTP server, then connects to it with a raw TCP socket instead of an HTTP library:
+The program below runs an HTTP server, then connects to it with a raw TCP socket and no HTTP library:
 
 ```js
 import http from 'node:http';
@@ -44,18 +44,18 @@ first line: HTTP/1.1 200 OK
 body      : hello, you requested /product/7
 ```
 
-The request is just three lines of text ending in a blank line. Because it is plain text, anyone who can see packets on the way, for example the owner of a public Wi-Fi, can also read and change it. This is where TLS is needed.
+The request is just three lines of text with an empty line at the end. It's plain text, so everyone who sees the packets on the way can read it and change it, for example the owner of a public Wi-Fi. That's why we need TLS.
 
 ## TLS between TCP and HTTP
 
-HTTPS means HTTP sent over TLS (Transport Layer Security), and TLS runs on top of TCP. The order when a browser opens `https://shop.example`:
+HTTPS is HTTP over TLS (Transport Layer Security), and TLS runs on top of TCP. When a browser opens `https://shop.example`, this happens:
 
 1. DNS looks up the IP address of `shop.example`.
 2. A TCP handshake to port 443.
-3. The TLS handshake: the server sends its certificate, the browser checks that it was signed by someone trusted and really is for `shop.example`, then the two agree on an encryption key.
-4. The HTTP request and response are sent encrypted.
+3. The TLS handshake: the server sends its certificate. The browser checks that someone it trusts has signed it and that it really is for `shop.example`. Then the two agree on an encryption key.
+4. The HTTP request and response go over the network encrypted.
 
-TLS 1.3 finishes its handshake in one round trip. Add the TCP handshake, and a new HTTPS connection needs two round trips before the first request can be sent.
+TLS 1.3 finishes its handshake in one round trip. Together with the TCP handshake, a new HTTPS connection needs two round trips before it can send the first request.
 
 ```bash title="Linux"
 openssl s_client -connect shop.example:443 -servername shop.example -brief </dev/null
@@ -71,24 +71,24 @@ Verification: OK
 
 ## What is protected and what is still visible
 
-TLS encrypts the whole content of HTTP: the path, the query string, the headers including cookies, and the body. But a few things are still visible to the networks it passes through:
+TLS encrypts everything in HTTP: the path, the query string, the headers with the cookies, and the body. But the networks on the way can still see a few things:
 
-- The destination IP address and port, because routers need both to deliver packets.
-- The domain name, because it is usually sent in the clear at the start of the TLS handshake (a part called SNI) so the server knows which certificate to use.
+- The destination IP address and port, because routers need them to deliver packets.
+- The domain name. It usually goes out as plain text at the start of the TLS handshake (a part called SNI), so the server knows which certificate to use.
 - DNS questions, unless you use encrypted DNS.
 - The size and timing of packets.
 
-So an internet provider can know you opened `shop.example`, but can't know which page you opened or what you typed there.
+So your internet provider can know that you opened `shop.example`. But it can't know which page you opened, or what you typed there.
 
 <Aside type="caution">
-The padlock in a browser only means the connection to that server is encrypted and the certificate matches the domain name. The padlock doesn't promise the site is honest. A phishing site can also have a valid certificate for its own domain.
+The padlock in a browser only means two things: the connection to that server is encrypted, and the certificate matches the domain name. It doesn't promise that the site is honest. A phishing site can also have a valid certificate for its own domain.
 </Aside>
 
 ## HTTP/3 moves to UDP
 
-HTTP/2 still runs on TCP and TLS. HTTP/3 uses QUIC, a protocol that runs over UDP and combines the work of TCP and TLS in one handshake. As a result, a new connection needs only one round trip, and one lost packet doesn't hold up all the other data on the same connection.
+HTTP/2 still runs on TCP and TLS. HTTP/3 uses QUIC, a protocol over UDP that does the work of TCP and TLS in one handshake. So a new connection needs only one round trip. And if one packet gets lost, all the other data on the same connection doesn't have to wait for it.
 
-Because it uses UDP port 443, HTTP/3 can be blocked by a firewall that only allows TCP 443. Browsers handle that by falling back to HTTP/2 over TCP automatically.
+HTTP/3 uses UDP port 443, so a firewall that only allows TCP 443 can block it. Browsers know that, and they automatically go back to HTTP/2 over TCP.
 
 ## Try it yourself
 
@@ -98,13 +98,16 @@ Because it uses UDP port 443, HTTP/3 can be blocked by a firewall that only allo
 <details>
 <summary>Show answer</summary>
 
-The contents of the request and response are encrypted. The destination IP address and usually the host name (through SNI) are still visible.
+What's in the request and the response is encrypted. The destination IP address and usually the host name (through SNI) are still visible.
 
 </details>
 
 ## Summary
 
-- HTTP/1.1 is plain text over a TCP connection, so without TLS anyone on the same path can read it.
-- TLS runs on top of TCP, checks the server's certificate, then encrypts the whole content of HTTP.
-- The IP address, port, domain name through SNI, and packet sizes are still visible even with HTTPS.
-- HTTP/3 uses QUIC over UDP, with a shorter handshake.
+HTTP/1.1 is plain text over a TCP connection, so without TLS, anyone on the way can read it. TLS runs on top of TCP. It checks the certificate of the server, then it encrypts everything in HTTP. But even with HTTPS, others can still see the IP address, the port, the domain name through SNI, and the sizes of the packets.
+
+HTTP/3 uses QUIC over UDP, and its handshake is shorter.
+
+---
+
+**Reviewer's Note:** Newer browsers can also hide the domain name in the TLS handshake, with a feature called Encrypted Client Hello (ECH). It only works if the server supports it too. Also, some of the newest browsers no longer show a padlock at all, because HTTPS is now the normal case.

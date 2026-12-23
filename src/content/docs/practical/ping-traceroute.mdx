@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When a website won't open, the first question is: where is the problem? On your computer, in your home network, at the internet provider, or at the destination server? Two simple tools help narrow it down: `ping` and `traceroute`.
+You shout into a valley and wait for the echo. If it comes back, there's something on the other side, and the time tells you how far away it is. When a website won't open, the first question is where the problem is. Is it your computer, your home network, the internet provider, or the server at the other end? Two simple tools help you find the place: `ping` and `traceroute`.
 
 ## Ping: is it reachable
 
-`ping` sends a small packet to the destination and waits for a reply, then reports the round-trip time. That answers two things: is the destination reachable, and how fast.
+`ping` sends a small packet and waits for the reply, then tells you how long the round trip took. So it answers two questions: can I reach it, and how fast is it?
 
 ```text title="ping -c 4 example.com"
 PING example.com (93.184.216.34): 56 data bytes
@@ -24,19 +24,19 @@ PING example.com (93.184.216.34): 56 data bytes
 round-trip min/avg/max = 17.9/18.4/19.1 ms
 ```
 
-The `time` figure is the latency. A value under about 50 ms for a destination in the same country is considered good. The line `0% packet loss` shows that every packet came back. The result above is an example of the shape, and the numbers on your network will differ.
+The number after `time` is the latency. If the server is in the same country, anything under about 50 ms is good. The line `0% packet loss` says that every packet came back. The result above only shows you what it looks like, and your numbers will be different.
 
 ## Reading ping results
 
-Some patterns have a definite meaning. Every packet lost can mean the destination is down, the path is broken, or, very often, a firewall that blocks ICMP, so a failed ping doesn't necessarily mean the site is down. Latency that jumps around shows an unstable network, for example bad Wi-Fi. Partial packet loss, say 20 percent, damages real connections even though ping still answers.
+You can learn to read some patterns. If you lose every packet, the server may be down or the path may be broken. But very often, it's just a firewall that blocks ICMP. So when ping fails, the site can still be fine. If the latency jumps up and down, the network isn't stable, for example because of bad Wi-Fi. And if you lose some of the packets, say 20 percent, real connections suffer, even though ping still answers.
 
 ## Using it in order
 
-To separate problems, ping from near to far. Ping your home gateway address, for example `192.168.1.1`, to check the local network. Then ping a public address like `1.1.1.1` to check the internet without DNS. Last, ping a domain name. If ping to `1.1.1.1` works but to the domain name fails, the problem is DNS, not the connection.
+To find the place of the problem, ping from near to far. Start with the address of your home gateway, for example `192.168.1.1`. That checks the local network. Then ping a public address like `1.1.1.1`. That checks the internet without DNS. Last, ping a domain name. If `1.1.1.1` works but the domain name doesn't, the problem is DNS and not the connection.
 
 ## Traceroute: through where
 
-`traceroute` shows every router hop a packet passes on its way to the destination, with the time of each hop. On Windows the command is `tracert`.
+`traceroute` shows every router that a packet passes on its way, with the time for each hop. On Windows, the command is `tracert`.
 
 ```text title="traceroute example.com"
  1  192.168.1.1      1.2 ms
@@ -46,19 +46,22 @@ To separate problems, ping from near to far. Ping your home gateway address, for
  5  93.184.216.34   18.5 ms
 ```
 
-Each line is one router. Times that rise gradually are normal. A big jump at one hop that carries on to the next hops points to a slow spot there. But a line of stars in the middle of the path is often just a router that refuses to answer, and that isn't a problem as long as the hops after it still answer.
+Each line is one router. It's normal that the times go up slowly. If the time jumps at one hop and stays high for the next hops, that's a slow spot. But if you see a line of stars in the middle, it's often just a router that doesn't want to answer. That's no problem, as long as the hops after it still answer.
 
 ## Finding out who is responsible
 
-If the slow spot is in your home network, fix it there. If it is in the internet provider's network, bring the traceroute result as evidence when you contact them. If it is slow only at the last hop, the destination server is probably the busy one.
+If the slow spot is in your home network, fix it there. If it's in the network of your internet provider, send them the traceroute result when you contact them. If only the last hop is slow, the server itself is probably busy.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent diagnoses a network problem, ask for the actual ping and traceroute output, not a conclusion. Remind it that a failed ping doesn't necessarily mean the server is down, because ICMP is often blocked.
+When an agent looks for a network problem, ask for the real output of ping and traceroute, and not just what it thinks. Remind it that a server can be up even when ping fails, because many networks block ICMP.
 </Aside>
 
 ## Summary
 
-- `ping` checks reachability and latency, and partial packet loss damages real connections.
-- A failed ping doesn't necessarily mean the destination is down, because firewalls often block ICMP.
-- Ping from near to far: the gateway, a public IP address, then a domain name, to separate the problem.
-- `traceroute` shows the path and slow spots, and stars in the middle of a path are usually not a problem.
+`ping` tells you whether you can reach something and how fast. If you lose some of the packets, real connections suffer. A failed ping doesn't always mean that the other side is down, because firewalls often block ICMP. Ping from near to far: the gateway, a public IP address, then a domain name.
+
+`traceroute` shows the path and the slow spots. Stars in the middle of a path are usually not a problem.
+
+---
+
+**Reviewer's Note:** Two things can fool you. Routers often answer ping and traceroute with low priority, so one slow hop in the middle means nothing if the hops after it are fast. And a slow last hop doesn't prove that the server is busy. The path back can be a different one, or the server may just limit its ICMP replies. A real request with `curl` tells you more. Also, 50 ms is only a rough number. In a large country, the distance alone can take longer.

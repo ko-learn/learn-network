@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A notation like `10.20.0.0/16` shows up everywhere: router configs, firewall rules, cloud VPCs, even Docker settings. This chapter covers how to read it and how to work out what is inside, without an online calculator.
+Imagine a long street. You can sell it as one big piece of land, or cut it into smaller plots with fences. A subnet is one of those plots. You'll see notations like `10.20.0.0/16` everywhere: in router configs, firewall rules, cloud VPCs, even in the settings of Docker. This chapter shows how to read it and how to work out what's inside, without an online calculator.
 
 ## Prefix and subnet mask
 
-CIDR (Classless Inter-Domain Routing) writes a network as an address followed by a slash and the prefix length. A prefix of `/24` means the first 24 bits are the network part. The same thing can be written as a subnet mask, a 32-bit number with as many 1 bits as the prefix length:
+CIDR (Classless Inter-Domain Routing) writes a network as an address, a slash, and the length of the prefix. A prefix of `/24` means that the first 24 bits are the network part. You can write the same thing as a subnet mask, a 32-bit number that starts with as many 1 bits as the length of the prefix:
 
 | Prefix | Subnet mask | Number of addresses |
 |---|---|---|
@@ -22,15 +22,15 @@ CIDR (Classless Inter-Domain Routing) writes a network as an address followed by
 | `/30` | `255.255.255.252` | 4 |
 | `/32` | `255.255.255.255` | 1 |
 
-Each extra prefix number halves the number of addresses. The number of addresses equals 2 to the power of (32 minus the prefix).
+Each time the prefix goes up by one, you get half as many addresses. The number of addresses is 2 to the power of (32 minus the prefix).
 
 ## Working out what is inside a subnet
 
 From one address and its prefix, you can work out:
 
-- The network address: all host bits set to 0. This address names the network.
-- The broadcast address: all host bits set to 1.
-- The host range: every address in between, which devices may use.
+- The network address: all host bits are 0. This address is the name of the network.
+- The broadcast address: all host bits are 1.
+- The host range: every address in between. Devices may use these.
 
 The program below works it out with bit operations:
 
@@ -77,17 +77,17 @@ console.log(subnet('10.20.37.130/26'));
 }
 ```
 
-The address `10.20.37.130/26` turns out to be in the subnet `10.20.37.128/26`. Two addresses, the network and the broadcast, can't be used by hosts, which is why a `/26` has only 62 hosts out of 64 addresses.
+So the address `10.20.37.130/26` is in the subnet `10.20.37.128/26`. Hosts can't use two of the addresses, the network address and the broadcast address. That's why a `/26` has 64 addresses but only 62 hosts.
 
 ## Splitting a network into subnets
 
-The picture below shows three subnets joined by two routers, each with its subnet mask and subnet number.
+The picture below shows three subnets that two routers connect, each with its subnet mask and subnet number.
 
 ![Subnetting example](../../../assets/diagrams/subnet-example.png)
 
 Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Say an office has `192.168.10.0/24` and wants to separate four floors. Raising the prefix by two, from `/24` to `/26`, gives four subnets of 64 addresses each:
+Say an office has `192.168.10.0/24` and wants to separate its four floors. If you raise the prefix by two, from `/24` to `/26`, you get four subnets with 64 addresses each:
 
 ```js
 const numberToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
@@ -107,14 +107,14 @@ floor 3: 192.168.10.128/26  hosts 192.168.10.129 - 192.168.10.190
 floor 4: 192.168.10.192/26  hosts 192.168.10.193 - 192.168.10.254
 ```
 
-The boundary of each subnet is always a multiple of its size: 0, 64, 128, 192. This pattern is handy for a quick check that a CIDR is written correctly.
+Each subnet starts at a multiple of its size: 0, 64, 128, 192. Remember this when you want to check quickly whether a CIDR is correct.
 
 <Aside type="caution">
-Cloud providers usually set aside a few extra addresses in every subnet for their routers and DNS. AWS, for example, uses five addresses per subnet, so a `/28` there leaves only 11 addresses for servers.
+Cloud providers usually keep a few more addresses in every subnet for their routers and DNS. AWS, for example, uses five addresses per subnet. So a `/28` there leaves only 11 addresses for your servers.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes CIDRs for a VPC, subnets, or firewall rules, recompute each CIDR with the program above. Make sure the network address matches the address written (for example `10.0.1.0/24`, not `10.0.1.5/24`) and that no subnet overlaps another subnet or an office network connected over a VPN.
+When an agent writes CIDRs for a VPC, subnets, or firewall rules, check each one with the program above. The address that it wrote must be the network address (for example `10.0.1.0/24`, not `10.0.1.5/24`). Also make sure that no subnet overlaps another one, or an office network that's connected over a VPN.
 </Aside>
 
 ## Try it yourself
@@ -125,13 +125,16 @@ When an agent writes CIDRs for a VPC, subnets, or firewall rules, recompute each
 <details>
 <summary>Show answer</summary>
 
-The formula is 2 to the power of the number of host bits, minus 2, so 254 and 62. A `/26` block is 64 in size, so `10.0.4.70` is in `10.0.4.64/26`, with a host range of `.65` to `.126`.
+The formula is 2 to the power of the number of host bits, minus 2, so 254 and 62. A `/26` block has 64 addresses, so `10.0.4.70` is in `10.0.4.64/26`, with a host range of `.65` to `.126`.
 
 </details>
 
 ## Summary
 
-- `/n` means the first n bits are the network part, and the number of addresses is 2 to the power of (32 minus n).
-- The network address has all host bits set to 0, and the broadcast address has all host bits set to 1.
-- Hosts can use every address between the network and the broadcast address.
-- Raising the prefix by one splits a network into two subnets of equal size.
+`/n` means that the first n bits are the network part, and the number of addresses is 2 to the power of (32 minus n). In the network address, all host bits are 0. In the broadcast address, they're all 1. Hosts can use every address in between.
+
+If you raise the prefix by one, you split a network into two subnets of the same size.
+
+---
+
+**Reviewer's Note:** The "minus 2" rule has two exceptions. A `/31` is allowed for a link between exactly two routers, and both addresses can be used. A `/32` is a single host. For those two, `hostCount` in the program gives 0 and -1, which isn't useful.

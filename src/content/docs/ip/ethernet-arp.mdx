@@ -7,15 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Inside one local network, data moves as Ethernet or Wi-Fi frames, and the addresses they use are MAC addresses, not IP addresses. This chapter covers those addresses, how a switch uses them, and how a computer finds the MAC address that belongs to a given IP address.
+In your own building, you say "bring this to Sari on the second floor". You don't need the full postal address. Inside one local network, it's the same. Data moves as Ethernet or Wi-Fi frames, and they use MAC addresses, not IP addresses. In this chapter, you'll see what those addresses are and how a switch uses them. You'll also see how a computer finds the MAC address for an IP address.
 
 ## MAC addresses
 
-Every network card has a 48-bit MAC address, usually written as six pairs of hexadecimal digits: `3c:22:fb:10:4a:01`. The first three bytes hold the manufacturer code called the OUI, and the last three bytes are a serial number from that manufacturer.
+Every network card has a 48-bit MAC address. People usually write it as six pairs of hexadecimal digits: `3c:22:fb:10:4a:01`. The first three bytes are the code of the manufacturer, called the OUI. The last three bytes are a serial number from that manufacturer.
 
-A MAC address only means something on the local network. As soon as a packet passes a router, the old Ethernet header is thrown away and replaced with a new header holding the MAC address of the next router. The destination IP address stays the same for the whole trip, but the MAC address changes at every hop.
+A MAC address only means something on the local network. When a packet passes a router, the router throws the old Ethernet header away and writes a new one with the MAC address of the next router. The IP address of the destination stays the same for the whole trip, but the MAC address changes at every hop.
 
-The special address `ff:ff:ff:ff:ff:ff` is used as the broadcast address: a frame sent to it is received by every device on the local network.
+The special address `ff:ff:ff:ff:ff:ff` is the broadcast address. Every device on the local network receives a frame that goes there.
 
 ```bash title="Linux"
 ip link show wlp2s0
@@ -27,14 +27,14 @@ ip link show wlp2s0
 ```
 
 <Aside>
-Modern phones and laptops often use a random MAC address for each Wi-Fi network, for privacy. So if your home router hands out IP addresses based on the MAC address, the same device can look like a new device on another network.
+For privacy, modern phones and laptops often use a random MAC address for each Wi-Fi network. So if your home router gives out IP addresses based on the MAC address, the same device can look like a new one on another network.
 </Aside>
 
 ## How a switch learns
 
-A switch connects many devices through its physical ports. A switch isn't told which device is on which port. It learns by itself: every time a frame comes in, the switch records the sender's MAC address and the port it came from. When forwarding a frame, the switch looks at the destination MAC address. If it has already been recorded, the frame goes to that one port only. If not, the frame is sent to all the other ports, a process called flooding.
+A switch connects many devices through its physical ports. Nobody tells it which device is on which port. It learns that by itself. Every time a frame comes in, the switch writes down the sender's MAC address and the port that it came from. To pass a frame on, it looks at the MAC address of the destination. If it knows that address, the frame only goes to that one port. If not, it sends the frame to all the other ports, which is called flooding.
 
-The program below imitates a switch with four ports:
+The program below acts like a switch with four ports:
 
 ```js
 const table = new Map();
@@ -64,23 +64,23 @@ port 2: server -> ff:ff:ff:ff:ff:ff  out via 1,3,4 (flood)
 MAC table: laptop=1 printer=3 server=2
 ```
 
-The first frame has to be flooded because the switch doesn't know the printer yet. After the printer replies, the switch knows where it is, and the next frame goes straight to port 3. Broadcast frames are always flooded.
+The switch has to flood the first frame, because it doesn't know the printer yet. After the printer replies, the switch knows where it is, and the next frame goes straight to port 3. A switch always floods broadcast frames.
 
 ## ARP: from IP address to MAC address
 
-Your laptop wants to send a packet to `192.168.1.30` on the same network, but an Ethernet frame needs a destination MAC address. To find it, the laptop uses ARP (Address Resolution Protocol):
+Your laptop wants to send a packet to `192.168.1.30` on the same network, but an Ethernet frame needs the MAC address of the destination. The laptop finds it with ARP (Address Resolution Protocol):
 
 1. The laptop sends a broadcast: "who has 192.168.1.30? Tell 192.168.1.20."
-2. Every device receives the question, but only the owner of `192.168.1.30` answers the laptop directly: "192.168.1.30 is at 3c:22:fb:77:10:9e."
-3. The laptop keeps that answer in the ARP cache for a few minutes so it doesn't have to ask again.
+2. Every device gets the question, but only the owner of `192.168.1.30` answers the laptop directly: "192.168.1.30 is at 3c:22:fb:77:10:9e."
+3. The laptop keeps that answer in the ARP cache for a few minutes, so it doesn't have to ask again.
 
-The question and answer are ARP packets holding the sender's and target's MAC and IP addresses, as in the picture below.
+The question and the answer are ARP packets. They hold the MAC and IP addresses of the sender and the target, as in the picture below.
 
 ![ARP packet format](../../../assets/diagrams/arp-packet.png)
 
 Image: [Larry Peterson and Bruce Davie](https://github.com/SystemsApproach/book), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-For a destination outside the local network, the laptop doesn't ask for the MAC address of the final destination. It asks for the MAC address of the router (the default gateway), then hands the packet to the router.
+If the destination is outside the local network, the laptop doesn't ask for its MAC address. It asks for the MAC address of the router (the default gateway), then gives the packet to the router.
 
 ```bash title="Linux"
 ip neigh
@@ -91,7 +91,7 @@ ip neigh
 192.168.1.30 dev wlp2s0 lladdr 3c:22:fb:77:10:9e STALE
 ```
 
-`REACHABLE` means the entry was just proven correct, and `STALE` means the entry is still kept but will be checked again when it is used.
+`REACHABLE` means that the computer has just checked the entry and it's correct. `STALE` means that the entry is still there, but the computer will check it again when it needs it.
 
 ## Try it yourself
 
@@ -101,13 +101,16 @@ ip neigh
 <details>
 <summary>Show answer</summary>
 
-Every router throws away the old Ethernet header and makes a new one for the next hop, so the source and destination MAC addresses change on every segment.
+Every router throws away the old Ethernet header and makes a new one for the next hop. So the MAC addresses of the source and the destination are different on every part of the way.
 
 </details>
 
 ## Summary
 
-- A MAC address is 48 bits long and only applies on the local network; the MAC address changes at every router hop.
-- A switch records the sender's MAC address and its port, then forwards frames only to the right port.
-- Frames to an unknown destination, and broadcast frames, are sent to all ports.
-- ARP finds the MAC address that belongs to an IP address on the local network, and the result is kept briefly in the ARP cache.
+A MAC address is 48 bits long and only works on the local network. It changes each time a packet passes a router. A switch writes down the sender's MAC address and its port, then sends frames only to the right port. It sends broadcast frames, and frames to an unknown destination, to all ports.
+
+ARP finds the MAC address for an IP address on the local network, and the computer keeps the answer in the ARP cache for a short time.
+
+---
+
+**Reviewer's Note:** ARP has no check for who answers. Any device on the local network can say "that IP address is mine" and pull traffic to itself (ARP spoofing). That's one reason why you should use encrypted protocols like HTTPS and SSH even on a network that you trust.

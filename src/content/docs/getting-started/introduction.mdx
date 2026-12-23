@@ -7,25 +7,25 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every time you open a website, send a message, or pull code from GitHub, your laptop exchanges data with another computer that may be on a different continent. This course explains how that exchange works, from cables and Wi-Fi signals to domain names.
+A network is a lot like the post. You write something, put an address on it, and many people you'll never meet carry it to the right door. Every time you open a website, send a message, or pull code from GitHub, your laptop exchanges data with another computer, maybe on another continent. This course explains how that works, from cables and Wi-Fi signals to domain names.
 
 ## Hosts, links, and networks
 
-A device that sends or receives data is called a host: a laptop, a phone, a server, even a printer. Hosts are connected by links, which are physical media like copper cable, optical fiber, or Wi-Fi radio waves. A group of hosts and links that can talk to each other directly forms a network.
+A device that sends or receives data is called a host: a laptop, a phone, a server, even a printer. Links connect the hosts. A link is something physical, like copper cable, optical fiber, or Wi-Fi radio waves. When a group of hosts and links can talk to each other directly, that's a network.
 
-A network at home or in an office is usually called a LAN (Local Area Network). A network that joins many distant locations is called a WAN (Wide Area Network). The internet itself is really a collection of thousands of networks owned by many organizations that agreed to connect to each other.
+A network at home or in an office is usually called a LAN (Local Area Network). A network that joins places far apart is called a WAN (Wide Area Network). The internet itself is really a collection of thousands of networks. They belong to many different organizations that agreed to connect to each other.
 
-Between hosts there are devices in the middle. A switch connects hosts in one LAN. A router connects different networks, for example your home network and your internet provider's network. An access point bridges Wi-Fi devices to the wired network.
+There are devices between the hosts, too. A switch connects hosts in one LAN. A router connects different networks, for example your home network and the network of your internet provider. An access point connects Wi-Fi devices to the wired network.
 
 ## Data is sent in pieces
 
-Data isn't sent as one long stream with no breaks. A 5 MB file is cut into thousands of small pieces called packets. Each packet carries its destination address, so each one can be forwarded on its own, and many conversations can take turns sharing the same cable.
+Data doesn't travel as one long stream. A file of 5 MB is cut into thousands of small pieces called packets. Each packet carries the address where it has to go, so each one can travel on its own. That also means that many conversations can take turns on the same cable.
 
-If one packet is lost on the way, only that packet has to be sent again. This is far more efficient than repeating the whole file.
+If one packet gets lost on the way, only that packet has to be sent again. That's far better than sending the whole file again.
 
 ## Protocols are agreements
 
-Two computers can only understand each other if they follow the same rules: the format of messages, the order of messages, and how to handle errors. Those rules are called a protocol. A few you will meet often:
+Two computers only understand each other if they follow the same rules: what a message looks like, in which order messages come, and what to do when something goes wrong. Those rules are called a protocol. You'll meet these often:
 
 | Protocol | What it does |
 |---|---|
@@ -35,15 +35,15 @@ Two computers can only understand each other if they follow the same rules: the 
 | DNS | Translates a name like `shop.example` into an IP address |
 | HTTP | Asks for and sends web pages or API data |
 
-Each protocol handles one problem and relies on the protocol below it for the rest. This layered structure is covered in the chapter [The OSI Model](../../model/osi-layer/).
+Each protocol takes care of one problem, and it counts on the protocol below it for the rest. The chapter [The OSI Model](../../model/osi-layer/) covers these layers.
 
 <Aside>
-Networks often look like a black box because all the layers work automatically. Once you understand the layers, error messages like "connection refused" or "no route to host" turn into clear clues about which layer has the problem.
+Networks often look like magic, because all the layers work automatically. Once you understand the layers, error messages like "connection refused" or "no route to host" become clear clues. They tell you which layer has the problem.
 </Aside>
 
 ## Map of the course
 
-This course is built from the bottom up:
+This course goes from the bottom up:
 
 1. Network models: how to split the work of networking into layers.
 2. Link and IP: MAC addresses, IP addresses, subnets, routing, NAT, and IPv6.
@@ -51,7 +51,7 @@ This course is built from the bottom up:
 4. Services: DNS, DHCP, and HTTP on top of TLS.
 5. Practice: troubleshooting steps, firewalls, and VPNs.
 
-Many chapters have a small Node.js program that runs a server and a client together on your computer, so you can watch a protocol at work without needing a real network. How to set it up is in the chapter [Setup](../setup/).
+Many chapters have a small Node.js program that runs a server and a client together on your computer. So you can watch a protocol at work, and you don't need a real network. The chapter [Setup](../setup/) shows how to prepare for that.
 
 ## Try it yourself
 
@@ -61,13 +61,12 @@ Many chapters have a small Node.js program that runs a server and a client toget
 <details>
 <summary>Show answer</summary>
 
-The path is usually laptop, home router, ISP network, internet, then the destination server. The number of hops in the middle can differ, but the overall order is the same.
+The path is usually laptop, home router, ISP network, internet, then the server. The number of hops in the middle can be different, but the order stays the same.
 
 </details>
 
 ## Summary
 
-- Hosts are connected by links, and devices like switches and routers join those links into a network.
-- The internet is a collection of many networks connected to each other.
-- Data is sent in small pieces called packets, each carrying its destination address.
-- A protocol is an agreement on format and communication rules, and each protocol handles one problem.
+Links connect hosts, and devices like switches and routers join those links into a network. The internet is a collection of many networks that are connected to each other. Data travels in small pieces called packets, and each one carries the address where it has to go.
+
+A protocol is an agreement about the format of messages and the rules for talking to each other, and each protocol takes care of one problem.

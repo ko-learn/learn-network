@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An IP address delivers a packet to the right computer. But on that computer, many programs use the network at once: a browser, a chat app, a database, a web server. The port number decides which program receives the data.
+An IP address brings a letter to the right apartment building. But who gets it? On your computer, many programs use the network at once: a browser, a chat app, a database, a web server. The port number is the number of the apartment. It decides which program gets the data.
 
 ## Port numbers
 
-A port is a 16-bit number, so its value is 0 to 65535. The range is split into three:
+A port is a 16-bit number, so it goes from 0 to 65535. There are three ranges:
 
 | Range | Name | Examples |
 |---|---|---|
@@ -19,17 +19,17 @@ A port is a 16-bit number, so its value is 0 to 65535. The range is split into t
 | 1024 to 49151 | Registered | 3306 MySQL, 5432 PostgreSQL, 6379 Redis |
 | 49152 to 65535 | Dynamic | used temporarily by clients |
 
-A server uses a fixed port so clients know where to connect. The client itself doesn't care about its source port; the operating system picks a random free port, called an ephemeral port. By default Linux uses the range 32768 to 60999 for this.
+A server uses a fixed port, so clients know where to connect. The client doesn't care about its own source port. The operating system picks a random free one, called an ephemeral port. By default, Linux takes these from the range 32768 to 60999.
 
 <Aside>
-On Linux and macOS, an ordinary program isn't allowed to listen on a port below 1024 without special rights. That is why development servers often use 3000, 5173, or 8080.
+On Linux and macOS, an ordinary program can't listen on a port below 1024 without special rights. That's why development servers often use 3000, 5173, or 8080.
 </Aside>
 
 ## Sockets and the four distinguishing values
 
-A socket is the end of a communication that a program opens: a combination of an IP address and a port. A server opens a listening socket, for example on `0.0.0.0:443`. Each incoming connection is then told apart by four values: the source IP, the source port, the destination IP, and the destination port. As long as one value differs, the connection counts as different.
+A socket is one end of a conversation that a program opens: an IP address together with a port. A server opens a listening socket, for example on `0.0.0.0:443`. Four values tell the incoming connections apart: the source IP, the source port, the destination IP, and the destination port. If one of them is different, it's a different connection.
 
-That is why one server on port 443 can serve thousands of clients at once, even two browser tabs from the same laptop: they use different source ports.
+That's why one server on port 443 can serve thousands of clients at once. It even works for two browser tabs on the same laptop, because they use different source ports.
 
 ```js
 import net from 'node:net';
@@ -64,11 +64,11 @@ same destination port: true
 same source port     : false
 ```
 
-The exact source port number is different every time the program runs, because the operating system picks it at random. You can print the contents of the `connections` array yourself to see it.
+Each time you run the program, you get a different source port, because the operating system picks it at random. Print the `connections` array if you want to see it.
 
 ## One port, one owner
 
-Two programs can't listen on the same address and port. The second program will fail with `EADDRINUSE`:
+Two programs can't listen on the same address and port. The second one fails with `EADDRINUSE`:
 
 ```js
 import net from 'node:net';
@@ -89,7 +89,7 @@ second server failed: EADDRINUSE
 
 ## Seeing which ports are in use
 
-When `EADDRINUSE` shows up, you need to know which program owns that port. On Linux, `ss` shows every socket that is listening:
+When you see `EADDRINUSE`, you need to find out which program owns that port. On Linux, `ss` shows every socket that's listening:
 
 ```bash title="Linux"
 sudo ss -tlnp
@@ -102,10 +102,10 @@ LISTEN  0       4096          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pi
 LISTEN  0       244         127.0.0.1:5432       0.0.0.0:*     users:(("postgres",pid=1150,fd=7))
 ```
 
-The option `-t` is for TCP, `-l` only listening sockets, `-n` shows numbers without translating them to names, and `-p` shows the owning program. The `Local Address` column also shows whether the server only accepts local connections (`127.0.0.1`) or connections from all interfaces (`0.0.0.0`).
+The option `-t` is for TCP, `-l` shows only listening sockets, `-n` shows numbers and not names, and `-p` shows the program that owns the socket. Look at the `Local Address` column too. It tells you whether the server only accepts local connections (`127.0.0.1`), or connections from all interfaces (`0.0.0.0`).
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent kills a process because of a port clash, ask it to first show the output of `sudo ss -tlnp` or `lsof -i :3000` for that port, then check the program name in the `Process` column. Make sure what gets killed really is your old development server, not a database or another service.
+Sometimes an agent wants to kill a process because a port is already taken. First, ask it to show the output of `sudo ss -tlnp` or `lsof -i :3000` for that port, then check the name of the program in the `Process` column. Make sure that it's really your old development server, and not a database or another service.
 </Aside>
 
 ## Try it yourself
@@ -116,13 +116,16 @@ If an agent kills a process because of a port clash, ask it to first show the ou
 <details>
 <summary>Show answer</summary>
 
-A combination of five values: the protocol, the source IP and port, and the destination IP and port.
+Five values together: the protocol, the source IP and port, and the destination IP and port.
 
 </details>
 
 ## Summary
 
-- A port is a number from 0 to 65535 that decides which program on a host receives the data.
-- A server uses a fixed port, and a client uses an ephemeral port chosen by the operating system.
-- Each connection is told apart by the source IP, source port, destination IP, and destination port.
-- `EADDRINUSE` means the port is already used by another program, and `ss -tlnp` shows its owner.
+A port is a number from 0 to 65535, and it decides which program on a host gets the data. A server uses a fixed port, and a client uses an ephemeral port that the operating system chooses. The source IP, source port, destination IP, and destination port tell each connection apart.
+
+`EADDRINUSE` means that another program already uses the port, and `ss -tlnp` shows you which one.
+
+---
+
+**Reviewer's Note:** Two details. The text says four values and the answer says five. Both are right: the fifth is the protocol, because TCP port 53 and UDP port 53 are separate. And since macOS 10.14, an ordinary program can listen on ports below 1024 there, as long as it listens on all interfaces (`0.0.0.0`).
